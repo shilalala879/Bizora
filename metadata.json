@@ -1,0 +1,6 @@
+{
+  "name": "Bizora",
+  "description": "Your Business. Your Intelligence. Your Growth. Multi-business operations, financial overview, and onboarding workspace for modern business owners.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
