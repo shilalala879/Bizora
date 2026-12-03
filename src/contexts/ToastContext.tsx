@@ -8,6 +8,9 @@ export interface ToastItem {
   type: ToastType;
   title: string;
   description?: string;
+  durationMs?: number;
+  actionLabel?: string;
+  onAction?: () => void;
 }
 
 interface ToastContextValue {
@@ -26,12 +29,12 @@ export function ToastProvider({children}: {children: ReactNode}) {
   }, []);
 
   const addToast = useCallback(
-    ({type, title, description}: Omit<ToastItem, 'id'>) => {
+    ({type, title, description, durationMs, actionLabel, onAction}: Omit<ToastItem, 'id'>) => {
       const id = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-      setToasts((prev) => [...prev, {id, type, title, description}]);
+      setToasts((prev) => [...prev, {id, type, title, description, durationMs, actionLabel, onAction}]);
       window.setTimeout(() => {
         setToasts((prev) => prev.filter((item) => item.id !== id));
-      }, 4500);
+      }, durationMs ?? 4500);
     },
     []
   );
@@ -76,6 +79,19 @@ export function ToastProvider({children}: {children: ReactNode}) {
                 </p>
               )}
             </div>
+            {toast.actionLabel && toast.onAction && (
+              <button
+                type="button"
+                onClick={() => {
+                  const action = toast.onAction;
+                  dismissToast(toast.id);
+                  action?.();
+                }}
+                className="shrink-0 rounded-lg px-2.5 py-1 text-xs font-semibold text-indigo-600 transition-colors hover:bg-indigo-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:text-indigo-400 dark:hover:bg-indigo-950/50"
+              >
+                {toast.actionLabel}
+              </button>
+            )}
             <button
               type="button"
               onClick={() => dismissToast(toast.id)}

@@ -84,3 +84,16 @@
     - **27. Invalid Attendance Hours**: Writing `attendance.hours_worked: 40` or linking an `employee_id` from another business -> **DENIED**.
     - **28. Hard Delete Expense or Employee**: Calling `deleteDoc` on `/expenses/{id}`, `/employees/{id}`, `/attendance/{id}`, or `/salary_records/{id}` -> **DENIED** (`allow delete: if false`).
 
+### Phase 6 Collections & Adversarial Cases
+19. **Per-Business Email Notification Settings (`/business_settings/{businessId}`)**:
+    - Enforces valid `notification_email_mode` (`owner | custom`), bounded `notification_email`, boolean toggles (`email_notifications_enabled`, `notify_low_stock`, `notify_out_of_stock`), and prevents enabling notifications in `custom` mode unless `notification_email_verified == true` and `notification_email != null`.
+20. **Product Alert State (`/products/{productId}.alert_state`)**:
+    - Validated in `['ok', 'low', 'out']`; updated atomically alongside inventory movements (`Action 2`) or threshold edits (`Action 1`).
+21. **Stock Notifications Outbox & Bell Ledger (`/stock_notifications/{notificationId}`)**:
+    - `create` requires `status == 'pending'`, `sent_at == null`, `read_at == null`, `created_at == request.time`, active business ownership, and `getAfter` confirmation that `/products/{product_id}` belongs to the same business and owner.
+    - `update` allows only: `Action 1` marking `read_at` in-app, `Action 2` transitioning delivery status from `['pending', 'failed']` to `['sent', 'failed', 'skipped']`, or `Action 3` soft-deleting (`deleted_at == request.time`) / restoring (`deleted_at == null`) for the dropdown. Already-`sent` records cannot mutate status/recipient, and hard deletes remain forbidden (`allow delete: if false`).
+22. **Phase 6 Adversarial Payloads**:
+    - **29. Unverified Custom Email Spoof**: Updating `business_settings` with `email_notifications_enabled: true, notification_email_mode: 'custom', notification_email_verified: false` -> **DENIED**.
+    - **30. Re-mutating Sent Notification**: Updating `stock_notifications/{id}` after `status == 'sent'` to alter `recipient_email` or `status` -> **DENIED**.
+    - **31. Spoofed Sent Status on Create**: Creating `/stock_notifications/{id}` directly with `status: 'sent'` -> **DENIED** (`status == 'pending'`).
+    - **32. Cross-Tenant Notification Read or Delete**: Accessing another owner's `/stock_notifications/{id}` or calling `deleteDoc` -> **DENIED**.

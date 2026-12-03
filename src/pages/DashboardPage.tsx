@@ -36,6 +36,7 @@ import {
   getStockStatus,
 } from '../lib/inventoryMath';
 import {DashboardSkeleton} from '../components/Skeleton';
+import {StockStatusBadge} from '../components/StockStatusBadge';
 import type {DateRangePreset} from '../types/database';
 
 export function DashboardPage() {
@@ -599,15 +600,18 @@ export function DashboardPage() {
                         {p.product_code} · Threshold {formatQuantity(p.low_stock_threshold)} {p.unit}
                       </p>
                     </div>
-                    <span
-                      className={`font-mono font-semibold tabular-nums ${
-                        st === 'out'
-                          ? 'text-rose-600 dark:text-rose-400'
-                          : 'text-amber-600 dark:text-amber-400'
-                      }`}
-                    >
-                      {formatQuantity(p.current_stock)} {p.unit}
-                    </span>
+                    <div className="flex shrink-0 items-center gap-2.5">
+                      <span
+                        className={`font-mono font-semibold tabular-nums ${
+                          st === 'out'
+                            ? 'text-rose-600 dark:text-rose-400'
+                            : 'text-amber-600 dark:text-amber-400'
+                        }`}
+                      >
+                        {formatQuantity(p.current_stock)} {p.unit}
+                      </span>
+                      <StockStatusBadge status={st} />
+                    </div>
                   </div>
                 );
               })}

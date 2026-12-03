@@ -22,12 +22,18 @@ import {
   roundQuantity,
   subtractQuantities,
 } from './inventoryMath';
+import {
+  classifyStockAlertState,
+  evaluateStockAlertTransition,
+} from './stockAlertMath';
+import {triggerStockNotificationsInBackground} from './notificationService';
 import type {
   Category,
   CategoryType,
   MovementType,
   Product,
   Service,
+  StockAlertState,
 } from '../types/database';
 
 const ALLOWED_IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
@@ -309,6 +315,7 @@ export async function createProduct(params: {
     avg_cost: hasOpening ? purchasePrice : 0,
     current_stock: openingStock,
     last_movement_id: movementId,
+    alert_state: classifyStockAlertState(openingStock, threshold),
     unit: clampString(params.input.unit || 'pcs', 32),
     barcode: cleanBarcode,
     image_path: sanitizeProductImageUrl(params.input.image_path),
@@ -416,6 +423,7 @@ export async function updateProductDetails(params: {
       tax_rate: taxRate,
       tax_inclusive: Boolean(params.input.tax_inclusive),
       low_stock_threshold: threshold,
+      alert_state: classifyStockAlertState(params.product.current_stock, threshold),
       expiry_tracked: Boolean(params.input.expiry_tracked),
       supplier_id:
         params.input.supplier_id !== undefined
@@ -572,17 +580,14 @@ export async function recordStockMovement(
   const settingsRef = doc(db, 'business_settings', input.businessId);
   const movementRef = doc(db, 'inventory_movements', movementId);
 
+  let createdNotificationId: string | null = null;
+
   try {
     await runTransaction(db, async (tx) => {
-      const [productSnap, settingsSnap, existingMovementSnap] = await Promise.all([
+      const [productSnap, settingsSnap] = await Promise.all([
         tx.get(productRef),
         tx.get(settingsRef),
-        tx.get(movementRef),
       ]);
-
-      if (existingMovementSnap.exists()) {
-        throw new Error('This stock movement has already been recorded.');
-      }
 
       if (!productSnap.exists()) {
         throw new Error('Product does not exist.');
@@ -602,8 +607,9 @@ export async function recordStockMovement(
         ? Boolean(settingsSnap.data().allow_negative_stock)
         : false;
 
+      const prevStock = typeof pData.current_stock === 'number' ? pData.current_stock : 0;
       const computed = computeMovementUpdate({
-        currentStock: typeof pData.current_stock === 'number' ? pData.current_stock : 0,
+        currentStock: prevStock,
         currentAvgCost: typeof pData.avg_cost === 'number' ? pData.avg_cost : 0,
         movementType: input.movementType,
         quantityChange: input.quantityChange,
@@ -611,8 +617,29 @@ export async function recordStockMovement(
         allowNegativeStock,
       });
 
-      const productName = clampString(typeof pData.name === 'string' ? pData.name : 'Product', 120) || 'Product';
-      const productUnit = clampString(typeof pData.unit === 'string' ? pData.unit : 'pcs', 32) || 'pcs';
+      const productName =
+        clampString(typeof pData.name === 'string' ? pData.name : 'Product', 120) || 'Product';
+      const productCode =
+        clampString(typeof pData.product_code === 'string' ? pData.product_code : 'SKU', 40) ||
+        'SKU';
+      const productUnit =
+        clampString(typeof pData.unit === 'string' ? pData.unit : 'pcs', 32) || 'pcs';
+      const threshold =
+        typeof pData.low_stock_threshold === 'number' ? roundQuantity(pData.low_stock_threshold) : 0;
+      const prevAlertState: StockAlertState | undefined =
+        pData.alert_state === 'ok' ||
+        pData.alert_state === 'low' ||
+        pData.alert_state === 'out'
+          ? (pData.alert_state as StockAlertState)
+          : undefined;
+
+      const transition = evaluateStockAlertTransition({
+        prevStock,
+        newStock: computed.newStock,
+        threshold,
+        prevAlertState,
+      });
+
       const quantityIn = computed.quantityChange > 0 ? computed.quantityChange : 0;
       const quantityOut =
         computed.quantityChange < 0 ? roundQuantity(Math.abs(computed.quantityChange)) : 0;
@@ -622,6 +649,7 @@ export async function recordStockMovement(
         current_stock: computed.newStock,
         avg_cost: computed.newAvgCost,
         last_movement_id: movementId,
+        alert_state: transition.nextAlertState,
         updated_at: serverTimestamp(),
       });
 
@@ -649,7 +677,36 @@ export async function recordStockMovement(
         created_by_name: sanitizeOptionalString(input.ownerName, 120),
         created_at: serverTimestamp(),
       });
+
+      if (transition.trigger !== null) {
+        const notificationId = `alert_${movementId}`;
+        createdNotificationId = notificationId;
+        tx.set(doc(db, 'stock_notifications', notificationId), {
+          id: notificationId,
+          business_id: input.businessId,
+          owner_id: input.ownerId,
+          product_id: input.productId,
+          product_name: productName,
+          product_code: productCode,
+          unit: productUnit,
+          movement_id: movementId,
+          notification_type: transition.trigger,
+          recipient_email: null,
+          current_stock: computed.newStock,
+          threshold,
+          status: 'pending',
+          sent_at: null,
+          error_message: null,
+          read_at: null,
+          created_at: serverTimestamp(),
+          updated_at: serverTimestamp(),
+        });
+      }
     });
+
+    if (createdNotificationId) {
+      triggerStockNotificationsInBackground(input.businessId, [createdNotificationId]);
+    }
 
     return {movementId, error: null};
   } catch (err) {

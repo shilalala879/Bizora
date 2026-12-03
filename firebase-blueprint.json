@@ -82,6 +82,12 @@
         "enable_expiry_tracking": { "type": "boolean" },
         "slow_moving_days": { "type": "integer" },
         "dead_stock_days": { "type": "integer" },
+        "email_notifications_enabled": { "type": "boolean" },
+        "notification_email_mode": { "type": "string", "enum": ["owner", "custom"], "maxLength": 16 },
+        "notification_email": { "type": "string", "maxLength": 254 },
+        "notification_email_verified": { "type": "boolean" },
+        "notify_low_stock": { "type": "boolean" },
+        "notify_out_of_stock": { "type": "boolean" },
         "created_at": { "type": "string", "format": "date-time" },
         "updated_at": { "type": "string", "format": "date-time" }
       },
@@ -126,6 +132,7 @@
         "avg_cost": { "type": "number" },
         "current_stock": { "type": "number" },
         "last_movement_id": { "type": "string", "maxLength": 128 },
+        "alert_state": { "type": "string", "enum": ["ok", "low", "out"], "maxLength": 16 },
         "unit": { "type": "string", "minLength": 1, "maxLength": 32 },
         "barcode": { "type": "string", "maxLength": 64 },
         "image_path": { "type": "string", "maxLength": 500 },
@@ -737,6 +744,37 @@
         "deductions_amount", "net_salary", "status", "paid_date", "payment_method",
         "expense_id", "notes", "created_by", "created_at", "updated_at"
       ]
+    },
+    "StockNotification": {
+      "title": "Stock Notification",
+      "description": "Per-business low-stock and out-of-stock alert record with email delivery tracking and in-app read status.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "business_id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "owner_id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "product_id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "product_name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "product_code": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "unit": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "movement_id": { "type": "string", "maxLength": 128 },
+        "notification_type": { "type": "string", "enum": ["low_stock", "out_of_stock"], "maxLength": 16 },
+        "recipient_email": { "type": "string", "maxLength": 254 },
+        "current_stock": { "type": "number" },
+        "threshold": { "type": "number" },
+        "status": { "type": "string", "enum": ["pending", "sent", "failed", "skipped"], "maxLength": 16 },
+        "sent_at": { "type": "string", "format": "date-time" },
+        "error_message": { "type": "string", "maxLength": 500 },
+        "read_at": { "type": "string", "format": "date-time" },
+        "deleted_at": { "type": "string", "format": "date-time" },
+        "created_at": { "type": "string", "format": "date-time" },
+        "updated_at": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "business_id", "owner_id", "product_id", "product_name", "product_code",
+        "unit", "movement_id", "notification_type", "recipient_email", "current_stock",
+        "threshold", "status", "sent_at", "error_message", "read_at", "created_at", "updated_at"
+      ]
     }
   },
   "firestore": {
@@ -835,6 +873,10 @@
     "/salary_records/{salaryId}": {
       "schema": { "$ref": "#/entities/SalaryRecord" },
       "description": "Monthly payroll calculations and paid disbursement records."
+    },
+    "/stock_notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/StockNotification" },
+      "description": "Per-business automated low-stock and out-of-stock alert records and email delivery status."
     }
   }
 }

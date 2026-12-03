@@ -1,8 +1,21 @@
 import {useEffect, useState, type FormEvent} from 'react';
 import {Link, useNavigate} from 'react-router-dom';
-import {Archive, Loader2, Monitor, Moon, Sun} from 'lucide-react';
+import {
+  AlertTriangle,
+  Archive,
+  CheckCircle2,
+  Loader2,
+  Mail,
+  Monitor,
+  Moon,
+  RefreshCw,
+  Send,
+  ShieldCheck,
+  Sun,
+} from 'lucide-react';
 import {useAuth} from '../contexts/AuthContext';
 import {useBusiness} from '../contexts/BusinessContext';
+import {useInventory} from '../contexts/InventoryContext';
 import {useTheme} from '../contexts/ThemeContext';
 import {useToast} from '../contexts/ToastContext';
 import {
@@ -16,10 +29,24 @@ import {
   extractStateCodeFromGstin,
   getCurrencySymbol,
 } from '../lib/businessConfig';
+import {formatDateTimeIST, formatQuantity} from '../lib/inventoryMath';
 import {sanitizeProductImageUrl} from '../lib/inventoryService';
+import {
+  confirmNotificationEmailVerification,
+  dispatchStockNotificationEmail,
+  getNotificationServiceHealth,
+  requestNotificationEmailVerification,
+  sendTestStockNotificationEmail,
+} from '../lib/notificationService';
+import {isBasicValidEmail} from '../lib/stockAlertMath';
 import {validateEmail, validateGSTIN, validatePhone} from '../lib/validation';
 import {ConfirmDialog} from '../components/ConfirmDialog';
-import type {BusinessType, EnabledModules, ThemePreference} from '../types/database';
+import type {
+  BusinessType,
+  EnabledModules,
+  NotificationEmailMode,
+  ThemePreference,
+} from '../types/database';
 
 export function SettingsPage() {
   const navigate = useNavigate();
@@ -31,6 +58,7 @@ export function SettingsPage() {
     updateBusinessSettings,
     archiveBusiness,
   } = useBusiness();
+  const {notifications} = useInventory();
   const {preference, setThemePreference} = useTheme();
   const {addToast} = useToast();
 
@@ -65,9 +93,35 @@ export function SettingsPage() {
   const [inventorySettingsError, setInventorySettingsError] = useState<string | null>(null);
   const [savingInventorySettings, setSavingInventorySettings] = useState(false);
 
+  // Email notifications state
+  const [emailNotifEnabled, setEmailNotifEnabled] = useState(false);
+  const [notifEmailMode, setNotifEmailMode] = useState<NotificationEmailMode>('owner');
+  const [customNotifEmail, setCustomNotifEmail] = useState('');
+  const [customNotifVerified, setCustomNotifVerified] = useState(false);
+  const [notifyLowStock, setNotifyLowStock] = useState(true);
+  const [notifyOutOfStock, setNotifyOutOfStock] = useState(true);
+  const [verificationCodeInput, setVerificationCodeInput] = useState('');
+  const [verificationChallengeToken, setVerificationChallengeToken] = useState<string | null>(
+    null
+  );
+  const [sendingVerification, setSendingVerification] = useState(false);
+  const [confirmingVerification, setConfirmingVerification] = useState(false);
+  const [savingNotifSettings, setSavingNotifSettings] = useState(false);
+  const [sendingTestEmail, setSendingTestEmail] = useState(false);
+  const [retryingNotifId, setRetryingNotifId] = useState<string | null>(null);
+  const [notifError, setNotifError] = useState<string | null>(null);
+  const [testEmailStatus, setTestEmailStatus] = useState<string | null>(null);
+  const [emailProviderConfigured, setEmailProviderConfigured] = useState<boolean | null>(null);
+
   // Archive dialog state
   const [archiveConfirmOpen, setArchiveConfirmOpen] = useState(false);
   const [archiving, setArchiving] = useState(false);
+
+  useEffect(() => {
+    void getNotificationServiceHealth()
+      .then((res) => setEmailProviderConfigured(res.emailConfigured))
+      .catch(() => setEmailProviderConfigured(false));
+  }, []);
 
   useEffect(() => {
     if (!selectedBusiness) return;
@@ -97,6 +151,19 @@ export function SettingsPage() {
     setSlowMovingDays(String(selectedSettings.slow_moving_days ?? 30));
     setDeadStockDays(String(selectedSettings.dead_stock_days ?? 90));
     setInventorySettingsError(null);
+
+    setEmailNotifEnabled(Boolean(selectedSettings.email_notifications_enabled));
+    setNotifEmailMode(
+      selectedSettings.notification_email_mode === 'custom' ? 'custom' : 'owner'
+    );
+    setCustomNotifEmail(selectedSettings.notification_email ?? '');
+    setCustomNotifVerified(Boolean(selectedSettings.notification_email_verified));
+    setNotifyLowStock(selectedSettings.notify_low_stock !== false);
+    setNotifyOutOfStock(selectedSettings.notify_out_of_stock !== false);
+    setVerificationChallengeToken(null);
+    setVerificationCodeInput('');
+    setNotifError(null);
+    setTestEmailStatus(null);
   }, [selectedSettings]);
 
   if (!selectedBusiness) {
@@ -213,6 +280,204 @@ export function SettingsPage() {
     }
 
     addToast({type: 'success', title: 'Inventory & catalog settings saved'});
+  };
+
+  const normalizedCustomEmail = customNotifEmail.trim().toLowerCase();
+  const savedVerifiedEmail = (selectedSettings?.notification_email ?? '').trim().toLowerCase();
+  const isCustomEmailVerifiedNow =
+    customNotifVerified &&
+    normalizedCustomEmail.length > 0 &&
+    normalizedCustomEmail === savedVerifiedEmail;
+
+  const isEffectiveRecipientVerified =
+    notifEmailMode === 'owner'
+      ? Boolean(user?.email && user.emailVerified)
+      : isCustomEmailVerifiedNow;
+
+  const handleRequestVerificationCode = async () => {
+    setNotifError(null);
+    if (!isBasicValidEmail(normalizedCustomEmail)) {
+      setNotifError('Enter a valid custom email address before requesting verification.');
+      return;
+    }
+    setSendingVerification(true);
+    try {
+      const result = await requestNotificationEmailVerification({
+        businessId: selectedBusiness.id,
+        email: normalizedCustomEmail,
+      });
+      setVerificationChallengeToken(result.challengeToken);
+      setVerificationCodeInput('');
+      addToast({
+        type: 'success',
+        title: 'Verification code sent',
+        description: `Enter the 6-digit code sent to ${result.recipientEmail}.`,
+      });
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Unable to send verification code.';
+      setNotifError(msg);
+      addToast({type: 'error', title: 'Verification send failed', description: msg});
+    } finally {
+      setSendingVerification(false);
+    }
+  };
+
+  const handleConfirmVerificationCode = async () => {
+    setNotifError(null);
+    if (!verificationChallengeToken) {
+      setNotifError('Request a verification code first.');
+      return;
+    }
+    if (!/^\d{6}$/.test(verificationCodeInput.trim())) {
+      setNotifError('Enter the 6-digit verification code from your inbox.');
+      return;
+    }
+    setConfirmingVerification(true);
+    try {
+      const res = await confirmNotificationEmailVerification({
+        businessId: selectedBusiness.id,
+        email: normalizedCustomEmail,
+        code: verificationCodeInput.trim(),
+        challengeToken: verificationChallengeToken,
+      });
+      if (res.verified) {
+        setCustomNotifVerified(true);
+        setVerificationChallengeToken(null);
+        setVerificationCodeInput('');
+        addToast({
+          type: 'success',
+          title: 'Notification email verified',
+          description: `${res.email} is verified for ${selectedBusiness.name}.`,
+        });
+      }
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Code verification failed.';
+      setNotifError(msg);
+      addToast({type: 'error', title: 'Verification failed', description: msg});
+    } finally {
+      setConfirmingVerification(false);
+    }
+  };
+
+  const handleSaveNotificationSettings = async (e: FormEvent) => {
+    e.preventDefault();
+    setNotifError(null);
+
+    if (notifEmailMode === 'custom') {
+      if (!isBasicValidEmail(normalizedCustomEmail)) {
+        setNotifError('Enter a valid custom notification email address.');
+        return;
+      }
+      if (emailNotifEnabled && !isCustomEmailVerifiedNow) {
+        setNotifError(
+          'Verify your custom notification email address with the 6-digit code before enabling email alerts.'
+        );
+        return;
+      }
+    } else if (emailNotifEnabled && (!user?.email || !user.emailVerified)) {
+      setNotifError('Owner account email must be verified before enabling email alerts.');
+      return;
+    }
+
+    setSavingNotifSettings(true);
+    const {error} = await updateBusinessSettings(selectedBusiness.id, {
+      email_notifications_enabled: emailNotifEnabled,
+      notification_email_mode: notifEmailMode,
+      notification_email:
+        notifEmailMode === 'custom' ? normalizedCustomEmail || null : null,
+      notification_email_verified:
+        notifEmailMode === 'custom' ? isCustomEmailVerifiedNow : false,
+      notify_low_stock: notifyLowStock,
+      notify_out_of_stock: notifyOutOfStock,
+    });
+    setSavingNotifSettings(false);
+
+    if (error) {
+      setNotifError(error);
+      addToast({type: 'error', title: 'Could not save notification settings', description: error});
+      return;
+    }
+
+    addToast({type: 'success', title: 'Stock email notification settings saved'});
+  };
+
+  const handleSendTestEmail = async () => {
+    setNotifError(null);
+    setTestEmailStatus(null);
+    if (!isEffectiveRecipientVerified) {
+      setNotifError('Verify the selected recipient email address before sending a test email.');
+      return;
+    }
+
+    // Save current notification preferences first if owner mode or verified custom mode matches
+    if (
+      selectedSettings?.notification_email_mode !== notifEmailMode ||
+      (notifEmailMode === 'custom' &&
+        (selectedSettings?.notification_email ?? '').toLowerCase() !== normalizedCustomEmail)
+    ) {
+      await updateBusinessSettings(selectedBusiness.id, {
+        notification_email_mode: notifEmailMode,
+        notification_email:
+          notifEmailMode === 'custom' ? normalizedCustomEmail || null : null,
+        notification_email_verified:
+          notifEmailMode === 'custom' ? isCustomEmailVerifiedNow : false,
+      });
+    }
+
+    setSendingTestEmail(true);
+    try {
+      const res = await sendTestStockNotificationEmail({businessId: selectedBusiness.id});
+      const msg = `Test email delivered to ${res.recipientEmail} at ${formatDateTimeIST(res.sentAt)}${res.providerMessageId ? ` (ID: ${res.providerMessageId})` : ''}.`;
+      setTestEmailStatus(msg);
+      addToast({
+        type: 'success',
+        title: 'Test email delivered',
+        description: `Sent to ${res.recipientEmail}`,
+      });
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Test email delivery failed.';
+      setNotifError(msg);
+      addToast({type: 'error', title: 'Test email failed', description: msg});
+    } finally {
+      setSendingTestEmail(false);
+    }
+  };
+
+  const handleRetryNotification = async (notificationId: string) => {
+    setRetryingNotifId(notificationId);
+    try {
+      const res = await dispatchStockNotificationEmail({
+        businessId: selectedBusiness.id,
+        notificationId,
+      });
+      if (res.status === 'sent') {
+        addToast({
+          type: 'success',
+          title: 'Alert email delivered',
+          description: res.recipientEmail ? `Sent to ${res.recipientEmail}` : undefined,
+        });
+      } else if (res.status === 'skipped') {
+        addToast({
+          type: 'info',
+          title: 'Alert skipped',
+          description: res.reason ?? undefined,
+        });
+      } else {
+        addToast({
+          type: 'error',
+          title: 'Email delivery failed',
+          description: res.error ?? undefined,
+        });
+      }
+    } catch (err) {
+      addToast({
+        type: 'error',
+        title: 'Retry failed',
+        description: err instanceof Error ? err.message : 'Unable to resend email.',
+      });
+    } finally {
+      setRetryingNotifId(null);
+    }
   };
 
   const handleThemeChange = async (next: ThemePreference) => {
@@ -759,6 +1024,386 @@ export function SettingsPage() {
             </button>
           </div>
         </form>
+      </section>
+
+      {/* Automated Stock Email Notifications */}
+      <section
+        id="email-notifications"
+        className="rounded-xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900"
+      >
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+              Email notifications
+            </h2>
+            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+              Automatically notify the business owner when {selectedBusiness.name} products fall
+              to or below their low-stock threshold or reach zero stock.
+            </p>
+          </div>
+          {emailProviderConfigured === false && (
+            <span className="inline-flex items-center gap-1.5 rounded-md border border-amber-200 bg-amber-50 px-2.5 py-1 text-xs font-medium text-amber-800 dark:border-amber-900/60 dark:bg-amber-950/50 dark:text-amber-300">
+              <AlertTriangle className="h-3.5 w-3.5" />
+              <span>Email delivery not configured</span>
+            </span>
+          )}
+        </div>
+
+        <form onSubmit={handleSaveNotificationSettings} className="mt-5 space-y-5">
+          {/* Master Enable Toggle */}
+          <label className="flex cursor-pointer items-start justify-between gap-4 rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950/60">
+            <div>
+              <p className="text-sm font-medium text-slate-900 dark:text-slate-100">
+                Enable automated stock email alerts
+              </p>
+              <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                Sends state-transition emails for saved inventory movements, sales, and purchase
+                returns without duplicate spamming.
+              </p>
+            </div>
+            <input
+              type="checkbox"
+              checked={emailNotifEnabled}
+              onChange={(e) => {
+                setEmailNotifEnabled(e.target.checked);
+                setNotifError(null);
+              }}
+              className="mt-0.5 h-5 w-5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-600"
+            />
+          </label>
+
+          {/* Recipient Email Selection */}
+          <div className="space-y-3 rounded-xl border border-slate-200 p-4 dark:border-slate-800">
+            <p className="text-sm font-medium text-slate-900 dark:text-slate-100">
+              Notification recipient email
+            </p>
+
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <label
+                className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3.5 transition-colors ${
+                  notifEmailMode === 'owner'
+                    ? 'border-indigo-500 bg-indigo-50/40 dark:border-indigo-500/60 dark:bg-indigo-950/20'
+                    : 'border-slate-200 dark:border-slate-800'
+                }`}
+              >
+                <input
+                  type="radio"
+                  name="notif-email-mode"
+                  checked={notifEmailMode === 'owner'}
+                  onChange={() => {
+                    setNotifEmailMode('owner');
+                    setNotifError(null);
+                  }}
+                  className="mt-0.5 h-4 w-4 text-indigo-600 focus:ring-indigo-600"
+                />
+                <div className="min-w-0">
+                  <p className="text-sm font-medium text-slate-900 dark:text-slate-100">
+                    Owner account email
+                  </p>
+                  <p className="mt-0.5 truncate font-mono text-xs text-slate-600 dark:text-slate-400">
+                    {user?.email ?? 'Not available'}
+                  </p>
+                  {user?.emailVerified && (
+                    <span className="mt-1 inline-flex items-center gap-1 text-[11px] font-medium text-emerald-700 dark:text-emerald-400">
+                      <ShieldCheck className="h-3.5 w-3.5" />
+                      <span>Verified account email</span>
+                    </span>
+                  )}
+                </div>
+              </label>
+
+              <label
+                className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3.5 transition-colors ${
+                  notifEmailMode === 'custom'
+                    ? 'border-indigo-500 bg-indigo-50/40 dark:border-indigo-500/60 dark:bg-indigo-950/20'
+                    : 'border-slate-200 dark:border-slate-800'
+                }`}
+              >
+                <input
+                  type="radio"
+                  name="notif-email-mode"
+                  checked={notifEmailMode === 'custom'}
+                  onChange={() => {
+                    setNotifEmailMode('custom');
+                    setNotifError(null);
+                  }}
+                  className="mt-0.5 h-4 w-4 text-indigo-600 focus:ring-indigo-600"
+                />
+                <div>
+                  <p className="text-sm font-medium text-slate-900 dark:text-slate-100">
+                    Custom notification email
+                  </p>
+                  <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                    Requires 6-digit inbox verification before alerts can be enabled.
+                  </p>
+                </div>
+              </label>
+            </div>
+
+            {notifEmailMode === 'custom' && (
+              <div className="space-y-3 border-t border-slate-200 pt-3 dark:border-slate-800">
+                <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
+                  <div className="flex-1">
+                    <label
+                      htmlFor="settings-notif-custom-email"
+                      className="block text-xs font-medium text-slate-700 dark:text-slate-300"
+                    >
+                      Custom recipient email address
+                    </label>
+                    <input
+                      id="settings-notif-custom-email"
+                      type="email"
+                      maxLength={254}
+                      value={customNotifEmail}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setCustomNotifEmail(val);
+                        setNotifError(null);
+                        if (val.trim().toLowerCase() !== savedVerifiedEmail) {
+                          setCustomNotifVerified(false);
+                        } else {
+                          setCustomNotifVerified(
+                            Boolean(selectedSettings?.notification_email_verified)
+                          );
+                        }
+                      }}
+                      placeholder="alerts@yourbusiness.com"
+                      className="mt-1 min-h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    disabled={sendingVerification || isCustomEmailVerifiedNow}
+                    onClick={() => void handleRequestVerificationCode()}
+                    className="inline-flex min-h-10 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-100 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
+                  >
+                    {sendingVerification ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    ) : (
+                      <Mail className="h-3.5 w-3.5" />
+                    )}
+                    <span>
+                      {isCustomEmailVerifiedNow ? 'Verified' : 'Send verification code'}
+                    </span>
+                  </button>
+                </div>
+
+                {isCustomEmailVerifiedNow ? (
+                  <p className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700 dark:text-emerald-400">
+                    <CheckCircle2 className="h-4 w-4" />
+                    <span>{normalizedCustomEmail} is verified and ready for alerts.</span>
+                  </p>
+                ) : (
+                  verificationChallengeToken && (
+                    <div className="flex flex-col gap-2 rounded-lg border border-indigo-200 bg-indigo-50/50 p-3 sm:flex-row sm:items-end dark:border-indigo-900/60 dark:bg-indigo-950/30">
+                      <div className="flex-1">
+                        <label
+                          htmlFor="settings-notif-otp"
+                          className="block text-xs font-medium text-slate-700 dark:text-slate-300"
+                        >
+                          Enter 6-digit verification code sent to {normalizedCustomEmail}
+                        </label>
+                        <input
+                          id="settings-notif-otp"
+                          type="text"
+                          inputMode="numeric"
+                          maxLength={6}
+                          value={verificationCodeInput}
+                          onChange={(e) =>
+                            setVerificationCodeInput(e.target.value.replace(/\D/g, '').slice(0, 6))
+                          }
+                          placeholder="123456"
+                          className="mt-1 min-h-10 w-full rounded-lg border border-slate-200 bg-white px-3 font-mono text-sm tracking-widest text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                        />
+                      </div>
+                      <button
+                        type="button"
+                        disabled={confirmingVerification}
+                        onClick={() => void handleConfirmVerificationCode()}
+                        className="inline-flex min-h-10 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
+                      >
+                        {confirmingVerification && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                        <span>Verify email</span>
+                      </button>
+                    </div>
+                  )
+                )}
+              </div>
+            )}
+          </div>
+
+          {/* Separate Low-Stock & Out-of-Stock Alert Toggles */}
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <label className="flex cursor-pointer items-start justify-between gap-3 rounded-xl border border-slate-200 p-3.5 dark:border-slate-800">
+              <div>
+                <p className="text-sm font-medium text-slate-900 dark:text-slate-100">
+                  Low-stock email alerts
+                </p>
+                <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                  Alert once when stock reaches or drops below threshold (&gt; 0).
+                </p>
+              </div>
+              <input
+                type="checkbox"
+                checked={notifyLowStock}
+                onChange={(e) => setNotifyLowStock(e.target.checked)}
+                className="mt-0.5 h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-600"
+              />
+            </label>
+
+            <label className="flex cursor-pointer items-start justify-between gap-3 rounded-xl border border-slate-200 p-3.5 dark:border-slate-800">
+              <div>
+                <p className="text-sm font-medium text-slate-900 dark:text-slate-100">
+                  Out-of-stock email alerts
+                </p>
+                <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                  High-priority alert when available stock reaches zero.
+                </p>
+              </div>
+              <input
+                type="checkbox"
+                checked={notifyOutOfStock}
+                onChange={(e) => setNotifyOutOfStock(e.target.checked)}
+                className="mt-0.5 h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-600"
+              />
+            </label>
+          </div>
+
+          {notifError && (
+            <p className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-300">
+              {notifError}
+            </p>
+          )}
+
+          {testEmailStatus && (
+            <p className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-800 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-300">
+              {testEmailStatus}
+            </p>
+          )}
+
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <button
+              type="button"
+              disabled={sendingTestEmail || !isEffectiveRecipientVerified}
+              onClick={() => void handleSendTestEmail()}
+              className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
+            >
+              {sendingTestEmail ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <Send className="h-3.5 w-3.5" />
+              )}
+              <span>Send Test Email</span>
+            </button>
+
+            <button
+              type="submit"
+              disabled={savingNotifSettings}
+              className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
+            >
+              {savingNotifSettings && <Loader2 className="h-4 w-4 animate-spin" />}
+              <span>Save notification settings</span>
+            </button>
+          </div>
+        </form>
+
+        {/* Recent Alert Delivery Outbox */}
+        <div className="mt-6 border-t border-slate-200 pt-5 dark:border-slate-800">
+          <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+            Recent stock alert delivery log
+          </h3>
+          {notifications.length === 0 ? (
+            <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
+              No low-stock or out-of-stock alerts have been triggered for {selectedBusiness.name}{' '}
+              yet.
+            </p>
+          ) : (
+            <div className="mt-3 overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800">
+              <table className="w-full text-left text-xs">
+                <thead>
+                  <tr className="border-b border-slate-200 bg-slate-50 text-slate-500 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-400">
+                    <th className="px-3.5 py-2.5 font-medium">Alert time (IST)</th>
+                    <th className="px-3.5 py-2.5 font-medium">Product</th>
+                    <th className="px-3.5 py-2.5 font-medium">Type</th>
+                    <th className="px-3.5 py-2.5 font-medium">Recipient</th>
+                    <th className="px-3.5 py-2.5 font-medium">Status</th>
+                    <th className="px-3.5 py-2.5 text-right font-medium">Action</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+                  {notifications.slice(0, 10).map((n) => (
+                    <tr key={n.id}>
+                      <td className="px-3.5 py-2.5 font-mono whitespace-nowrap text-slate-600 dark:text-slate-400">
+                        {formatDateTimeIST(n.created_at)}
+                      </td>
+                      <td className="px-3.5 py-2.5">
+                        <Link
+                          to={`/products/${n.product_id}`}
+                          className="font-medium text-slate-900 hover:text-indigo-600 dark:text-slate-100 dark:hover:text-indigo-400"
+                        >
+                          {n.product_name}
+                        </Link>
+                        <p className="font-mono text-[11px] text-slate-500 dark:text-slate-400">
+                          {formatQuantity(n.current_stock)} {n.unit} / thr{' '}
+                          {formatQuantity(n.threshold)} {n.unit}
+                        </p>
+                      </td>
+                      <td className="px-3.5 py-2.5">
+                        <span
+                          className={`inline-flex rounded-md border px-2 py-0.5 text-[11px] font-semibold ${
+                            n.notification_type === 'out_of_stock'
+                              ? 'border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/50 dark:text-rose-300'
+                              : 'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-900/60 dark:bg-amber-950/50 dark:text-amber-300'
+                          }`}
+                        >
+                          {n.notification_type === 'out_of_stock' ? 'OUT OF STOCK' : 'LOW STOCK'}
+                        </span>
+                      </td>
+                      <td className="px-3.5 py-2.5 font-mono text-slate-600 dark:text-slate-300">
+                        {n.recipient_email ?? '—'}
+                      </td>
+                      <td className="px-3.5 py-2.5">
+                        <span
+                          className={`inline-flex rounded-md border px-2 py-0.5 text-[11px] font-semibold capitalize ${
+                            n.status === 'sent'
+                              ? 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900/60 dark:bg-emerald-950/50 dark:text-emerald-300'
+                              : n.status === 'failed'
+                                ? 'border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/50 dark:text-rose-300'
+                                : 'border-slate-200 bg-slate-100 text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'
+                          }`}
+                        >
+                          {n.status}
+                        </span>
+                        {n.error_message && (
+                          <p className="mt-0.5 max-w-xs truncate text-[11px] text-slate-500 dark:text-slate-400" title={n.error_message}>
+                            {n.error_message}
+                          </p>
+                        )}
+                      </td>
+                      <td className="px-3.5 py-2.5 text-right">
+                        {(n.status === 'failed' || n.status === 'pending') && (
+                          <button
+                            type="button"
+                            disabled={retryingNotifId === n.id}
+                            onClick={() => void handleRetryNotification(n.id)}
+                            className="inline-flex min-h-8 items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1 text-[11px] font-medium text-indigo-600 hover:bg-indigo-50 disabled:opacity-50 dark:border-slate-700 dark:text-indigo-400 dark:hover:bg-indigo-950/40"
+                          >
+                            {retryingNotifId === n.id ? (
+                              <Loader2 className="h-3 w-3 animate-spin" />
+                            ) : (
+                              <RefreshCw className="h-3 w-3" />
+                            )}
+                            <span>Retry</span>
+                          </button>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
       </section>
 
       {/* Theme Appearance */}

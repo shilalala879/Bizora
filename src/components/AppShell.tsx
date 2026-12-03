@@ -2,10 +2,12 @@ import {useEffect, useRef, useState, type ReactNode} from 'react';
 import {Link, NavLink, useLocation, useNavigate} from 'react-router-dom';
 import {
   BarChart3,
+  Bell,
   Boxes,
   Briefcase,
   Building2,
   Check,
+  CheckCheck,
   ChevronDown,
   FileSpreadsheet,
   FolderKanban,
@@ -21,6 +23,7 @@ import {
   ShoppingBag,
   ShoppingCart,
   Sun,
+  Trash2,
   Truck,
   User as UserIcon,
   UserCheck,
@@ -29,32 +32,113 @@ import {
 } from 'lucide-react';
 import {useAuth} from '../contexts/AuthContext';
 import {useBusiness} from '../contexts/BusinessContext';
+import {useInventory} from '../contexts/InventoryContext';
 import {useTheme} from '../contexts/ThemeContext';
 import {useToast} from '../contexts/ToastContext';
+import {formatDateTimeIST, formatQuantity} from '../lib/inventoryMath';
+import {
+  markAllStockNotificationsRead,
+  markStockNotificationRead,
+  restoreStockNotification,
+  softDeleteStockNotification,
+} from '../lib/notificationService';
+import type {StockNotification} from '../types/database';
 
 export function AppShell({children}: {children: ReactNode}) {
   const location = useLocation();
   const navigate = useNavigate();
   const {user, profile, signOut, updateProfile} = useAuth();
   const {businesses, selectedBusiness, selectedSettings, selectBusiness} = useBusiness();
+  const {notifications} = useInventory();
   const {preference, setThemePreference} = useTheme();
   const {addToast} = useToast();
 
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
   const [switcherOpen, setSwitcherOpen] = useState(false);
+  const [notifOpen, setNotifOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const [optimisticDeletedIds, setOptimisticDeletedIds] = useState<string[]>([]);
+  const [optimisticRestoredIds, setOptimisticRestoredIds] = useState<string[]>([]);
 
   const switcherRef = useRef<HTMLDivElement | null>(null);
+  const notifRef = useRef<HTMLDivElement | null>(null);
   const userMenuRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     setMobileDrawerOpen(false);
+    setNotifOpen(false);
   }, [location.pathname]);
+
+  useEffect(() => {
+    setOptimisticDeletedIds([]);
+    setOptimisticRestoredIds([]);
+  }, [selectedBusiness?.id]);
+
+  useEffect(() => {
+    setOptimisticDeletedIds((prev) =>
+      prev.filter((id) => !notifications.some((n) => n.id === id && Boolean(n.deleted_at)))
+    );
+    setOptimisticRestoredIds((prev) =>
+      prev.filter((id) => !notifications.some((n) => n.id === id && !n.deleted_at))
+    );
+  }, [notifications]);
+
+  const visibleNotifications = notifications.filter(
+    (n) =>
+      (optimisticRestoredIds.includes(n.id) || !n.deleted_at) &&
+      !optimisticDeletedIds.includes(n.id)
+  );
+  const visibleUnreadCount = visibleNotifications.filter((n) => n.read_at === null).length;
+
+  const handleUndoDeleteNotification = async (notificationId: string) => {
+    setOptimisticDeletedIds((prev) => prev.filter((id) => id !== notificationId));
+    setOptimisticRestoredIds((prev) =>
+      prev.includes(notificationId) ? prev : [...prev, notificationId]
+    );
+    try {
+      await restoreStockNotification(notificationId);
+    } catch {
+      setOptimisticRestoredIds((prev) => prev.filter((id) => id !== notificationId));
+      addToast({
+        type: 'error',
+        title: 'Could not restore notification',
+        description: 'Please try again.',
+      });
+    }
+  };
+
+  const handleDeleteNotification = async (item: StockNotification) => {
+    setOptimisticRestoredIds((prev) => prev.filter((id) => id !== item.id));
+    setOptimisticDeletedIds((prev) => (prev.includes(item.id) ? prev : [...prev, item.id]));
+    try {
+      await softDeleteStockNotification(item.id);
+      addToast({
+        type: 'info',
+        title: 'Notification deleted',
+        description: item.product_name,
+        durationMs: 5000,
+        actionLabel: 'Undo',
+        onAction: () => {
+          void handleUndoDeleteNotification(item.id);
+        },
+      });
+    } catch {
+      setOptimisticDeletedIds((prev) => prev.filter((id) => id !== item.id));
+      addToast({
+        type: 'error',
+        title: 'Could not delete notification',
+        description: 'Please try again.',
+      });
+    }
+  };
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       if (switcherRef.current && !switcherRef.current.contains(e.target as Node)) {
         setSwitcherOpen(false);
+      }
+      if (notifRef.current && !notifRef.current.contains(e.target as Node)) {
+        setNotifOpen(false);
       }
       if (userMenuRef.current && !userMenuRef.current.contains(e.target as Node)) {
         setUserMenuOpen(false);
@@ -63,6 +147,7 @@ export function AppShell({children}: {children: ReactNode}) {
     const handleKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setSwitcherOpen(false);
+        setNotifOpen(false);
         setUserMenuOpen(false);
         setMobileDrawerOpen(false);
       }
@@ -523,6 +608,159 @@ export function AppShell({children}: {children: ReactNode}) {
               </div>
             )}
 
+            {/* Notification Centre */}
+            {selectedBusiness && (
+              <div className="relative" ref={notifRef}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setNotifOpen((prev) => !prev);
+                    setSwitcherOpen(false);
+                    setUserMenuOpen(false);
+                  }}
+                  aria-haspopup="dialog"
+                  aria-expanded={notifOpen}
+                  aria-label={
+                    visibleUnreadCount > 0
+                      ? `Stock notifications (${visibleUnreadCount} unread)`
+                      : 'Stock notifications'
+                  }
+                  className="relative inline-flex min-h-10 min-w-10 items-center justify-center rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                >
+                  <Bell className="h-4 w-4" />
+                  {visibleUnreadCount > 0 && (
+                    <span className="absolute -top-1 -right-1 inline-flex min-h-4 min-w-4 items-center justify-center rounded-md bg-rose-600 px-1 text-[10px] font-bold text-white">
+                      {visibleUnreadCount > 99 ? '99+' : visibleUnreadCount}
+                    </span>
+                  )}
+                </button>
+
+                {notifOpen && (
+                  <div
+                    role="region"
+                    aria-label="In-app stock notification centre"
+                    className="absolute right-0 mt-2 w-80 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lg sm:w-96 dark:border-slate-800 dark:bg-slate-900"
+                  >
+                    <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3 dark:border-slate-800">
+                      <div>
+                        <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                          Stock alerts
+                        </p>
+                        <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                          {visibleUnreadCount > 0
+                            ? `${visibleUnreadCount} unread for ${selectedBusiness.name}`
+                            : `All caught up for ${selectedBusiness.name}`}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        {visibleUnreadCount > 0 && (
+                          <button
+                            type="button"
+                            onClick={() => void markAllStockNotificationsRead(visibleNotifications)}
+                            className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium text-indigo-600 hover:bg-indigo-50 dark:text-indigo-400 dark:hover:bg-indigo-950/40"
+                          >
+                            <CheckCheck className="h-3.5 w-3.5" />
+                            <span>Mark all read</span>
+                          </button>
+                        )}
+                      </div>
+                    </div>
+
+                    {visibleNotifications.length === 0 ? (
+                      <div className="px-4 py-8 text-center text-xs text-slate-500 dark:text-slate-400">
+                        No low-stock or out-of-stock notifications yet.
+                      </div>
+                    ) : (
+                      <div className="max-h-80 divide-y divide-slate-200 overflow-y-auto dark:divide-slate-800">
+                        {visibleNotifications.slice(0, 20).map((item) => {
+                          const isUnread = item.read_at === null;
+                          const isOut = item.notification_type === 'out_of_stock';
+                          return (
+                            <div
+                              key={item.id}
+                              className={`group flex w-full items-start gap-1 pr-2 transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/60 ${
+                                isUnread ? 'bg-indigo-50/40 dark:bg-indigo-950/20' : ''
+                              }`}
+                            >
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  if (isUnread) {
+                                    void markStockNotificationRead(item.id);
+                                  }
+                                  setNotifOpen(false);
+                                  navigate(`/products/${item.product_id}`);
+                                }}
+                                className="flex min-w-0 flex-1 items-start gap-3 py-3 pl-4 pr-1 text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-indigo-600"
+                              >
+                                <span
+                                  className={`mt-1.5 h-2 w-2 shrink-0 rounded-sm ${
+                                    isUnread
+                                      ? isOut
+                                        ? 'bg-rose-600'
+                                        : 'bg-amber-500'
+                                      : 'bg-slate-300 dark:bg-slate-700'
+                                  }`}
+                                />
+                                <div className="min-w-0 flex-1">
+                                  <div className="flex items-center justify-between gap-2">
+                                    <span
+                                      className={`inline-flex rounded-md border px-1.5 py-0.5 text-[10px] font-semibold ${
+                                        isOut
+                                          ? 'border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/50 dark:text-rose-300'
+                                          : 'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-900/60 dark:bg-amber-950/50 dark:text-amber-300'
+                                      }`}
+                                    >
+                                      {isOut ? 'OUT OF STOCK' : 'LOW STOCK'}
+                                    </span>
+                                    <span className="text-[10px] text-slate-500 capitalize dark:text-slate-400">
+                                      Email: {item.status}
+                                    </span>
+                                  </div>
+                                  <p className="mt-1 truncate text-xs font-semibold text-slate-900 dark:text-slate-100">
+                                    {item.product_name}
+                                  </p>
+                                  <p className="mt-0.5 font-mono text-[11px] text-slate-600 dark:text-slate-300">
+                                    Qty: {formatQuantity(item.current_stock)} {item.unit} · Threshold{' '}
+                                    {formatQuantity(item.threshold)} {item.unit}
+                                  </p>
+                                  <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
+                                    {formatDateTimeIST(item.created_at)}
+                                  </p>
+                                </div>
+                              </button>
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  void handleDeleteNotification(item);
+                                }}
+                                aria-label="Delete notification"
+                                title="Delete notification"
+                                className="mt-2.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-slate-400 opacity-100 transition-opacity hover:bg-slate-200/70 hover:text-rose-600 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:group-focus-within:opacity-100 dark:text-slate-500 dark:hover:bg-slate-800 dark:hover:text-rose-400"
+                              >
+                                <Trash2 className="h-3.5 w-3.5" />
+                              </button>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+
+                    <div className="border-t border-slate-200 bg-slate-50 px-4 py-2.5 text-right dark:border-slate-800 dark:bg-slate-950/60">
+                      <Link
+                        to="/settings"
+                        onClick={() => setNotifOpen(false)}
+                        className="text-xs font-medium text-indigo-600 hover:underline dark:text-indigo-400"
+                      >
+                        Notification settings &amp; delivery log →
+                      </Link>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+
             {/* Theme toggle */}
             <button
               type="button"
@@ -544,6 +782,7 @@ export function AppShell({children}: {children: ReactNode}) {
                 onClick={() => {
                   setUserMenuOpen((prev) => !prev);
                   setSwitcherOpen(false);
+                  setNotifOpen(false);
                 }}
                 aria-haspopup="menu"
                 aria-expanded={userMenuOpen}

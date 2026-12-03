@@ -20,6 +20,7 @@ import {
   StockMovementModal,
   type StockActionMode,
 } from '../components/StockMovementModal';
+import {StockStatusBadge} from '../components/StockStatusBadge';
 import {
   MOVEMENT_TYPE_LABELS,
   analyzeStockVelocity,
@@ -353,6 +354,9 @@ export function InventoryPage() {
                               >
                                 {formatQuantity(p.current_stock)} {p.unit}
                               </span>
+                              <div className="mt-1 flex justify-end">
+                                <StockStatusBadge status={st} />
+                              </div>
                             </td>
                             <td className="px-4 py-3.5 text-right font-mono text-slate-500 tabular-nums dark:text-slate-400">
                               {formatQuantity(p.low_stock_threshold)} {p.unit}
@@ -398,17 +402,22 @@ export function InventoryPage() {
                               {p.product_code} · WAC {formatMoney(p.avg_cost, symbol)}
                             </p>
                           </div>
-                          <span
-                            className={`font-mono text-sm font-semibold tabular-nums ${
-                              st === 'out'
-                                ? 'text-rose-600 dark:text-rose-400'
-                                : st === 'low'
-                                  ? 'text-amber-600 dark:text-amber-400'
-                                  : 'text-emerald-600 dark:text-emerald-400'
-                            }`}
-                          >
-                            {formatQuantity(p.current_stock)} {p.unit}
-                          </span>
+                          <div className="text-right">
+                            <span
+                              className={`font-mono text-sm font-semibold tabular-nums ${
+                                st === 'out'
+                                  ? 'text-rose-600 dark:text-rose-400'
+                                  : st === 'low'
+                                    ? 'text-amber-600 dark:text-amber-400'
+                                    : 'text-emerald-600 dark:text-emerald-400'
+                              }`}
+                            >
+                              {formatQuantity(p.current_stock)} {p.unit}
+                            </span>
+                            <div className="mt-1 flex justify-end">
+                              <StockStatusBadge status={st} />
+                            </div>
+                          </div>
                         </div>
                         <div className="flex items-center justify-between">
                           <span className="font-mono text-xs text-slate-600 tabular-nums dark:text-slate-400">
@@ -628,15 +637,7 @@ export function InventoryPage() {
                           </p>
                         </td>
                         <td className="px-4 py-3.5">
-                          <span
-                            className={`font-medium ${
-                              st === 'out'
-                                ? 'text-rose-600 dark:text-rose-400'
-                                : 'text-amber-600 dark:text-amber-400'
-                            }`}
-                          >
-                            {st === 'out' ? 'Out of stock' : 'Low stock'}
-                          </span>
+                          <StockStatusBadge status={st} />
                         </td>
                         <td className="px-4 py-3.5 text-right font-mono font-semibold text-slate-900 tabular-nums dark:text-slate-100">
                           {formatQuantity(p.current_stock)} {p.unit}

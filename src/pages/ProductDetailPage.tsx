@@ -15,6 +15,7 @@ import {useBusiness} from '../contexts/BusinessContext';
 import {useInventory} from '../contexts/InventoryContext';
 import {usePhase3} from '../contexts/Phase3Context';
 import {StockMovementModal, type StockActionMode} from '../components/StockMovementModal';
+import {StockStatusBadge} from '../components/StockStatusBadge';
 import {
   MOVEMENT_TYPE_LABELS,
   computeMargin,
@@ -238,11 +239,7 @@ export function ProductDetailPage() {
               <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
                 {product.name}
               </h1>
-              {isArchived && (
-                <span className="rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-400">
-                  Archived
-                </span>
-              )}
+              <StockStatusBadge status={stockStatus} archived={isArchived} />
             </div>
 
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
@@ -299,14 +296,12 @@ export function ProductDetailPage() {
             >
               {formatQuantity(product.current_stock)} {product.unit}
             </p>
-            <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
-              Threshold: {formatQuantity(product.low_stock_threshold)} {product.unit} ·{' '}
-              {stockStatus === 'out'
-                ? 'Out of stock'
-                : stockStatus === 'low'
-                  ? 'Low stock'
-                  : 'In stock'}
-            </p>
+            <div className="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-slate-500 dark:text-slate-400">
+              <span>
+                Threshold: {formatQuantity(product.low_stock_threshold)} {product.unit}
+              </span>
+              <StockStatusBadge status={stockStatus} archived={isArchived} />
+            </div>
           </div>
 
           <div>

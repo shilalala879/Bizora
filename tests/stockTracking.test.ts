@@ -321,4 +321,10 @@ test('Migration 005 and firestore.rules enforce stock tracking columns, server t
   assert.match(rules, /incoming\(\)\.balance_after/);
   assert.match(rules, /incoming\(\)\.created_at == request\.time/);
   assert.match(rules, /match \/inventory_movements\/\{movementId\}[\s\S]*allow update:\s*if false;\s*allow delete:\s*if false;/);
+
+  const serviceSrc = fs.readFileSync(
+    path.resolve(process.cwd(), 'src/lib/inventoryService.ts'),
+    'utf8'
+  );
+  assert.doesNotMatch(serviceSrc, /tx\.get\(movementRef\)/);
 });

@@ -235,6 +235,22 @@ service cloud.firestore {
         && data.dead_stock_days is int
         && data.dead_stock_days >= 1
         && data.dead_stock_days <= 3650
+        && (!('email_notifications_enabled' in data) || data.email_notifications_enabled is bool)
+        && (!('notification_email_mode' in data) || (data.notification_email_mode is string && data.notification_email_mode.size() <= 16 && data.notification_email_mode in ['owner', 'custom']))
+        && (!('notification_email' in data) || isNullableString(data.notification_email, 254))
+        && (!('notification_email_verified' in data) || data.notification_email_verified is bool)
+        && (!('notify_low_stock' in data) || data.notify_low_stock is bool)
+        && (!('notify_out_of_stock' in data) || data.notify_out_of_stock is bool)
+        && (
+          data.get('email_notifications_enabled', false) == false
+          || data.get('notification_email_mode', 'owner') == 'owner'
+          || (
+            data.get('notification_email_mode', 'owner') == 'custom'
+            && data.get('notification_email_verified', false) == true
+            && data.get('notification_email', null) is string
+            && data.get('notification_email', '').size() >= 3
+          )
+        )
         && data.created_at is timestamp
         && data.updated_at is timestamp;
     }
@@ -287,6 +303,7 @@ service cloud.firestore {
         && data.tax_rate <= 100
         && data.tax_inclusive is bool
         && isNonNegativeNumber(data.low_stock_threshold)
+        && (!('alert_state' in data) || (data.alert_state is string && data.alert_state.size() <= 16 && data.alert_state in ['ok', 'low', 'out']))
         && data.expiry_tracked is bool
         && isNullableId(data.supplier_id)
         && (data.archived_at == null || data.archived_at is timestamp)
@@ -506,7 +523,9 @@ service cloud.firestore {
           'offers_services', 'has_employees', 'enabled_modules', 'onboarding_answers',
           'default_tax_enabled', 'default_invoice_prefix', 'allow_negative_stock',
           'enable_barcode', 'enable_expiry_tracking', 'slow_moving_days',
-          'dead_stock_days', 'created_at', 'updated_at'
+          'dead_stock_days', 'email_notifications_enabled', 'notification_email_mode',
+          'notification_email', 'notification_email_verified', 'notify_low_stock',
+          'notify_out_of_stock', 'created_at', 'updated_at'
         ])
         && isValidBusinessSettings(incoming(), businessId)
         && incoming().created_at == request.time
@@ -535,6 +554,12 @@ service cloud.firestore {
           'enable_expiry_tracking',
           'slow_moving_days',
           'dead_stock_days',
+          'email_notifications_enabled',
+          'notification_email_mode',
+          'notification_email',
+          'notification_email_verified',
+          'notify_low_stock',
+          'notify_out_of_stock',
           'updated_at'
         ])
         && isActiveBusinessOwner(businessId);
@@ -625,7 +650,7 @@ service cloud.firestore {
         && incoming().keys().hasOnly([
           'id', 'business_id', 'owner_id', 'product_code', 'name', 'description',
           'category_id', 'purchase_price', 'selling_price', 'avg_cost', 'current_stock',
-          'last_movement_id', 'unit', 'barcode', 'image_path', 'tax_rate',
+          'last_movement_id', 'alert_state', 'unit', 'barcode', 'image_path', 'tax_rate',
           'tax_inclusive', 'low_stock_threshold', 'expiry_tracked', 'supplier_id',
           'archived_at', 'created_at', 'updated_at'
         ])
@@ -663,8 +688,8 @@ service cloud.firestore {
             && incoming().diff(existing()).affectedKeys().hasOnly([
               'product_code', 'name', 'description', 'category_id',
               'purchase_price', 'selling_price', 'unit', 'barcode', 'image_path',
-              'tax_rate', 'tax_inclusive', 'low_stock_threshold', 'expiry_tracked',
-              'supplier_id', 'updated_at'
+              'tax_rate', 'tax_inclusive', 'low_stock_threshold', 'alert_state',
+              'expiry_tracked', 'supplier_id', 'updated_at'
             ])
           )
           // Action 2: Atomic stock movement update paired with /inventory_movements
@@ -674,7 +699,7 @@ service cloud.firestore {
             && isValidId(incoming().last_movement_id)
             && incoming().last_movement_id != existing().last_movement_id
             && incoming().diff(existing()).affectedKeys().hasOnly([
-              'current_stock', 'avg_cost', 'last_movement_id', 'updated_at'
+              'current_stock', 'avg_cost', 'last_movement_id', 'alert_state', 'updated_at'
             ])
             && (
               incoming().current_stock >= 0
@@ -2285,6 +2310,114 @@ service cloud.firestore {
             && incoming().diff(existing()).affectedKeys().hasOnly([
               'status', 'notes', 'updated_at'
             ])
+          )
+        );
+
+      allow delete: if false;
+    }
+
+    // ------------------------------------------------------------------------
+    // Phase 6: Stock Notifications Validation & Rules
+    // ------------------------------------------------------------------------
+    function isValidStockNotification(data, notificationId) {
+      return data.id is string
+        && data.id == notificationId
+        && isValidId(data.business_id)
+        && data.owner_id is string
+        && data.owner_id == request.auth.uid
+        && data.owner_id.size() <= 128
+        && isValidId(data.product_id)
+        && data.product_name is string
+        && data.product_name.size() >= 1
+        && data.product_name.size() <= 120
+        && data.product_code is string
+        && data.product_code.size() >= 1
+        && data.product_code.size() <= 40
+        && data.unit is string
+        && data.unit.size() >= 1
+        && data.unit.size() <= 32
+        && isNullableId(data.movement_id)
+        && data.notification_type is string
+        && data.notification_type.size() <= 16
+        && data.notification_type in ['low_stock', 'out_of_stock']
+        && isNullableString(data.recipient_email, 254)
+        && isNumber(data.current_stock)
+        && isNonNegativeNumber(data.threshold)
+        && data.status is string
+        && data.status.size() <= 16
+        && data.status in ['pending', 'sent', 'failed', 'skipped']
+        && (data.sent_at == null || data.sent_at is timestamp)
+        && isNullableString(data.error_message, 500)
+        && (data.read_at == null || data.read_at is timestamp)
+        && (!('deleted_at' in data) || data.deleted_at == null || data.deleted_at is timestamp)
+        && data.created_at is timestamp
+        && data.updated_at is timestamp;
+    }
+
+    match /stock_notifications/{notificationId} {
+      allow get: if isVerifiedUser()
+        && isValidId(notificationId)
+        && existing().owner_id == request.auth.uid
+        && isBusinessOwner(existing().business_id);
+
+      allow list: if isVerifiedUser()
+        && resource.data.owner_id == request.auth.uid;
+
+      allow create: if isVerifiedUser()
+        && isValidId(notificationId)
+        && incoming().keys().hasAll([
+          'id', 'business_id', 'owner_id', 'product_id', 'product_name', 'product_code',
+          'unit', 'movement_id', 'notification_type', 'recipient_email', 'current_stock',
+          'threshold', 'status', 'sent_at', 'error_message', 'read_at', 'created_at', 'updated_at'
+        ])
+        && incoming().keys().hasOnly([
+          'id', 'business_id', 'owner_id', 'product_id', 'product_name', 'product_code',
+          'unit', 'movement_id', 'notification_type', 'recipient_email', 'current_stock',
+          'threshold', 'status', 'sent_at', 'error_message', 'read_at', 'deleted_at',
+          'created_at', 'updated_at'
+        ])
+        && isValidStockNotification(incoming(), notificationId)
+        && incoming().status == 'pending'
+        && incoming().sent_at == null
+        && incoming().read_at == null
+        && (!('deleted_at' in incoming()) || incoming().deleted_at == null)
+        && incoming().created_at == request.time
+        && incoming().updated_at == request.time
+        && isActiveBusinessOwner(incoming().business_id)
+        && getAfter(/databases/$(database)/documents/products/$(incoming().product_id)).data.business_id == incoming().business_id
+        && getAfter(/databases/$(database)/documents/products/$(incoming().product_id)).data.owner_id == request.auth.uid;
+
+      allow update: if isVerifiedUser()
+        && isValidId(notificationId)
+        && existing().owner_id == request.auth.uid
+        && isValidStockNotification(incoming(), notificationId)
+        && incoming().id == existing().id
+        && incoming().business_id == existing().business_id
+        && incoming().owner_id == existing().owner_id
+        && incoming().product_id == existing().product_id
+        && incoming().movement_id == existing().movement_id
+        && incoming().notification_type == existing().notification_type
+        && incoming().current_stock == existing().current_stock
+        && incoming().threshold == existing().threshold
+        && incoming().created_at == existing().created_at
+        && incoming().updated_at == request.time
+        && isBusinessOwner(existing().business_id)
+        && (
+          // Action 1: Mark in-app alert as read
+          (
+            incoming().diff(existing()).affectedKeys().hasOnly(['read_at', 'updated_at'])
+          )
+          // Action 2: Email delivery status update (pending/failed -> sent/failed/skipped)
+          || (
+            existing().status in ['pending', 'failed']
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'status', 'recipient_email', 'sent_at', 'error_message', 'updated_at'
+            ])
+          )
+          // Action 3: Soft-delete or undo-restore in-app notification dropdown item
+          || (
+            incoming().diff(existing()).affectedKeys().hasOnly(['deleted_at', 'updated_at'])
+            && (incoming().deleted_at == request.time || incoming().deleted_at == null)
           )
         );
 

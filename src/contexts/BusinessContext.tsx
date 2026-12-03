@@ -109,6 +109,12 @@ interface BusinessContextValue {
         | 'enable_expiry_tracking'
         | 'slow_moving_days'
         | 'dead_stock_days'
+        | 'email_notifications_enabled'
+        | 'notification_email_mode'
+        | 'notification_email'
+        | 'notification_email_verified'
+        | 'notify_low_stock'
+        | 'notify_out_of_stock'
       >
     >
   ) => Promise<{error: string | null}>;
@@ -189,6 +195,16 @@ function mapDocToBusinessSettings(
       typeof data.dead_stock_days === 'number' && data.dead_stock_days >= 1
         ? Math.trunc(data.dead_stock_days)
         : 90,
+    email_notifications_enabled: Boolean(data.email_notifications_enabled),
+    notification_email_mode:
+      data.notification_email_mode === 'custom' ? 'custom' : 'owner',
+    notification_email:
+      typeof data.notification_email === 'string' ? data.notification_email : null,
+    notification_email_verified: Boolean(data.notification_email_verified),
+    notify_low_stock:
+      data.notify_low_stock === undefined ? true : Boolean(data.notify_low_stock),
+    notify_out_of_stock:
+      data.notify_out_of_stock === undefined ? true : Boolean(data.notify_out_of_stock),
     created_at: timestampToIso(data.created_at),
     updated_at: timestampToIso(data.updated_at),
   };
@@ -397,6 +413,12 @@ export function BusinessProvider({children}: {children: ReactNode}) {
         enable_expiry_tracking: false,
         slow_moving_days: 30,
         dead_stock_days: 90,
+        email_notifications_enabled: false,
+        notification_email_mode: 'owner',
+        notification_email: null,
+        notification_email_verified: false,
+        notify_low_stock: true,
+        notify_out_of_stock: true,
         created_at: serverTimestamp(),
         updated_at: serverTimestamp(),
       };
@@ -522,6 +544,12 @@ export function BusinessProvider({children}: {children: ReactNode}) {
           | 'enable_expiry_tracking'
           | 'slow_moving_days'
           | 'dead_stock_days'
+          | 'email_notifications_enabled'
+          | 'notification_email_mode'
+          | 'notification_email'
+          | 'notification_email_verified'
+          | 'notify_low_stock'
+          | 'notify_out_of_stock'
         >
       >
     ) => {
@@ -591,6 +619,27 @@ export function BusinessProvider({children}: {children: ReactNode}) {
           (updates.default_invoice_prefix || 'INV').toUpperCase(),
           12
         );
+      }
+      if (updates.email_notifications_enabled !== undefined) {
+        payload.email_notifications_enabled = Boolean(updates.email_notifications_enabled);
+      }
+      if (updates.notification_email_mode !== undefined) {
+        payload.notification_email_mode =
+          updates.notification_email_mode === 'custom' ? 'custom' : 'owner';
+      }
+      if (updates.notification_email !== undefined) {
+        payload.notification_email = updates.notification_email
+          ? clampString(updates.notification_email.trim().toLowerCase(), 254)
+          : null;
+      }
+      if (updates.notification_email_verified !== undefined) {
+        payload.notification_email_verified = Boolean(updates.notification_email_verified);
+      }
+      if (updates.notify_low_stock !== undefined) {
+        payload.notify_low_stock = Boolean(updates.notify_low_stock);
+      }
+      if (updates.notify_out_of_stock !== undefined) {
+        payload.notify_out_of_stock = Boolean(updates.notify_out_of_stock);
       }
 
       try {

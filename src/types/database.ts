@@ -65,6 +65,8 @@ export interface Business {
   updated_at: string;
 }
 
+export type NotificationEmailMode = 'owner' | 'custom';
+
 export interface BusinessSettings {
   id: string;
   business_id: string;
@@ -81,6 +83,12 @@ export interface BusinessSettings {
   enable_expiry_tracking: boolean;
   slow_moving_days: number;
   dead_stock_days: number;
+  email_notifications_enabled?: boolean;
+  notification_email_mode?: NotificationEmailMode;
+  notification_email?: string | null;
+  notification_email_verified?: boolean;
+  notify_low_stock?: boolean;
+  notify_out_of_stock?: boolean;
   created_at: string;
   updated_at: string;
 }
@@ -98,6 +106,8 @@ export interface Category {
   updated_at: string;
 }
 
+export type StockAlertState = 'ok' | 'low' | 'out';
+
 export interface Product {
   id: string;
   business_id: string;
@@ -111,6 +121,7 @@ export interface Product {
   avg_cost: number;
   current_stock: number;
   last_movement_id: string | null;
+  alert_state?: StockAlertState;
   unit: string;
   barcode: string | null;
   image_path: string | null;
@@ -620,5 +631,31 @@ export interface SalaryRecord {
   created_at: string;
   updated_at: string;
 }
+// ============================================================================
+// Phase 6: Automated Low-Stock & Out-of-Stock Email & In-App Notifications
+// ============================================================================
 
+export type StockNotificationType = 'low_stock' | 'out_of_stock';
+export type StockNotificationStatus = 'pending' | 'sent' | 'failed' | 'skipped';
 
+export interface StockNotification {
+  id: string;
+  business_id: string;
+  owner_id: string;
+  product_id: string;
+  product_name: string;
+  product_code: string;
+  unit: string;
+  movement_id: string | null;
+  notification_type: StockNotificationType;
+  recipient_email: string | null;
+  current_stock: number;
+  threshold: number;
+  status: StockNotificationStatus;
+  sent_at: string | null;
+  error_message: string | null;
+  read_at: string | null;
+  deleted_at?: string | null;
+  created_at: string;
+  updated_at: string;
+}

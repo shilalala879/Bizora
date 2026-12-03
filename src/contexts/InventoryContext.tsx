@@ -22,6 +22,10 @@ import type {
   MovementType,
   Product,
   Service,
+  StockAlertState,
+  StockNotification,
+  StockNotificationStatus,
+  StockNotificationType,
 } from '../types/database';
 
 interface InventoryContextValue {
@@ -29,6 +33,9 @@ interface InventoryContextValue {
   products: Product[];
   services: Service[];
   movements: InventoryMovement[];
+  notifications: StockNotification[];
+  dropdownNotifications: StockNotification[];
+  unreadNotificationsCount: number;
   loading: boolean;
   error: string | null;
 }
@@ -62,6 +69,10 @@ function mapProduct(data: Record<string, unknown>, id: string): Product {
     avg_cost: typeof data.avg_cost === 'number' ? data.avg_cost : 0,
     current_stock: typeof data.current_stock === 'number' ? data.current_stock : 0,
     last_movement_id: typeof data.last_movement_id === 'string' ? data.last_movement_id : null,
+    alert_state:
+      data.alert_state === 'ok' || data.alert_state === 'low' || data.alert_state === 'out'
+        ? (data.alert_state as StockAlertState)
+        : undefined,
     unit: typeof data.unit === 'string' ? data.unit : 'pcs',
     barcode: typeof data.barcode === 'string' ? data.barcode : null,
     image_path: typeof data.image_path === 'string' ? data.image_path : null,
@@ -134,6 +145,41 @@ function mapMovement(data: Record<string, unknown>, id: string): InventoryMoveme
   };
 }
 
+function mapStockNotification(
+  data: Record<string, unknown>,
+  id: string
+): StockNotification {
+  return {
+    id: typeof data.id === 'string' ? data.id : id,
+    business_id: typeof data.business_id === 'string' ? data.business_id : '',
+    owner_id: typeof data.owner_id === 'string' ? data.owner_id : '',
+    product_id: typeof data.product_id === 'string' ? data.product_id : '',
+    product_name: typeof data.product_name === 'string' ? data.product_name : 'Product',
+    product_code: typeof data.product_code === 'string' ? data.product_code : 'SKU',
+    unit: typeof data.unit === 'string' ? data.unit : 'pcs',
+    movement_id: typeof data.movement_id === 'string' ? data.movement_id : null,
+    notification_type:
+      data.notification_type === 'out_of_stock'
+        ? ('out_of_stock' as StockNotificationType)
+        : ('low_stock' as StockNotificationType),
+    recipient_email: typeof data.recipient_email === 'string' ? data.recipient_email : null,
+    current_stock: typeof data.current_stock === 'number' ? data.current_stock : 0,
+    threshold: typeof data.threshold === 'number' ? data.threshold : 0,
+    status:
+      data.status === 'sent' ||
+      data.status === 'failed' ||
+      data.status === 'skipped'
+        ? (data.status as StockNotificationStatus)
+        : 'pending',
+    sent_at: data.sent_at ? timestampToIso(data.sent_at) : null,
+    error_message: typeof data.error_message === 'string' ? data.error_message : null,
+    read_at: data.read_at ? timestampToIso(data.read_at) : null,
+    deleted_at: data.deleted_at ? timestampToIso(data.deleted_at) : null,
+    created_at: timestampToIso(data.created_at),
+    updated_at: timestampToIso(data.updated_at),
+  };
+}
+
 export function InventoryProvider({children}: {children: ReactNode}) {
   const {user, isAuthReady} = useAuth();
   const {selectedBusiness} = useBusiness();
@@ -142,6 +188,7 @@ export function InventoryProvider({children}: {children: ReactNode}) {
   const [allProducts, setAllProducts] = useState<Product[]>([]);
   const [allServices, setAllServices] = useState<Service[]>([]);
   const [allMovements, setAllMovements] = useState<InventoryMovement[]>([]);
+  const [allNotifications, setAllNotifications] = useState<StockNotification[]>([]);
   const [loadedFlags, setLoadedFlags] = useState({
     categories: false,
     products: false,
@@ -156,6 +203,7 @@ export function InventoryProvider({children}: {children: ReactNode}) {
       setAllProducts([]);
       setAllServices([]);
       setAllMovements([]);
+      setAllNotifications([]);
       setLoadedFlags({
         categories: !isAuthReady ? false : true,
         products: !isAuthReady ? false : true,
@@ -246,11 +294,30 @@ export function InventoryProvider({children}: {children: ReactNode}) {
       }
     );
 
+    const notifQ = query(
+      collection(db, 'stock_notifications'),
+      where('owner_id', '==', user.uid)
+    );
+    const unsubNotif = onSnapshot(
+      notifQ,
+      (snap) => {
+        setAllNotifications(
+          snap.docs
+            .map((d) => mapStockNotification(d.data() as Record<string, unknown>, d.id))
+            .sort((a, b) => b.created_at.localeCompare(a.created_at))
+        );
+      },
+      (err) => {
+        handleFirestoreError(err, OperationType.LIST, 'stock_notifications');
+      }
+    );
+
     return () => {
       unsubCat();
       unsubProd();
       unsubSvc();
       unsubMov();
+      unsubNotif();
     };
   }, [user, isAuthReady]);
 
@@ -288,6 +355,24 @@ export function InventoryProvider({children}: {children: ReactNode}) {
     [allMovements, activeBusinessId]
   );
 
+  const notifications = useMemo(
+    () =>
+      activeBusinessId
+        ? allNotifications.filter((n) => n.business_id === activeBusinessId)
+        : [],
+    [allNotifications, activeBusinessId]
+  );
+
+  const dropdownNotifications = useMemo(
+    () => notifications.filter((n) => !n.deleted_at),
+    [notifications]
+  );
+
+  const unreadNotificationsCount = useMemo(
+    () => dropdownNotifications.filter((n) => n.read_at === null).length,
+    [dropdownNotifications]
+  );
+
   const loading =
     !loadedFlags.categories ||
     !loadedFlags.products ||
@@ -301,6 +386,9 @@ export function InventoryProvider({children}: {children: ReactNode}) {
         products,
         services,
         movements,
+        notifications,
+        dropdownNotifications,
+        unreadNotificationsCount,
         loading,
         error,
       }}

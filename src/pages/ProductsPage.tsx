@@ -26,6 +26,7 @@ import {usePhase3} from '../contexts/Phase3Context';
 import {useToast} from '../contexts/ToastContext';
 import {ConfirmDialog} from '../components/ConfirmDialog';
 import {StockMovementModal} from '../components/StockMovementModal';
+import {StockStatusBadge} from '../components/StockStatusBadge';
 import {
   PRODUCT_UNITS,
   computeMargin,
@@ -589,15 +590,9 @@ export function ProductsPage() {
                           >
                             {formatQuantity(product.current_stock)} {product.unit}
                           </span>
-                          <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                            {isArchived
-                              ? 'Archived'
-                              : stockStatus === 'out'
-                                ? 'Out of stock'
-                                : stockStatus === 'low'
-                                  ? 'Low stock'
-                                  : 'In stock'}
-                          </p>
+                          <div className="mt-1 flex justify-end">
+                            <StockStatusBadge status={stockStatus} archived={isArchived} />
+                          </div>
                         </td>
                         <td className="px-5 py-3.5 text-right">
                           <div className="inline-flex items-center gap-1.5">
@@ -708,6 +703,9 @@ export function ProductsPage() {
                         >
                           {formatQuantity(product.current_stock)} {product.unit}
                         </p>
+                        <div className="mt-1 flex justify-end">
+                          <StockStatusBadge status={stockStatus} archived={isArchived} />
+                        </div>
                       </div>
                     </div>
 

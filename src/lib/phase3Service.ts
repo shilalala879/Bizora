@@ -30,6 +30,8 @@ import {
   validatePaymentAgainstRemaining,
 } from './financeMath';
 import {computeWacOnReceipt} from './inventoryMath';
+import {evaluateStockAlertTransition} from './stockAlertMath';
+import {triggerStockNotificationsInBackground} from './notificationService';
 import type {
   AuditAction,
   AuditEntityType,
@@ -48,6 +50,7 @@ import type {
   SaleItem,
   SaleRefundMethod,
   SaleRestockChoice,
+  StockAlertState,
   Supplier,
 } from '../types/database';
 
@@ -546,7 +549,10 @@ export async function confirmSale(
         avgCost: number;
         deductQty: number;
         name: string;
+        productCode: string;
         unit: string;
+        threshold: number;
+        alertState?: StockAlertState;
       }> = [];
 
       for (const [productId, need] of productNeeds.entries()) {
@@ -573,7 +579,10 @@ export async function confirmSale(
           avgCost: prod.avg_cost,
           deductQty,
           name: prod.name,
+          productCode: prod.product_code || 'SKU',
           unit: prod.unit || 'pcs',
+          threshold: typeof prod.low_stock_threshold === 'number' ? prod.low_stock_threshold : 0,
+          alertState: prod.alert_state,
         });
       }
 
@@ -600,16 +609,28 @@ export async function confirmSale(
         });
       }
 
+      const createdNotificationIds: string[] = [];
+
       // Deduct stock per distinct product
       for (const ps of productStates) {
         const movementId = crypto.randomUUID();
         const nextStock = roundQty(toDecimal(ps.currentStock).minus(toDecimal(ps.deductQty)));
         const movRef = doc(db, 'inventory_movements', movementId);
+        const transition = evaluateStockAlertTransition({
+          prevStock: ps.currentStock,
+          newStock: nextStock,
+          threshold: ps.threshold,
+          prevAlertState: ps.alertState,
+        });
+        const cleanName = clampString(ps.name, 120) || 'Product';
+        const cleanCode = clampString(ps.productCode, 40) || 'SKU';
+        const cleanUnit = clampString(ps.unit, 32) || 'pcs';
 
         tx.update(ps.ref, {
           current_stock: nextStock,
           avg_cost: ps.avgCost,
           last_movement_id: movementId,
+          alert_state: transition.nextAlertState,
           updated_at: serverTimestamp(),
         });
 
@@ -618,8 +639,8 @@ export async function confirmSale(
           business_id: input.business.id,
           owner_id: input.ownerId,
           product_id: ps.productId,
-          product_name: clampString(ps.name, 120) || 'Product',
-          unit: clampString(ps.unit, 32) || 'pcs',
+          product_name: cleanName,
+          unit: cleanUnit,
           movement_type: 'sale',
           quantity_change: -ps.deductQty,
           quantity_in: 0,
@@ -637,6 +658,31 @@ export async function confirmSale(
           created_by_name: sanitizeOptionalString(input.actorName, 120),
           created_at: serverTimestamp(),
         });
+
+        if (transition.trigger !== null) {
+          const notificationId = `alert_${movementId}`;
+          createdNotificationIds.push(notificationId);
+          tx.set(doc(db, 'stock_notifications', notificationId), {
+            id: notificationId,
+            business_id: input.business.id,
+            owner_id: input.ownerId,
+            product_id: ps.productId,
+            product_name: cleanName,
+            product_code: cleanCode,
+            unit: cleanUnit,
+            movement_id: movementId,
+            notification_type: transition.trigger,
+            recipient_email: null,
+            current_stock: nextStock,
+            threshold: roundQty(ps.threshold),
+            status: 'pending',
+            sent_at: null,
+            error_message: null,
+            read_at: null,
+            created_at: serverTimestamp(),
+            updated_at: serverTimestamp(),
+          });
+        }
       }
 
       const initialAmt = input.initialPayment && input.initialPayment.amount > 0
@@ -705,10 +751,15 @@ export async function confirmSale(
         created_at: serverTimestamp(),
       });
 
-      return generatedInvoiceNo;
+      return {generatedInvoiceNo, createdNotificationIds};
     });
 
-    return {invoiceNumber, error: null};
+    triggerStockNotificationsInBackground(
+      input.business.id,
+      invoiceNumber.createdNotificationIds
+    );
+
+    return {invoiceNumber: invoiceNumber.generatedInvoiceNo, error: null};
   } catch (err) {
     if (err instanceof Error && !err.message.includes('permission')) {
       return {invoiceNumber: null, error: err.message};
@@ -792,6 +843,8 @@ export async function cancelSale(input: CancelSaleInput): Promise<{error: string
         addQty: number;
         name: string;
         unit: string;
+        threshold: number;
+        alertState?: StockAlertState;
       }> = [];
 
       for (const [productId, qtyDec] of productReversals.entries()) {
@@ -807,6 +860,8 @@ export async function cancelSale(input: CancelSaleInput): Promise<{error: string
           addQty: roundQty(qtyDec),
           name: prod.name,
           unit: prod.unit || 'pcs',
+          threshold: typeof prod.low_stock_threshold === 'number' ? prod.low_stock_threshold : 0,
+          alertState: prod.alert_state,
         });
       }
 
@@ -814,10 +869,17 @@ export async function cancelSale(input: CancelSaleInput): Promise<{error: string
       for (const ps of productStates) {
         const movementId = crypto.randomUUID();
         const nextStock = roundQty(toDecimal(ps.currentStock).plus(toDecimal(ps.addQty)));
+        const transition = evaluateStockAlertTransition({
+          prevStock: ps.currentStock,
+          newStock: nextStock,
+          threshold: ps.threshold,
+          prevAlertState: ps.alertState,
+        });
         tx.update(ps.ref, {
           current_stock: nextStock,
           avg_cost: ps.avgCost,
           last_movement_id: movementId,
+          alert_state: transition.nextAlertState,
           updated_at: serverTimestamp(),
         });
         tx.set(doc(db, 'inventory_movements', movementId), {
@@ -1335,6 +1397,8 @@ export async function receivePurchase(params: {
         expiryDate: string | null;
         name: string;
         unit: string;
+        threshold: number;
+        alertState?: StockAlertState;
       }> = [];
 
       for (const [productId, agg] of productAgg.entries()) {
@@ -1358,6 +1422,8 @@ export async function receivePurchase(params: {
           expiryDate: agg.expiryDate,
           name: prod.name,
           unit: prod.unit || 'pcs',
+          threshold: typeof prod.low_stock_threshold === 'number' ? prod.low_stock_threshold : 0,
+          alertState: prod.alert_state,
         });
       }
 
@@ -1401,10 +1467,17 @@ export async function receivePurchase(params: {
           ps.addQty,
           ps.unitCost
         );
+        const transition = evaluateStockAlertTransition({
+          prevStock: ps.currentStock,
+          newStock: nextStock,
+          threshold: ps.threshold,
+          prevAlertState: ps.alertState,
+        });
         tx.update(ps.ref, {
           current_stock: nextStock,
           avg_cost: nextWac,
           last_movement_id: movementId,
+          alert_state: transition.nextAlertState,
           updated_at: serverTimestamp(),
         });
         tx.set(doc(db, 'inventory_movements', movementId), {
@@ -1921,6 +1994,8 @@ export async function createSaleReturn(params: {
         addQty: number;
         name: string;
         unit: string;
+        threshold: number;
+        alertState?: StockAlertState;
       }> = [];
 
       for (const [productId, agg] of restockByProduct.entries()) {
@@ -1936,6 +2011,8 @@ export async function createSaleReturn(params: {
           addQty: roundQty(agg.qty),
           name: prod.name,
           unit: prod.unit || 'pcs',
+          threshold: typeof prod.low_stock_threshold === 'number' ? prod.low_stock_threshold : 0,
+          alertState: prod.alert_state,
         });
       }
 
@@ -2012,10 +2089,17 @@ export async function createSaleReturn(params: {
       for (const ps of productStates) {
         const movementId = crypto.randomUUID();
         const nextStock = roundQty(toDecimal(ps.currentStock).plus(toDecimal(ps.addQty)));
+        const transition = evaluateStockAlertTransition({
+          prevStock: ps.currentStock,
+          newStock: nextStock,
+          threshold: ps.threshold,
+          prevAlertState: ps.alertState,
+        });
         tx.update(ps.ref, {
           current_stock: nextStock,
           avg_cost: ps.avgCost,
           last_movement_id: movementId,
+          alert_state: transition.nextAlertState,
           updated_at: serverTimestamp(),
         });
         tx.set(doc(db, 'inventory_movements', movementId), {
@@ -2240,7 +2324,10 @@ export async function createPurchaseReturn(params: {
         avgCost: number;
         deductQty: number;
         name: string;
+        productCode: string;
         unit: string;
+        threshold: number;
+        alertState?: StockAlertState;
       }> = [];
 
       for (const [productId, qtyDec] of deductByProduct.entries()) {
@@ -2262,7 +2349,10 @@ export async function createPurchaseReturn(params: {
           avgCost: prod.avg_cost,
           deductQty,
           name: prod.name,
+          productCode: prod.product_code || 'SKU',
           unit: prod.unit || 'pcs',
+          threshold: typeof prod.low_stock_threshold === 'number' ? prod.low_stock_threshold : 0,
+          alertState: prod.alert_state,
         });
       }
 
@@ -2332,13 +2422,26 @@ export async function createPurchaseReturn(params: {
         });
       }
 
+      const createdNotificationIds: string[] = [];
+
       for (const ps of productStates) {
         const movementId = crypto.randomUUID();
         const nextStock = roundQty(toDecimal(ps.currentStock).minus(toDecimal(ps.deductQty)));
+        const transition = evaluateStockAlertTransition({
+          prevStock: ps.currentStock,
+          newStock: nextStock,
+          threshold: ps.threshold,
+          prevAlertState: ps.alertState,
+        });
+        const cleanName = clampString(ps.name, 120) || 'Product';
+        const cleanCode = clampString(ps.productCode, 40) || 'SKU';
+        const cleanUnit = clampString(ps.unit, 32) || 'pcs';
+
         tx.update(ps.ref, {
           current_stock: nextStock,
           avg_cost: ps.avgCost,
           last_movement_id: movementId,
+          alert_state: transition.nextAlertState,
           updated_at: serverTimestamp(),
         });
         tx.set(doc(db, 'inventory_movements', movementId), {
@@ -2346,8 +2449,8 @@ export async function createPurchaseReturn(params: {
           business_id: params.business.id,
           owner_id: params.ownerId,
           product_id: ps.productId,
-          product_name: clampString(ps.name, 120) || 'Product',
-          unit: clampString(ps.unit, 32) || 'pcs',
+          product_name: cleanName,
+          unit: cleanUnit,
           movement_type: 'purchase_return',
           quantity_change: -ps.deductQty,
           quantity_in: 0,
@@ -2365,6 +2468,31 @@ export async function createPurchaseReturn(params: {
           created_by_name: sanitizeOptionalString(params.actorName, 120),
           created_at: serverTimestamp(),
         });
+
+        if (transition.trigger !== null) {
+          const notificationId = `alert_${movementId}`;
+          createdNotificationIds.push(notificationId);
+          tx.set(doc(db, 'stock_notifications', notificationId), {
+            id: notificationId,
+            business_id: params.business.id,
+            owner_id: params.ownerId,
+            product_id: ps.productId,
+            product_name: cleanName,
+            product_code: cleanCode,
+            unit: cleanUnit,
+            movement_id: movementId,
+            notification_type: transition.trigger,
+            recipient_email: null,
+            current_stock: nextStock,
+            threshold: roundQty(ps.threshold),
+            status: 'pending',
+            sent_at: null,
+            error_message: null,
+            read_at: null,
+            created_at: serverTimestamp(),
+            updated_at: serverTimestamp(),
+          });
+        }
       }
 
       let nextAmountPaid = purchase.amount_paid;
@@ -2434,10 +2562,15 @@ export async function createPurchaseReturn(params: {
         created_at: serverTimestamp(),
       });
 
-      return genReturnNo;
+      return {genReturnNo, createdNotificationIds};
     });
 
-    return {returnNumber, error: null};
+    triggerStockNotificationsInBackground(
+      params.business.id,
+      returnNumber.createdNotificationIds
+    );
+
+    return {returnNumber: returnNumber.genReturnNo, error: null};
   } catch (err) {
     if (err instanceof Error && !err.message.includes('permission')) {
       return {returnNumber: null, error: err.message};
