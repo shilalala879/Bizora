@@ -1,317 +1,64 @@
-# ✦ BIZORA
-
-### Your Business. Your Intelligence. Your Growth.
-
-# ✦ BIZORA
-
-**Your Business. Your Intelligence. Your Growth.**
-
-![AI Powered](https://img.shields.io/badge/AI-Powered-8B5CF6?style=for-the-badge) ![Business Management](https://img.shields.io/badge/Business-Management-2563EB?style=for-the-badge) ![Status](https://img.shields.io/badge/Status-Under%20Development-06B6D4?style=for-the-badge)
-
-**One platform. Every operation. Smarter decisions.**
-
-Bizora is an AI-powered business management platform designed to bring business operations, financial insights and intelligent assistance together in one place.
-
-[Features](#features) • [Technology](#technology) • [Roadmap](#roadmap) • [Getting Started](#getting-started)
-
----
-
----
-
-## ◈ The Idea Behind Bizora
-
-Running a business shouldn't mean switching between countless tools, spreadsheets and applications.
-
-Bizora aims to simplify everyday business management by creating a centralized workspace where business owners can manage their operations, understand their numbers and make informed decisions.
-
-From tracking inventory and managing sales to analyzing expenses and exploring AI-powered insights, Bizora brings the essential parts of business management together.
-
-**More than a management tool. A smarter business companion.**
-
----
-
-## ✧ What Makes Bizora Different?
-
-| Feature                      | What it brings                                                     |
-| ---------------------------- | ------------------------------------------------------------------ |
-| 🧠 AI Business Assistant     | Understand business information through natural-language questions |
-| 📊 Business Intelligence     | Turn business records into meaningful insights                     |
-| 📦 Smart Inventory           | Monitor stock, imports, exports and stock movements                |
-| 💰 Financial Clarity         | Understand revenue, expenses, profit and payments                  |
-| 🔔 Intelligent Alerts        | Stay informed about low-stock and out-of-stock products            |
-| 🏢 Multi-Business Management | Manage multiple businesses from one owner account                  |
-| 🎯 Business Goals            | Set targets and monitor progress                                   |
-| 🔮 What-If Simulator         | Explore hypothetical business decisions                            |
-
----
-
-## 🚀 What Bizora Can Do
-
-### 01 / Business Dashboard
-
-- Centralized business overview.
-- Revenue and expense summaries.
-- Profit and loss insights.
-- Recent transactions.
-- Sales performance charts.
-- Inventory overview.
-- Business notifications.
-
-### 02 / Product & Inventory Management
-
-- Create and manage products.
-- Product categories and SKU tracking.
-- Purchase and selling price management.
-- Stock quantity tracking.
-- Stock import and export records.
-- Date and time of inventory movements.
-- Low-stock and out-of-stock status.
-- Inventory valuation.
-
-### 03 / Sales & Purchases
-
-- Record sales and purchases.
-- Manage transactions.
-- Track payment status.
-- Customer and supplier selection.
-- Invoice generation.
-- Discounts and configurable tax calculations.
-- Transaction history.
-
-### 04 / Customer & Supplier Management
-
-- Customer profiles.
-- Supplier records.
-- Purchase and sales history.
-- Outstanding payment tracking.
-- Contact information management.
-
-### 05 / Expense & Financial Management
-
-- Record business expenses.
-- Categorize expenses.
-- Monitor revenue and costs.
-- Track gross and net profit.
-- View financial summaries.
-- Analyze business performance.
-
-### 06 / Bizora AI
-
-Your intelligent business companion.
-
-The planned AI assistant will help owners:
-
-- Ask questions about business performance.
-- Analyze financial records.
-- Identify high-performing products.
-- Understand expense patterns.
-- Find products with low stock.
-- Generate business summaries.
-- Explore data-based recommendations.
-
-### 07 / Smart Notifications
-
-- Low-stock email notifications.
-- Out-of-stock email notifications.
-- In-app notification centre.
-- Notification preferences.
-- Business-specific alerts.
-
----
-
-## ✨ The Intelligence Layer
-
-Bizora is designed to go beyond traditional business management.
-
-These are some of the advanced capabilities planned for the platform.
-
-| Intelligence Feature    | Purpose                                          |
-| ----------------------- | ------------------------------------------------ |
-| Business Health Score   | Understand overall business performance          |
-| Daily Business Briefing | Receive a summary of important business activity |
-| What-If Simulator       | Explore possible business decisions              |
-| Smart Expense Detective | Identify unusual spending patterns               |
-| Business Memory         | Keep track of important business decisions       |
-| Inventory Intelligence  | Identify slow-moving and low-stock products      |
-| Smart Goal Tracker      | Monitor business targets and progress            |
-
-*These capabilities are part of the product vision and are being developed in stages.*
-
----
-
-## 🏢 Designed for Different Businesses
-
-Bizora aims to adapt to different business models rather than forcing everyone into the same workflow.
-
-| Industry           | Example use cases                  |
-| ------------------ | ---------------------------------- |
-| Retail             | Products, billing and stock        |
-| Wholesale          | Bulk sales and supplier records    |
-| Manufacturing      | Raw materials and production costs |
-| Restaurants        | Orders and ingredient inventory    |
-| E-commerce         | Products, orders and returns       |
-| Service Businesses | Clients, services and invoices     |
-| Freelancing        | Projects and payments              |
-| Small Businesses   | Day-to-day business management     |
-
----
-
-## 🎨 The Experience
-
-A business application should be powerful without feeling complicated.
-
-Bizora aims to provide:
-
-- ◈ Modern, minimal interface.
-- ◈ Responsive desktop and mobile experience.
-- ◈ Light and dark themes.
-- ◈ Interactive financial visualizations.
-- ◈ Organized navigation.
-- ◈ Clear stock and payment indicators.
-- ◈ Intuitive forms and workflows.
-- ◈ Consistent design across modules.
-
----
-
-## ⚙️ Built With
-
-The project uses or is being developed around the following technology stack:
-
-\<div align="center">
-
-| Technology         | Role                 |
-| ------------------ | -------------------- |
-| React              | Frontend             |
-| TypeScript         | Application logic    |
-| CSS / Tailwind CSS | Interface styling    |
-| Supabase           | Backend and database |
-| PostgreSQL         | Data storage         |
-| Supabase Auth      | Authentication       |
-| Google Gemini API  | AI capabilities      |
-| Resend             | Email notifications  |
-| Recharts           | Data visualization   |
-
-\</div>
-
----
-
-## 🔐 Security First
-
-Business information deserves careful protection.
-
-Bizora's planned security approach includes:
-
-- Supabase authentication.
-- Row Level Security (RLS).
-- Owner-specific business data access.
-- Secure server-side API integrations.
-- Protected environment variables.
-- Validated database operations.
-- Business-specific access controls.
-
----
-
-## 🗺️ The Road Ahead
-
-Bizora is being developed in phases.
-
-- [x] Initial application interface.
-- [x] Product management interface.
-- [x] Product details and stock movement ledger.
-- [ ] Complete Supabase integration and authentication.
-- [ ] Complete inventory movement workflows.
-- [ ] Sales and purchase management.
-- [ ] Customer and supplier management.
-- [ ] Automated email notifications.
-- [ ] Financial analytics and reporting.
-- [ ] Bizora AI integration.
-- [ ] Business Health Score.
-- [ ] Daily AI Briefing.
-- [ ] What-If Business Simulator.
-- [ ] Advanced inventory intelligence.
-- [ ] Complete testing and deployment.
-
-*Roadmap reflects the development plan; individual features should be marked complete only after they are fully implemented and tested.*
-
----
-
-## 💻 Getting Started
-
-### Prerequisites
-
-- Node.js
-- npm
-- Supabase project
-- Required API credentials for enabled services
-
-### 1. Clone the repository
-
-```bash
-git clone YOUR_REPOSITORY_URL
-```
-
-### 2. Open the project
-
-```bash
-cd bizora
-```
-
-### 3. Install dependencies
-
-```bash
-npm install
-```
-
-### 4. Configure environment variables
-
-Create the required `.env` file based on your project's environment configuration.
-
-Example:
-
-```env
-VITE_SUPABASE_URL=your_project_url
-VITE_SUPABASE_ANON_KEY=your_publishable_key
-
-# Server-side secrets only
-RESEND_API_KEY=your_resend_api_key
-EMAIL_FROM=your_verified_sender_address
-NOTIFICATION_SIGNING_SECRET=your_private_secret
-```
-
-**Security note:** Keep private API credentials on the server. Never expose Resend keys or signing secrets in frontend code or commit `.env` files to GitHub.
-
-### 5. Start the development server
-
-```bash
-npm run dev
-```
-
-Use the scripts defined in your project's `package.json` if they differ.
-
----
-
-## 🌱 Our Vision
-
-We believe business management should be accessible, understandable and intelligent.
-
-Bizora aims to help business owners spend less time managing scattered information and more time understanding their business.
-
-**Manage better. Understand deeper. Grow smarter.**
-
----
-
-\<div align="center">
-
-# BIZORA ✦
-
-### Your Business. Your Intelligence. Your Growth.
-
-*Building a smarter way to manage business.*
-
-\<br/>
-
-\<img src="[https://img.shields.io/badge/Made%20with-innovation-6366F1?style=flat-square](https://img.shields.io/badge/Made%20with-innovation-6366F1?style=flat-square)" />
-\<img src="[https://img.shields.io/badge/Powered%20by-AI-8B5CF6?style=flat-square](https://img.shields.io/badge/Powered%20by-AI-8B5CF6?style=flat-square)" />
-\<img src="[https://img.shields.io/badge/Built%20for-Growth-06B6D4?style=flat-square](https://img.shields.io/badge/Built%20for-Growth-06B6D4?style=flat-square)" />
-
-\</div>
+# BIZORA: GITHUB README
+
+Act as a senior technical writer, open-source maintainer and visual designer.
+
+## TASK
+Create a professional, visually attractive README.md for the GitHub repository of **Bizora**, an AI-powered business management platform.
+Tagline: "Your Business. Your Intelligence. Your Growth."
+Sub-line: "One platform. Every operation. Smarter decisions."
+
+## RULES
+- Inspect the repository first: package.json, folder structure, routes and pages, Supabase migrations, environment example file, existing docs. Base everything on what actually exists.
+- Do not invent features, metrics, users, awards or screenshots. Do not claim a feature is available unless it exists in the code.
+- Every feature must have an honest status: Available, In progress, or Planned. Derive the status from the codebase and migrations, not from assumptions.
+- Never include secrets, real keys, real URLs of private projects, or real business data. Use placeholder values and point to .env.example.
+- Do not modify any source code, config or existing files other than README.md. If you add images or assets, put them only in a new docs/assets/ folder.
+- If a README already exists, show me a short summary of what you will keep or replace before overwriting it.
+- Use the name "Bizora" everywhere (not "BizMate").
+
+## GITHUB RENDERING CONSTRAINTS
+GitHub strips CSS, JavaScript and iframes. Use only GitHub-supported Markdown and basic HTML (div/p/img/picture/details/summary/table, align attributes). Do not rely on custom fonts or colours in text. Test that it renders correctly: no raw HTML tags visible as text. Provide dark and light mode variants of any logo or banner using <picture> with prefers-color-scheme sources. Add alt text to every image. All internal anchor links must match real headings.
+
+## STRUCTURE (in this order)
+1. **Hero section** (centred): logo or banner image (create a simple SVG banner at docs/assets/ if none exists, using the Bizora name and tagline), tagline, one-line description, badges (shields.io: status, license, React, TypeScript, Supabase, Tailwind or CSS used, Gemini, PRs welcome; only for technologies actually used), and a quick-links row (Features, Tech Stack, Roadmap, Getting Started).
+2. **Overview**: what Bizora is, who it is for (small and medium business owners such as retail, wholesale, restaurant, manufacturing, e-commerce, service and freelancing businesses), and the problem it solves. Mention India-first defaults (INR, configurable GST) only if implemented.
+3. **Screenshots / Demo**: a table or gallery with placeholders for dashboard, products and inventory, sales and invoices, and reports, both light and dark themes. Use clearly marked placeholder image paths (docs/assets/screenshots/...) and a short note telling me which screenshots to capture. Do not use fake or mock images.
+4. **Features**: grouped table or collapsible sections with status badges:
+   - Authentication and multi-business accounts
+   - Dashboard and business switching
+   - Products, services, categories and inventory
+   - Sales, purchases, customers, suppliers, payments and invoices
+   - Expenses, employees, finance and reports
+   - Intelligence features: Business Health Score, Daily Briefing, Smart Expense Detective, Business Memory, Inventory Intelligence, Business Goals
+   - Bizora AI assistant, What-If Simulator, voice assistant, alerts
+   Each row: feature, one-line description, status.
+5. **How the AI works** (short, honest): AI answers come from the owner's real records through validated server-side functions, no arbitrary SQL, keys stay on the server, read-only by default, changes require confirmation. Describe only what is implemented or clearly mark it as planned.
+6. **Tech Stack**: table of frontend, backend, database, auth, storage, AI, charts, testing, with the actual versions found in package.json.
+7. **Architecture**: a simple Mermaid diagram (GitHub renders Mermaid) showing client, server/API, Supabase (Postgres, Auth, Storage, RLS) and the Gemini integration. Add a short note on the security model: Row Level Security, per-business data isolation, server-side secrets, append-only financial records where applicable.
+8. **Getting Started**: prerequisites, clone, install, environment variables (a table of names and purposes, no values), Supabase setup and migrations, run dev server, build, run tests. Verify every command against package.json scripts and the real migration process.
+9. **Project Structure**: a trimmed folder tree with one-line explanations, generated from the real repo.
+10. **Roadmap**: a checklist by phase (Phase 1 to 7 as in the project plan), ticked only for completed and tested phases, with unticked items labelled in progress or planned.
+11. **Testing and Quality**: how to run tests, what is covered (financial calculations, RLS), only if they exist.
+12. **Security**: how to report vulnerabilities (SECURITY.md or contact placeholder), and a reminder never to commit .env files.
+13. **Contributing**: short guidelines, branch and commit style, and how to open issues and PRs.
+14. **License**: use the license file in the repo; if none exists, ask me which license to use instead of choosing one.
+15. **Footer**: a centred closing line with the tagline and an optional "Built with ❤️ in India" only if I confirm it.
+
+## STYLE
+- Clean, confident, scannable: short paragraphs, tables, emoji used sparingly as section markers (consistent set), no walls of text.
+- Plain, professional English. No marketing exaggeration such as "revolutionary" or "best-in-class", and no unverifiable claims.
+- Consistent heading levels and a table of contents only if the README is long enough to need one.
+- Badge colours consistent with the app's accent colours if they can be found in the project's theme.
+
+## CHECKS BEFORE FINISHING
+- Every feature status matches the code.
+- Every command and script name exists.
+- All links and anchors resolve; no placeholder text like "TODO" or "lorem ipsum" left except the clearly marked screenshot placeholders.
+- No secrets or private URLs present.
+- Preview rendering reviewed in GitHub-flavoured Markdown, light and dark.
+
+## REPORT AT THE END
+- Files created or changed (should be README.md plus any files under docs/assets/)
+- Items I must supply: screenshots, license choice, contact email, live demo link (if any)
+- Features marked In progress or Planned, and why
+- Anything in the repo you could not verify
