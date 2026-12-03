@@ -2,19 +2,19 @@
 
 ### Your Business. Your Intelligence. Your Growth.
 
-\<div align="center">
+# ✦ BIZORA
 
-\<img src="[https://img.shields.io/badge/AI-Powered-8B5CF6?style=for-the-badge](https://img.shields.io/badge/AI-Powered-8B5CF6?style=for-the-badge)" /> \<img src="[https://img.shields.io/badge/Business-Management-2563EB?style=for-the-badge](https://img.shields.io/badge/Business-Management-2563EB?style=for-the-badge)" /> \<img src="[https://img.shields.io/badge/Status-Under%20Development-06B6D4?style=for-the-badge](https://img.shields.io/badge/Status-Under%20Development-06B6D4?style=for-the-badge)" />
+**Your Business. Your Intelligence. Your Growth.**
 
-\<br/>\<br/>
+![AI Powered](https://img.shields.io/badge/AI-Powered-8B5CF6?style=for-the-badge) ![Business Management](https://img.shields.io/badge/Business-Management-2563EB?style=for-the-badge) ![Status](https://img.shields.io/badge/Status-Under%20Development-06B6D4?style=for-the-badge)
 
 **One platform. Every operation. Smarter decisions.**
 
 Bizora is an AI-powered business management platform designed to bring business operations, financial insights and intelligent assistance together in one place.
 
-[Features](#-what-bizora-can-do) • [Technology](#-built-with) • [Roadmap](#-the-road-ahead) • [Getting Started](#-getting-started)
+[Features](#features) • [Technology](#technology) • [Roadmap](#roadmap) • [Getting Started](#getting-started)
 
-\</div>
+---
 
 ---
 
