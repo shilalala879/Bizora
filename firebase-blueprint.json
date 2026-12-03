@@ -1,0 +1,840 @@
+{
+  "entities": {
+    "Profile": {
+      "title": "Owner Profile",
+      "description": "Authenticated business owner profile and UI theme preference, strictly isolated to its owner UID.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 254 },
+        "full_name": { "type": "string", "maxLength": 120 },
+        "phone": { "type": "string", "maxLength": 32 },
+        "avatar_url": { "type": "string", "maxLength": 500 },
+        "theme_preference": { "type": "string", "enum": ["light", "dark", "system"], "maxLength": 10 },
+        "created_at": { "type": "string", "format": "date-time" },
+        "updated_at": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "email", "full_name", "phone", "avatar_url", "theme_preference", "created_at", "updated_at"]
+    },
+    "Business": {
+      "title": "Business",
+      "description": "A business workspace owned by an authenticated user, supporting multi-business switching and soft-archive.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "owner_id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "business_type": {
+          "type": "string",
+          "enum": [
+            "Retail",
+            "Wholesale",
+            "Manufacturing",
+            "Restaurant and Food Business",
+            "Online Store / E-commerce",
+            "Service-Based Business",
+            "Freelancing",
+            "Home-Based Business",
+            "Small Business",
+            "Other"
+          ],
+          "maxLength": 60
+        },
+        "country": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "currency": { "type": "string", "minLength": 3, "maxLength": 10 },
+        "currency_symbol": { "type": "string", "minLength": 1, "maxLength": 8 },
+        "phone": { "type": "string", "maxLength": 32 },
+        "email": { "type": "string", "format": "email", "maxLength": 254 },
+        "address": { "type": "string", "maxLength": 300 },
+        "state_code": { "type": "string", "maxLength": 10 },
+        "logo_url": { "type": "string", "maxLength": 500 },
+        "gst_registered": { "type": "boolean" },
+        "gstin": { "type": "string", "maxLength": 15, "pattern": "^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$" },
+        "financial_year_start_month": { "type": "integer" },
+        "archived_at": { "type": "string", "format": "date-time" },
+        "created_at": { "type": "string", "format": "date-time" },
+        "updated_at": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "owner_id", "name", "business_type", "country", "currency", "currency_symbol",
+        "phone", "email", "address", "gst_registered", "gstin", "financial_year_start_month",
+        "archived_at", "created_at", "updated_at"
+      ]
+    },
+    "BusinessSettings": {
+      "title": "Business Settings",
+      "description": "Per-business enabled module flags, onboarding defaults, and inventory policies.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "business_id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "owner_id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "setup_mode": { "type": "string", "enum": ["guided", "manual"], "maxLength": 16 },
+        "sells_physical_products": { "type": "boolean" },
+        "offers_services": { "type": "boolean" },
+        "has_employees": { "type": "boolean" },
+        "enabled_modules": { "type": "object" },
+        "onboarding_answers": { "type": "object" },
+        "default_tax_enabled": { "type": "boolean" },
+        "default_invoice_prefix": { "type": "string", "minLength": 1, "maxLength": 12 },
+        "allow_negative_stock": { "type": "boolean" },
+        "enable_barcode": { "type": "boolean" },
+        "enable_expiry_tracking": { "type": "boolean" },
+        "slow_moving_days": { "type": "integer" },
+        "dead_stock_days": { "type": "integer" },
+        "created_at": { "type": "string", "format": "date-time" },
+        "updated_at": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "business_id", "owner_id", "setup_mode", "sells_physical_products",
+        "offers_services", "has_employees", "enabled_modules", "onboarding_answers",
+        "default_tax_enabled", "default_invoice_prefix", "allow_negative_stock",
+        "enable_barcode", "enable_expiry_tracking", "slow_moving_days", "dead_stock_days",
+        "created_at", "updated_at"
+      ]
+    },
+    "Category": {
+      "title": "Category",
+      "description": "Typed category for products, services, or expenses scoped per business.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "business_id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "owner_id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "type": { "type": "string", "enum": ["product", "service", "expense"], "maxLength": 16 },
+        "archived_at": { "type": "string", "format": "date-time" },
+        "created_at": { "type": "string", "format": "date-time" },
+        "updated_at": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "business_id", "owner_id", "name", "type", "archived_at", "created_at", "updated_at"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Physical product SKU with unit pricing, weighted average cost, and movement-derived stock.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "business_id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "owner_id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "product_code": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "description": { "type": "string", "maxLength": 500 },
+        "category_id": { "type": "string", "maxLength": 128 },
+        "purchase_price": { "type": "number" },
+        "selling_price": { "type": "number" },
+        "avg_cost": { "type": "number" },
+        "current_stock": { "type": "number" },
+        "last_movement_id": { "type": "string", "maxLength": 128 },
+        "unit": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "barcode": { "type": "string", "maxLength": 64 },
+        "image_path": { "type": "string", "maxLength": 500 },
+        "tax_rate": { "type": "number" },
+        "tax_inclusive": { "type": "boolean" },
+        "low_stock_threshold": { "type": "number" },
+        "expiry_tracked": { "type": "boolean" },
+        "supplier_id": { "type": "string", "maxLength": 128 },
+        "archived_at": { "type": "string", "format": "date-time" },
+        "created_at": { "type": "string", "format": "date-time" },
+        "updated_at": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "business_id", "owner_id", "product_code", "name", "description", "category_id",
+        "purchase_price", "selling_price", "avg_cost", "current_stock", "last_movement_id",
+        "unit", "barcode", "image_path", "tax_rate", "tax_inclusive", "low_stock_threshold",
+        "expiry_tracked", "supplier_id", "archived_at", "created_at", "updated_at"
+      ]
+    },
+    "Service": {
+      "title": "Service",
+      "description": "Service offering with cost, selling price, and tax rate (never creates inventory movements).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "business_id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "owner_id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "description": { "type": "string", "maxLength": 500 },
+        "category_id": { "type": "string", "maxLength": 128 },
+        "cost": { "type": "number" },
+        "selling_price": { "type": "number" },
+        "tax_rate": { "type": "number" },
+        "archived_at": { "type": "string", "format": "date-time" },
+        "created_at": { "type": "string", "format": "date-time" },
+        "updated_at": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "business_id", "owner_id", "name", "description", "category_id",
+        "cost", "selling_price", "tax_rate", "archived_at", "created_at", "updated_at"
+      ]
+    },
+    "InventoryMovement": {
+      "title": "Inventory Movement",
+      "description": "Append-only stock ledger entry atomically paired with product stock, balance, and WAC updates.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "business_id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "owner_id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "product_id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "product_name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "unit": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "movement_type": {
+          "type": "string",
+          "enum": [
+            "opening",
+            "stock_import",
+            "stock_export",
+            "purchase_receipt",
+            "sale",
+            "sale_return",
+            "purchase_return",
+            "adjustment_increase",
+            "adjustment_decrease",
+            "damaged",
+            "correction"
+          ],
+          "maxLength": 32
+        },
+        "quantity_change": { "type": "number" },
+        "quantity_in": { "type": "number" },
+        "quantity_out": { "type": "number" },
+        "balance_after": { "type": "number" },
+        "unit_cost": { "type": "number" },
+        "total_value": { "type": "number" },
+        "party_name": { "type": "string", "maxLength": 120 },
+        "reference_type": { "type": "string", "maxLength": 40 },
+        "reference_id": { "type": "string", "maxLength": 128 },
+        "reason": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "batch_no": { "type": "string", "maxLength": 64 },
+        "expiry_date": { "type": "string", "maxLength": 10 },
+        "created_by": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "created_by_name": { "type": "string", "maxLength": 120 },
+        "created_at": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "business_id", "owner_id", "product_id", "product_name", "unit",
+        "movement_type", "quantity_change", "quantity_in", "quantity_out",
+        "balance_after", "unit_cost", "total_value", "party_name",
+        "reference_type", "reference_id", "reason", "batch_no", "expiry_date",
+        "created_by", "created_by_name", "created_at"
+      ]
+    },
+    "Customer": {
+      "title": "Customer",
+      "description": "Business customer master record with optional GSTIN and state code.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "business_id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "owner_id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customer_code": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "phone": { "type": "string", "maxLength": 32 },
+        "email": { "type": "string", "maxLength": 254 },
+        "address": { "type": "string", "maxLength": 300 },
+        "state_code": { "type": "string", "maxLength": 10 },
+        "gstin": { "type": "string", "maxLength": 15 },
+        "archived_at": { "type": "string", "format": "date-time" },
+        "created_at": { "type": "string", "format": "date-time" },
+        "updated_at": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "business_id", "owner_id", "customer_code", "name", "phone", "email", "address", "state_code", "gstin", "archived_at", "created_at", "updated_at"]
+    },
+    "Supplier": {
+      "title": "Supplier",
+      "description": "Business supplier master record with optional GSTIN and state code.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "business_id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "owner_id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "supplier_code": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "phone": { "type": "string", "maxLength": 32 },
+        "email": { "type": "string", "maxLength": 254 },
+        "address": { "type": "string", "maxLength": 300 },
+        "state_code": { "type": "string", "maxLength": 10 },
+        "gstin": { "type": "string", "maxLength": 15 },
+        "archived_at": { "type": "string", "format": "date-time" },
+        "created_at": { "type": "string", "format": "date-time" },
+        "updated_at": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "business_id", "owner_id", "supplier_code", "name", "phone", "email", "address", "state_code", "gstin", "archived_at", "created_at", "updated_at"]
+    },
+    "InvoiceCounter": {
+      "title": "Invoice Counter",
+      "description": "Monotonic gap-free sequence per business, document type, and financial year.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "business_id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "owner_id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "doc_type": { "type": "string", "enum": ["sale", "purchase", "sale_return", "purchase_return"] },
+        "fy_label": { "type": "string", "minLength": 4, "maxLength": 16 },
+        "last_seq": { "type": "integer" },
+        "updated_at": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "business_id", "owner_id", "doc_type", "fy_label", "last_seq", "updated_at"]
+    },
+    "Sale": {
+      "title": "Sale",
+      "description": "Customer sale or tax invoice with draft-to-confirmed immutability and GST breakdown.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "business_id": { "type": "string" },
+        "owner_id": { "type": "string" },
+        "invoice_number": { "type": "string" },
+        "fy_label": { "type": "string" },
+        "customer_id": { "type": "string" },
+        "customer_name": { "type": "string" },
+        "customer_state_code": { "type": "string" },
+        "customer_gstin": { "type": "string" },
+        "sale_date": { "type": "string" },
+        "status": { "type": "string", "enum": ["draft", "confirmed", "cancelled"] },
+        "payment_status": { "type": "string", "enum": ["unpaid", "partial", "paid"] },
+        "gst_applied": { "type": "boolean" },
+        "tax_mode": { "type": "string", "enum": ["intra_state", "inter_state", "none", "unknown_state"] },
+        "invoice_discount_type": { "type": "string", "enum": ["none", "percent", "fixed"] },
+        "invoice_discount_value": { "type": "number" },
+        "subtotal": { "type": "number" },
+        "discount_total": { "type": "number" },
+        "tax_total": { "type": "number" },
+        "cgst_total": { "type": "number" },
+        "sgst_total": { "type": "number" },
+        "igst_total": { "type": "number" },
+        "grand_total": { "type": "number" },
+        "amount_paid": { "type": "number" },
+        "credited_refund_total": { "type": "number" },
+        "notes": { "type": "string" },
+        "confirmed_at": { "type": "string", "format": "date-time" },
+        "cancelled_at": { "type": "string", "format": "date-time" },
+        "created_by": { "type": "string" },
+        "created_at": { "type": "string", "format": "date-time" },
+        "updated_at": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "business_id", "owner_id", "invoice_number", "fy_label", "customer_id",
+        "customer_name", "customer_state_code", "customer_gstin", "sale_date", "status",
+        "payment_status", "gst_applied", "tax_mode", "invoice_discount_type",
+        "invoice_discount_value", "subtotal", "discount_total", "tax_total",
+        "cgst_total", "sgst_total", "igst_total", "grand_total", "amount_paid",
+        "credited_refund_total", "notes", "confirmed_at", "cancelled_at", "created_by",
+        "created_at", "updated_at"
+      ]
+    },
+    "SaleItem": {
+      "title": "Sale Item",
+      "description": "Point-in-time snapshot line item on a sale invoice.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "business_id": { "type": "string" },
+        "owner_id": { "type": "string" },
+        "sale_id": { "type": "string" },
+        "item_type": { "type": "string", "enum": ["product", "service"] },
+        "product_id": { "type": "string" },
+        "service_id": { "type": "string" },
+        "description": { "type": "string" },
+        "unit": { "type": "string" },
+        "quantity": { "type": "number" },
+        "unit_price": { "type": "number" },
+        "unit_cost": { "type": "number" },
+        "discount_type": { "type": "string", "enum": ["none", "percent", "fixed"] },
+        "discount_value": { "type": "number" },
+        "line_discount": { "type": "number" },
+        "allocated_invoice_discount": { "type": "number" },
+        "taxable_amount": { "type": "number" },
+        "tax_rate": { "type": "number" },
+        "tax_inclusive": { "type": "boolean" },
+        "tax_amount": { "type": "number" },
+        "cgst_amount": { "type": "number" },
+        "sgst_amount": { "type": "number" },
+        "igst_amount": { "type": "number" },
+        "line_total": { "type": "number" },
+        "returned_quantity": { "type": "number" },
+        "created_at": { "type": "string", "format": "date-time" },
+        "updated_at": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "business_id", "owner_id", "sale_id", "item_type", "product_id", "service_id",
+        "description", "unit", "quantity", "unit_price", "unit_cost", "discount_type",
+        "discount_value", "line_discount", "allocated_invoice_discount", "taxable_amount",
+        "tax_rate", "tax_inclusive", "tax_amount", "cgst_amount", "sgst_amount", "igst_amount",
+        "line_total", "returned_quantity", "created_at", "updated_at"
+      ]
+    },
+    "Purchase": {
+      "title": "Purchase",
+      "description": "Supplier purchase order and stock receipt header.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "business_id": { "type": "string" },
+        "owner_id": { "type": "string" },
+        "purchase_number": { "type": "string" },
+        "fy_label": { "type": "string" },
+        "supplier_id": { "type": "string" },
+        "supplier_name": { "type": "string" },
+        "supplier_state_code": { "type": "string" },
+        "supplier_gstin": { "type": "string" },
+        "supplier_invoice_no": { "type": "string" },
+        "purchase_date": { "type": "string" },
+        "status": { "type": "string", "enum": ["draft", "ordered", "partially_received", "received", "cancelled"] },
+        "payment_status": { "type": "string", "enum": ["unpaid", "partial", "paid"] },
+        "gst_applied": { "type": "boolean" },
+        "tax_mode": { "type": "string", "enum": ["intra_state", "inter_state", "none", "unknown_state"] },
+        "invoice_discount_type": { "type": "string", "enum": ["none", "percent", "fixed"] },
+        "invoice_discount_value": { "type": "number" },
+        "subtotal": { "type": "number" },
+        "discount_total": { "type": "number" },
+        "tax_total": { "type": "number" },
+        "cgst_total": { "type": "number" },
+        "sgst_total": { "type": "number" },
+        "igst_total": { "type": "number" },
+        "grand_total": { "type": "number" },
+        "amount_paid": { "type": "number" },
+        "credited_refund_total": { "type": "number" },
+        "notes": { "type": "string" },
+        "ordered_at": { "type": "string", "format": "date-time" },
+        "received_at": { "type": "string", "format": "date-time" },
+        "cancelled_at": { "type": "string", "format": "date-time" },
+        "created_by": { "type": "string" },
+        "created_at": { "type": "string", "format": "date-time" },
+        "updated_at": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "business_id", "owner_id", "purchase_number", "fy_label", "supplier_id",
+        "supplier_name", "supplier_state_code", "supplier_gstin", "supplier_invoice_no",
+        "purchase_date", "status", "payment_status", "gst_applied", "tax_mode",
+        "invoice_discount_type", "invoice_discount_value", "subtotal", "discount_total",
+        "tax_total", "cgst_total", "sgst_total", "igst_total", "grand_total",
+        "amount_paid", "credited_refund_total", "notes", "ordered_at", "received_at",
+        "cancelled_at", "created_by", "created_at", "updated_at"
+      ]
+    },
+    "PurchaseItem": {
+      "title": "Purchase Item",
+      "description": "Purchase line item tracking ordered, received, and returned quantities.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "business_id": { "type": "string" },
+        "owner_id": { "type": "string" },
+        "purchase_id": { "type": "string" },
+        "product_id": { "type": "string" },
+        "description": { "type": "string" },
+        "unit": { "type": "string" },
+        "quantity": { "type": "number" },
+        "received_quantity": { "type": "number" },
+        "returned_quantity": { "type": "number" },
+        "unit_cost": { "type": "number" },
+        "discount_type": { "type": "string", "enum": ["none", "percent", "fixed"] },
+        "discount_value": { "type": "number" },
+        "line_discount": { "type": "number" },
+        "allocated_invoice_discount": { "type": "number" },
+        "taxable_amount": { "type": "number" },
+        "tax_rate": { "type": "number" },
+        "tax_inclusive": { "type": "boolean" },
+        "tax_amount": { "type": "number" },
+        "cgst_amount": { "type": "number" },
+        "sgst_amount": { "type": "number" },
+        "igst_amount": { "type": "number" },
+        "line_total": { "type": "number" },
+        "batch_no": { "type": "string" },
+        "expiry_date": { "type": "string" },
+        "created_at": { "type": "string", "format": "date-time" },
+        "updated_at": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "business_id", "owner_id", "purchase_id", "product_id", "description", "unit",
+        "quantity", "received_quantity", "returned_quantity", "unit_cost", "discount_type",
+        "discount_value", "line_discount", "allocated_invoice_discount", "taxable_amount",
+        "tax_rate", "tax_inclusive", "tax_amount", "cgst_amount", "sgst_amount", "igst_amount",
+        "line_total", "batch_no", "expiry_date", "created_at", "updated_at"
+      ]
+    },
+    "Payment": {
+      "title": "Payment",
+      "description": "Append-only cash/UPI/bank payment, refund, or customer/supplier credit ledger entry.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "business_id": { "type": "string" },
+        "owner_id": { "type": "string" },
+        "direction": { "type": "string", "enum": ["received", "paid"] },
+        "party_type": { "type": "string", "enum": ["customer", "supplier"] },
+        "party_id": { "type": "string" },
+        "party_name": { "type": "string" },
+        "sale_id": { "type": "string" },
+        "purchase_id": { "type": "string" },
+        "is_refund": { "type": "boolean" },
+        "is_advance_or_credit": { "type": "boolean" },
+        "amount": { "type": "number" },
+        "payment_date": { "type": "string" },
+        "method": { "type": "string", "enum": ["cash", "upi", "bank_transfer", "card", "cheque", "other"] },
+        "reference_no": { "type": "string" },
+        "notes": { "type": "string" },
+        "created_by": { "type": "string" },
+        "created_at": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "business_id", "owner_id", "direction", "party_type", "party_id", "party_name",
+        "sale_id", "purchase_id", "is_refund", "is_advance_or_credit", "amount", "payment_date",
+        "method", "reference_no", "notes", "created_by", "created_at"
+      ]
+    },
+    "SaleReturn": {
+      "title": "Sale Return",
+      "description": "Append-only customer return header linked to a confirmed sale.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "business_id": { "type": "string" },
+        "owner_id": { "type": "string" },
+        "return_number": { "type": "string" },
+        "sale_id": { "type": "string" },
+        "customer_id": { "type": "string" },
+        "customer_name": { "type": "string" },
+        "return_date": { "type": "string" },
+        "subtotal": { "type": "number" },
+        "tax_total": { "type": "number" },
+        "refund_total": { "type": "number" },
+        "refund_method": { "type": "string", "enum": ["cash", "upi", "bank_transfer", "card", "cheque", "other", "customer_credit", "none"] },
+        "reason": { "type": "string" },
+        "created_by": { "type": "string" },
+        "created_at": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "business_id", "owner_id", "return_number", "sale_id", "customer_id",
+        "customer_name", "return_date", "subtotal", "tax_total", "refund_total",
+        "refund_method", "reason", "created_by", "created_at"
+      ]
+    },
+    "SaleReturnItem": {
+      "title": "Sale Return Item",
+      "description": "Append-only line item of a customer sale return.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "business_id": { "type": "string" },
+        "owner_id": { "type": "string" },
+        "sale_return_id": { "type": "string" },
+        "sale_item_id": { "type": "string" },
+        "item_type": { "type": "string", "enum": ["product", "service"] },
+        "product_id": { "type": "string" },
+        "service_id": { "type": "string" },
+        "description": { "type": "string" },
+        "quantity": { "type": "number" },
+        "unit_price": { "type": "number" },
+        "tax_amount": { "type": "number" },
+        "line_total": { "type": "number" },
+        "restock_choice": { "type": "string", "enum": ["restock", "damaged", "none"] },
+        "created_at": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "business_id", "owner_id", "sale_return_id", "sale_item_id", "item_type",
+        "product_id", "service_id", "description", "quantity", "unit_price", "tax_amount",
+        "line_total", "restock_choice", "created_at"
+      ]
+    },
+    "PurchaseReturn": {
+      "title": "Purchase Return",
+      "description": "Append-only supplier purchase return header.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "business_id": { "type": "string" },
+        "owner_id": { "type": "string" },
+        "return_number": { "type": "string" },
+        "purchase_id": { "type": "string" },
+        "supplier_id": { "type": "string" },
+        "supplier_name": { "type": "string" },
+        "return_date": { "type": "string" },
+        "subtotal": { "type": "number" },
+        "tax_total": { "type": "number" },
+        "refund_total": { "type": "number" },
+        "refund_method": { "type": "string", "enum": ["cash", "upi", "bank_transfer", "card", "cheque", "other", "supplier_credit", "none"] },
+        "reason": { "type": "string" },
+        "created_by": { "type": "string" },
+        "created_at": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "business_id", "owner_id", "return_number", "purchase_id", "supplier_id",
+        "supplier_name", "return_date", "subtotal", "tax_total", "refund_total",
+        "refund_method", "reason", "created_by", "created_at"
+      ]
+    },
+    "PurchaseReturnItem": {
+      "title": "Purchase Return Item",
+      "description": "Append-only line item of a supplier purchase return.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "business_id": { "type": "string" },
+        "owner_id": { "type": "string" },
+        "purchase_return_id": { "type": "string" },
+        "purchase_item_id": { "type": "string" },
+        "product_id": { "type": "string" },
+        "description": { "type": "string" },
+        "quantity": { "type": "number" },
+        "unit_cost": { "type": "number" },
+        "tax_amount": { "type": "number" },
+        "line_total": { "type": "number" },
+        "restock_choice": { "type": "string", "enum": ["return_to_supplier", "none"] },
+        "created_at": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "business_id", "owner_id", "purchase_return_id", "purchase_item_id",
+        "product_id", "description", "quantity", "unit_cost", "tax_amount",
+        "line_total", "restock_choice", "created_at"
+      ]
+    },
+    "AuditLog": {
+      "title": "Audit Log",
+      "description": "Append-only audit trail for financial, inventory, expense, and payroll state transitions.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "business_id": { "type": "string" },
+        "owner_id": { "type": "string" },
+        "entity_type": { "type": "string", "enum": ["sale", "purchase", "payment", "sale_return", "purchase_return", "expense", "employee", "salary_record"] },
+        "entity_id": { "type": "string" },
+        "action": { "type": "string", "enum": ["confirm", "cancel", "receive", "return", "refund", "payment", "credit_reallocate", "create", "update", "archive", "salary_paid"] },
+        "old_status": { "type": "string" },
+        "new_status": { "type": "string" },
+        "summary": { "type": "string" },
+        "actor_id": { "type": "string" },
+        "created_at": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "business_id", "owner_id", "entity_type", "entity_id", "action",
+        "old_status", "new_status", "summary", "actor_id", "created_at"
+      ]
+    },
+    "Expense": {
+      "title": "Operating Expense",
+      "description": "Recorded operating expense or paid salary expense entry scoped per business.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "business_id": { "type": "string" },
+        "owner_id": { "type": "string" },
+        "expense_date": { "type": "string" },
+        "category_id": { "type": "string" },
+        "category_name": { "type": "string" },
+        "description": { "type": "string" },
+        "vendor_name": { "type": "string" },
+        "amount": { "type": "number" },
+        "tax_amount": { "type": "number" },
+        "total_amount": { "type": "number" },
+        "payment_method": { "type": "string", "enum": ["cash", "upi", "bank_transfer", "card", "cheque", "other"] },
+        "payment_status": { "type": "string", "enum": ["paid", "unpaid"] },
+        "reference_no": { "type": "string" },
+        "is_salary_expense": { "type": "boolean" },
+        "salary_record_id": { "type": "string" },
+        "notes": { "type": "string" },
+        "archived_at": { "type": "string", "format": "date-time" },
+        "created_by": { "type": "string" },
+        "created_at": { "type": "string", "format": "date-time" },
+        "updated_at": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "business_id", "owner_id", "expense_date", "category_id", "category_name",
+        "description", "vendor_name", "amount", "tax_amount", "total_amount",
+        "payment_method", "payment_status", "reference_no", "is_salary_expense",
+        "salary_record_id", "notes", "archived_at", "created_by", "created_at", "updated_at"
+      ]
+    },
+    "Employee": {
+      "title": "Employee",
+      "description": "Staff member profile with pay structure and active/archived status.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "business_id": { "type": "string" },
+        "owner_id": { "type": "string" },
+        "employee_code": { "type": "string" },
+        "full_name": { "type": "string" },
+        "role_title": { "type": "string" },
+        "phone": { "type": "string" },
+        "email": { "type": "string" },
+        "join_date": { "type": "string" },
+        "pay_type": { "type": "string", "enum": ["monthly", "daily", "hourly"] },
+        "base_pay_rate": { "type": "number" },
+        "payment_method": { "type": "string", "enum": ["cash", "upi", "bank_transfer", "card", "cheque", "other"] },
+        "bank_or_upi_note": { "type": "string" },
+        "status": { "type": "string", "enum": ["active", "inactive"] },
+        "archived_at": { "type": "string", "format": "date-time" },
+        "created_at": { "type": "string", "format": "date-time" },
+        "updated_at": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "business_id", "owner_id", "employee_code", "full_name", "role_title",
+        "phone", "email", "join_date", "pay_type", "base_pay_rate", "payment_method",
+        "bank_or_upi_note", "status", "archived_at", "created_at", "updated_at"
+      ]
+    },
+    "AttendanceRecord": {
+      "title": "Attendance Record",
+      "description": "Daily attendance status and worked hours per employee.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "business_id": { "type": "string" },
+        "owner_id": { "type": "string" },
+        "employee_id": { "type": "string" },
+        "work_date": { "type": "string" },
+        "status": { "type": "string", "enum": ["present", "half_day", "absent", "paid_leave", "unpaid_leave"] },
+        "hours_worked": { "type": "number" },
+        "notes": { "type": "string" },
+        "marked_by": { "type": "string" },
+        "created_at": { "type": "string", "format": "date-time" },
+        "updated_at": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "business_id", "owner_id", "employee_id", "work_date", "status",
+        "hours_worked", "notes", "marked_by", "created_at", "updated_at"
+      ]
+    },
+    "SalaryRecord": {
+      "title": "Salary Record",
+      "description": "Monthly payroll calculation and disbursement record atomically linked to an expense entry when paid.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "business_id": { "type": "string" },
+        "owner_id": { "type": "string" },
+        "employee_id": { "type": "string" },
+        "employee_name": { "type": "string" },
+        "pay_month": { "type": "string" },
+        "pay_type": { "type": "string", "enum": ["monthly", "daily", "hourly"] },
+        "working_days": { "type": "number" },
+        "present_days": { "type": "number" },
+        "half_days": { "type": "number" },
+        "paid_leave_days": { "type": "number" },
+        "unpaid_leave_days": { "type": "number" },
+        "absent_days": { "type": "number" },
+        "hours_worked": { "type": "number" },
+        "base_amount": { "type": "number" },
+        "bonus_amount": { "type": "number" },
+        "deductions_amount": { "type": "number" },
+        "net_salary": { "type": "number" },
+        "status": { "type": "string", "enum": ["draft", "paid", "cancelled"] },
+        "paid_date": { "type": "string" },
+        "payment_method": { "type": "string", "enum": ["cash", "upi", "bank_transfer", "card", "cheque", "other"] },
+        "expense_id": { "type": "string" },
+        "notes": { "type": "string" },
+        "created_by": { "type": "string" },
+        "created_at": { "type": "string", "format": "date-time" },
+        "updated_at": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "business_id", "owner_id", "employee_id", "employee_name", "pay_month",
+        "pay_type", "working_days", "present_days", "half_days", "paid_leave_days",
+        "unpaid_leave_days", "absent_days", "hours_worked", "base_amount", "bonus_amount",
+        "deductions_amount", "net_salary", "status", "paid_date", "payment_method",
+        "expense_id", "notes", "created_by", "created_at", "updated_at"
+      ]
+    }
+  },
+  "firestore": {
+    "/profiles/{userId}": {
+      "schema": { "$ref": "#/entities/Profile" },
+      "description": "Owner personal profile and theme preference, strictly private to userId == auth.uid."
+    },
+    "/businesses/{businessId}": {
+      "schema": { "$ref": "#/entities/Business" },
+      "description": "Businesses owned by authenticated users, atomically paired with /business_settings/{businessId}."
+    },
+    "/business_settings/{businessId}": {
+      "schema": { "$ref": "#/entities/BusinessSettings" },
+      "description": "Module preferences, onboarding defaults, and Phase 2 inventory policies."
+    },
+    "/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/Category" },
+      "description": "Per-business product, service, and expense categories."
+    },
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Per-business physical products with atomic movement-backed stock and WAC."
+    },
+    "/services/{serviceId}": {
+      "schema": { "$ref": "#/entities/Service" },
+      "description": "Per-business services (never creates inventory movements)."
+    },
+    "/inventory_movements/{movementId}": {
+      "schema": { "$ref": "#/entities/InventoryMovement" },
+      "description": "Append-only stock ledger entries linked atomically to products."
+    },
+    "/customers/{customerId}": {
+      "schema": { "$ref": "#/entities/Customer" },
+      "description": "Per-business customer directory with GST/state details."
+    },
+    "/suppliers/{supplierId}": {
+      "schema": { "$ref": "#/entities/Supplier" },
+      "description": "Per-business supplier directory with GST/state details."
+    },
+    "/invoice_counters/{counterId}": {
+      "schema": { "$ref": "#/entities/InvoiceCounter" },
+      "description": "Gap-free monotonic counters per business, document type, and financial year."
+    },
+    "/sales/{saleId}": {
+      "schema": { "$ref": "#/entities/Sale" },
+      "description": "Customer sales and invoices with immutable confirmed state."
+    },
+    "/sale_items/{itemId}": {
+      "schema": { "$ref": "#/entities/SaleItem" },
+      "description": "Point-in-time snapshot line items for sales."
+    },
+    "/purchases/{purchaseId}": {
+      "schema": { "$ref": "#/entities/Purchase" },
+      "description": "Supplier purchase orders and receipts."
+    },
+    "/purchase_items/{itemId}": {
+      "schema": { "$ref": "#/entities/PurchaseItem" },
+      "description": "Purchase line items tracking ordered, received, and returned quantities."
+    },
+    "/payments/{paymentId}": {
+      "schema": { "$ref": "#/entities/Payment" },
+      "description": "Append-only customer receipts, supplier payments, refunds, and credits."
+    },
+    "/sale_returns/{returnId}": {
+      "schema": { "$ref": "#/entities/SaleReturn" },
+      "description": "Append-only customer return headers."
+    },
+    "/sale_return_items/{itemId}": {
+      "schema": { "$ref": "#/entities/SaleReturnItem" },
+      "description": "Append-only customer return line items."
+    },
+    "/purchase_returns/{returnId}": {
+      "schema": { "$ref": "#/entities/PurchaseReturn" },
+      "description": "Append-only supplier return headers."
+    },
+    "/purchase_return_items/{itemId}": {
+      "schema": { "$ref": "#/entities/PurchaseReturnItem" },
+      "description": "Append-only supplier return line items."
+    },
+    "/audit_logs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Append-only financial, inventory, expense, and payroll transition audit trail."
+    },
+    "/expenses/{expenseId}": {
+      "schema": { "$ref": "#/entities/Expense" },
+      "description": "Operating expenses and salary disbursement expense records scoped per business."
+    },
+    "/employees/{employeeId}": {
+      "schema": { "$ref": "#/entities/Employee" },
+      "description": "Staff roster and pay configuration scoped per business."
+    },
+    "/attendance/{attendanceId}": {
+      "schema": { "$ref": "#/entities/AttendanceRecord" },
+      "description": "Daily staff attendance records scoped per business."
+    },
+    "/salary_records/{salaryId}": {
+      "schema": { "$ref": "#/entities/SalaryRecord" },
+      "description": "Monthly payroll calculations and paid disbursement records."
+    }
+  }
+}

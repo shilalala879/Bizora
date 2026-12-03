@@ -12,6 +12,7 @@ export interface ToastItem {
 
 interface ToastContextValue {
   addToast: (toast: Omit<ToastItem, 'id'>) => void;
+  showToast: (type: ToastType, title: string, description?: string) => void;
   dismissToast: (id: string) => void;
 }
 
@@ -35,8 +36,15 @@ export function ToastProvider({children}: {children: ReactNode}) {
     []
   );
 
+  const showToast = useCallback(
+    (type: ToastType, title: string, description?: string) => {
+      addToast({type, title, description});
+    },
+    [addToast]
+  );
+
   return (
-    <ToastContext.Provider value={{addToast, dismissToast}}>
+    <ToastContext.Provider value={{addToast, showToast, dismissToast}}>
       {children}
       <div
         aria-live="polite"

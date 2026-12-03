@@ -1,95 +1,27 @@
-import {useEffect, useRef, useState, type ChangeEvent, type FormEvent} from 'react';
-import {Camera, Loader2, Trash2, User as UserIcon} from 'lucide-react';
+import {useEffect, useState, type FormEvent} from 'react';
+import {Loader2, RotateCcw, ShieldCheck, Trash2, User as UserIcon} from 'lucide-react';
 import {useAuth} from '../contexts/AuthContext';
 import {useToast} from '../contexts/ToastContext';
-import {supabase} from '../lib/supabase';
-import {
-  evaluatePasswordStrength,
-  validateAvatarFile,
-  validateConfirmPassword,
-  validatePhone,
-} from '../lib/validation';
-import {PasswordStrengthMeter} from '../components/PasswordStrengthMeter';
+import {sanitizeAvatarUrl} from '../lib/firebase';
+import {validatePhone} from '../lib/validation';
 
 export function ProfilePage() {
-  const {user, profile, updateProfile, updatePassword} = useAuth();
+  const {user, profile, updateProfile} = useAuth();
   const {addToast} = useToast();
-
-  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const [fullName, setFullName] = useState(profile?.full_name ?? '');
   const [phone, setPhone] = useState(profile?.phone ?? '');
-  const [avatarUrl, setAvatarUrl] = useState<string | null>(profile?.avatar_url ?? null);
+  const [avatarUrlInput, setAvatarUrlInput] = useState(profile?.avatar_url ?? '');
   const [savingProfile, setSavingProfile] = useState(false);
-  const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const [profileErrors, setProfileErrors] = useState<Record<string, string>>({});
-
-  const [newPassword, setNewPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
-  const [passwordErrors, setPasswordErrors] = useState<Record<string, string>>({});
-  const [savingPassword, setSavingPassword] = useState(false);
 
   useEffect(() => {
     setFullName(profile?.full_name ?? '');
     setPhone(profile?.phone ?? '');
-    setAvatarUrl(profile?.avatar_url ?? null);
+    setAvatarUrlInput(profile?.avatar_url ?? '');
   }, [profile]);
 
-  const handleAvatarUpload = async (e: ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    e.target.value = '';
-    if (!file || !supabase || !user) return;
-
-    const validationError = validateAvatarFile(file);
-    if (validationError) {
-      addToast({type: 'error', title: 'Invalid avatar file', description: validationError});
-      return;
-    }
-
-    const ext = file.type === 'image/png' ? 'png' : file.type === 'image/webp' ? 'webp' : 'jpg';
-    const filePath = `${user.id}/avatar-${Date.now()}.${ext}`;
-
-    setUploadingAvatar(true);
-    const {error: uploadErr} = await supabase.storage
-      .from('avatars')
-      .upload(filePath, file, {upsert: true, contentType: file.type});
-
-    if (uploadErr) {
-      setUploadingAvatar(false);
-      addToast({
-        type: 'error',
-        title: 'Avatar upload failed',
-        description: uploadErr.message,
-      });
-      return;
-    }
-
-    const {data: publicData} = supabase.storage.from('avatars').getPublicUrl(filePath);
-    const nextUrl = publicData.publicUrl;
-
-    const {error: saveErr} = await updateProfile({avatar_url: nextUrl});
-    setUploadingAvatar(false);
-
-    if (saveErr) {
-      addToast({type: 'error', title: 'Could not save avatar', description: saveErr});
-      return;
-    }
-
-    setAvatarUrl(nextUrl);
-    addToast({type: 'success', title: 'Avatar updated'});
-  };
-
-  const handleRemoveAvatar = async () => {
-    setUploadingAvatar(true);
-    const {error} = await updateProfile({avatar_url: null});
-    setUploadingAvatar(false);
-    if (error) {
-      addToast({type: 'error', title: 'Failed to remove avatar', description: error});
-      return;
-    }
-    setAvatarUrl(null);
-    addToast({type: 'success', title: 'Avatar removed'});
-  };
+  const previewAvatarUrl = sanitizeAvatarUrl(avatarUrlInput);
 
   const handleProfileSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -98,8 +30,15 @@ export function ProfilePage() {
     if (!fullName.trim() || fullName.trim().length < 2) {
       nextErrors.fullName = 'Full name must be at least 2 characters.';
     }
+    if (fullName.trim().length > 120) {
+      nextErrors.fullName = 'Full name must be 120 characters or fewer.';
+    }
     const phoneErr = validatePhone(phone);
     if (phoneErr) nextErrors.phone = phoneErr;
+
+    if (avatarUrlInput.trim() && !sanitizeAvatarUrl(avatarUrlInput)) {
+      nextErrors.avatarUrl = 'Enter a valid https:// image URL.';
+    }
 
     setProfileErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) return;
@@ -108,6 +47,7 @@ export function ProfilePage() {
     const {error} = await updateProfile({
       full_name: fullName.trim(),
       phone: phone.trim() || null,
+      avatar_url: sanitizeAvatarUrl(avatarUrlInput),
     });
     setSavingProfile(false);
 
@@ -119,33 +59,31 @@ export function ProfilePage() {
     addToast({type: 'success', title: 'Owner profile saved'});
   };
 
-  const handlePasswordSubmit = async (e: FormEvent) => {
-    e.preventDefault();
-    const nextErrors: Record<string, string> = {};
-
-    const strength = evaluatePasswordStrength(newPassword);
-    if (!strength.isValid) {
-      nextErrors.newPassword =
-        'Password must be 8+ characters and include uppercase, lowercase, and a number.';
-    }
-    const confirmErr = validateConfirmPassword(newPassword, confirmPassword);
-    if (confirmErr) nextErrors.confirmPassword = confirmErr;
-
-    setPasswordErrors(nextErrors);
-    if (Object.keys(nextErrors).length > 0) return;
-
-    setSavingPassword(true);
-    const {error} = await updatePassword(newPassword);
-    setSavingPassword(false);
-
+  const handleUseGooglePhoto = async () => {
+    const googlePhoto = sanitizeAvatarUrl(user?.photoURL);
+    if (!googlePhoto) return;
+    setAvatarUrlInput(googlePhoto);
+    setProfileErrors((prev) => ({...prev, avatarUrl: ''}));
+    setSavingProfile(true);
+    const {error} = await updateProfile({avatar_url: googlePhoto});
+    setSavingProfile(false);
     if (error) {
-      addToast({type: 'error', title: 'Password update failed', description: error});
+      addToast({type: 'error', title: 'Could not restore photo', description: error});
+    } else {
+      addToast({type: 'success', title: 'Restored Google profile photo'});
+    }
+  };
+
+  const handleRemoveAvatar = async () => {
+    setAvatarUrlInput('');
+    setSavingProfile(true);
+    const {error} = await updateProfile({avatar_url: null});
+    setSavingProfile(false);
+    if (error) {
+      addToast({type: 'error', title: 'Failed to remove avatar', description: error});
       return;
     }
-
-    setNewPassword('');
-    setConfirmPassword('');
-    addToast({type: 'success', title: 'Password updated'});
+    addToast({type: 'success', title: 'Avatar removed'});
   };
 
   return (
@@ -155,7 +93,7 @@ export function ProfilePage() {
           Owner profile
         </h1>
         <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-          Manage your personal contact details, avatar, and account password.
+          Manage your personal contact details and profile photo in Bizora.
         </p>
       </div>
 
@@ -164,9 +102,9 @@ export function ProfilePage() {
         <div className="flex flex-col gap-5 border-b border-slate-200 pb-6 sm:flex-row sm:items-center sm:justify-between dark:border-slate-800">
           <div className="flex items-center gap-4">
             <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-full border border-slate-200 bg-slate-100 dark:border-slate-700 dark:bg-slate-800">
-              {avatarUrl ? (
+              {previewAvatarUrl ? (
                 <img
-                  src={avatarUrl}
+                  src={previewAvatarUrl}
                   alt={fullName || 'Owner avatar'}
                   referrerPolicy="no-referrer"
                   className="h-full w-full object-cover"
@@ -180,37 +118,28 @@ export function ProfilePage() {
                 Profile photo
               </h2>
               <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-                JPG, PNG, or WebP · Max 2 MB
+                Synced from Google or customized with a valid HTTPS image URL.
               </p>
             </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept="image/jpeg,image/png,image/webp"
-              onChange={handleAvatarUpload}
-              className="hidden"
-            />
-            <button
-              type="button"
-              disabled={uploadingAvatar}
-              onClick={() => fileInputRef.current?.click()}
-              className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:opacity-60 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
-            >
-              {uploadingAvatar ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <Camera className="h-4 w-4" />
-              )}
-              <span>{avatarUrl ? 'Replace photo' : 'Upload photo'}</span>
-            </button>
-            {avatarUrl && (
+            {user?.photoURL && previewAvatarUrl !== user.photoURL && (
               <button
                 type="button"
-                disabled={uploadingAvatar}
-                onClick={handleRemoveAvatar}
+                disabled={savingProfile}
+                onClick={() => void handleUseGooglePhoto()}
+                className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 disabled:opacity-60 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+                <span>Use Google photo</span>
+              </button>
+            )}
+            {previewAvatarUrl && (
+              <button
+                type="button"
+                disabled={savingProfile}
+                onClick={() => void handleRemoveAvatar()}
                 className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-2 text-xs font-medium text-rose-600 transition-colors hover:bg-rose-50 disabled:opacity-60 dark:border-slate-700 dark:text-rose-400 dark:hover:bg-rose-950/40"
               >
                 <Trash2 className="h-3.5 w-3.5" />
@@ -232,6 +161,7 @@ export function ProfilePage() {
               <input
                 id="profile-full-name"
                 type="text"
+                maxLength={120}
                 value={fullName}
                 onChange={(e) => {
                   setFullName(e.target.value);
@@ -256,6 +186,7 @@ export function ProfilePage() {
               <input
                 id="profile-phone"
                 type="tel"
+                maxLength={32}
                 value={phone}
                 onChange={(e) => {
                   setPhone(e.target.value);
@@ -270,6 +201,32 @@ export function ProfilePage() {
                 </p>
               )}
             </div>
+          </div>
+
+          <div>
+            <label
+              htmlFor="profile-avatar-url"
+              className="block text-sm font-medium text-slate-700 dark:text-slate-300"
+            >
+              Profile photo URL (optional)
+            </label>
+            <input
+              id="profile-avatar-url"
+              type="url"
+              maxLength={500}
+              value={avatarUrlInput}
+              onChange={(e) => {
+                setAvatarUrlInput(e.target.value);
+                setProfileErrors((prev) => ({...prev, avatarUrl: ''}));
+              }}
+              placeholder="https://..."
+              className="mt-1.5 min-h-11 w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-2 focus:outline-indigo-500/20 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+            />
+            {profileErrors.avatarUrl && (
+              <p className="mt-1 text-xs text-rose-600 dark:text-rose-400">
+                {profileErrors.avatarUrl}
+              </p>
+            )}
           </div>
 
           <div>
@@ -302,80 +259,20 @@ export function ProfilePage() {
         </form>
       </section>
 
-      {/* Account Password Update */}
+      {/* Google Account Security Note */}
       <section className="rounded-xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
-        <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
-          Update password
-        </h2>
-        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-          Set a new password for signing in to Bizora.
-        </p>
-
-        <form onSubmit={handlePasswordSubmit} noValidate className="mt-5 space-y-4">
+        <div className="flex items-start gap-3">
+          <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600 dark:text-emerald-400" />
           <div>
-            <label
-              htmlFor="account-new-password"
-              className="block text-sm font-medium text-slate-700 dark:text-slate-300"
-            >
-              New password
-            </label>
-            <input
-              id="account-new-password"
-              type="password"
-              autoComplete="new-password"
-              value={newPassword}
-              onChange={(e) => {
-                setNewPassword(e.target.value);
-                setPasswordErrors((prev) => ({...prev, newPassword: ''}));
-              }}
-              placeholder="••••••••"
-              className="mt-1.5 min-h-11 w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-2 focus:outline-indigo-500/20 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
-            />
-            {passwordErrors.newPassword && (
-              <p className="mt-1 text-xs text-rose-600 dark:text-rose-400">
-                {passwordErrors.newPassword}
-              </p>
-            )}
-            {newPassword.length > 0 && <PasswordStrengthMeter password={newPassword} />}
+            <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+              Account authentication
+            </h2>
+            <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+              Your sign-in credentials, password, and two-step verification for Bizora are managed
+              directly by your Google Account via Firebase Authentication.
+            </p>
           </div>
-
-          <div>
-            <label
-              htmlFor="account-confirm-password"
-              className="block text-sm font-medium text-slate-700 dark:text-slate-300"
-            >
-              Confirm new password
-            </label>
-            <input
-              id="account-confirm-password"
-              type="password"
-              autoComplete="new-password"
-              value={confirmPassword}
-              onChange={(e) => {
-                setConfirmPassword(e.target.value);
-                setPasswordErrors((prev) => ({...prev, confirmPassword: ''}));
-              }}
-              placeholder="••••••••"
-              className="mt-1.5 min-h-11 w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-2 focus:outline-indigo-500/20 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
-            />
-            {passwordErrors.confirmPassword && (
-              <p className="mt-1 text-xs text-rose-600 dark:text-rose-400">
-                {passwordErrors.confirmPassword}
-              </p>
-            )}
-          </div>
-
-          <div className="flex justify-end">
-            <button
-              type="submit"
-              disabled={savingPassword}
-              className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-800 transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:opacity-60 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
-            >
-              {savingPassword && <Loader2 className="h-4 w-4 animate-spin" />}
-              <span>Update password</span>
-            </button>
-          </div>
-        </form>
+        </div>
       </section>
     </div>
   );

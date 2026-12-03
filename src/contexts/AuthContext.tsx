@@ -6,30 +6,40 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import type {Session, User} from '@supabase/supabase-js';
-import {supabase, isSupabaseConfigured} from '../lib/supabase';
+import {
+  onAuthStateChanged,
+  signInWithPopup,
+  signOut as firebaseSignOut,
+  type User,
+} from 'firebase/auth';
+import {
+  doc,
+  getDoc,
+  serverTimestamp,
+  setDoc,
+  updateDoc,
+} from 'firebase/firestore';
+import {
+  auth,
+  clampString,
+  db,
+  googleProvider,
+  handleFirestoreError,
+  OperationType,
+  sanitizeAvatarUrl,
+  sanitizeOptionalString,
+  timestampToIso,
+} from '../lib/firebase';
 import type {Profile, ThemePreference} from '../types/database';
 import {useTheme} from './ThemeContext';
 
 interface AuthContextValue {
   user: User | null;
-  session: Session | null;
   profile: Profile | null;
   loading: boolean;
-  isRecoveryMode: boolean;
-  signUp: (params: {
-    email: string;
-    password: string;
-    fullName: string;
-  }) => Promise<{emailConfirmationRequired: boolean; error: string | null}>;
-  signIn: (params: {
-    email: string;
-    password: string;
-  }) => Promise<{error: string | null}>;
+  isAuthReady: boolean;
+  signInWithGoogle: () => Promise<{error: string | null}>;
   signOut: () => Promise<{error: string | null}>;
-  resendConfirmation: (email: string) => Promise<{error: string | null}>;
-  requestPasswordReset: (email: string) => Promise<{error: string | null}>;
-  updatePassword: (newPassword: string) => Promise<{error: string | null}>;
   updateProfile: (updates: {
     full_name?: string;
     phone?: string | null;
@@ -37,199 +47,142 @@ interface AuthContextValue {
     theme_preference?: ThemePreference;
   }) => Promise<{error: string | null}>;
   refreshProfile: () => Promise<void>;
-  clearRecoveryMode: () => void;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
+function mapDocToProfile(data: Record<string, unknown>, uid: string): Profile {
+  const themeRaw = data.theme_preference;
+  const theme_preference: ThemePreference =
+    themeRaw === 'light' || themeRaw === 'dark' || themeRaw === 'system'
+      ? themeRaw
+      : 'system';
+
+  return {
+    id: typeof data.id === 'string' ? data.id : uid,
+    email: typeof data.email === 'string' ? data.email : null,
+    full_name: typeof data.full_name === 'string' ? data.full_name : '',
+    phone: typeof data.phone === 'string' ? data.phone : null,
+    avatar_url: typeof data.avatar_url === 'string' ? data.avatar_url : null,
+    theme_preference,
+    created_at: timestampToIso(data.created_at),
+    updated_at: timestampToIso(data.updated_at),
+  };
+}
+
 export function AuthProvider({children}: {children: ReactNode}) {
-  const {setThemePreference} = useTheme();
-  const [session, setSession] = useState<Session | null>(null);
+  const {preference, setThemePreference} = useTheme();
   const [user, setUser] = useState<User | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
-  const [loading, setLoading] = useState<boolean>(isSupabaseConfigured);
-  const [isRecoveryMode, setIsRecoveryMode] = useState<boolean>(false);
+  const [loading, setLoading] = useState<boolean>(true);
+  const [isAuthReady, setIsAuthReady] = useState<boolean>(false);
 
-  const loadProfile = useCallback(
-    async (authUser: User | null) => {
-      if (!supabase || !authUser) {
-        setProfile(null);
+  const loadOrCreateProfile = useCallback(
+    async (firebaseUser: User) => {
+      const profilePath = `profiles/${firebaseUser.uid}`;
+      const profileRef = doc(db, 'profiles', firebaseUser.uid);
+
+      let snap;
+      try {
+        snap = await getDoc(profileRef);
+      } catch (err) {
+        handleFirestoreError(err, OperationType.GET, profilePath);
+      }
+
+      if (snap.exists()) {
+        const mapped = mapDocToProfile(
+          snap.data() as Record<string, unknown>,
+          firebaseUser.uid
+        );
+        setProfile(mapped);
+        setThemePreference(mapped.theme_preference);
         return;
       }
 
-      const {data, error} = await supabase
-        .from('profiles')
-        .select('*')
-        .eq('id', authUser.id)
-        .maybeSingle();
+      const initialTheme: ThemePreference =
+        preference === 'light' || preference === 'dark' || preference === 'system'
+          ? preference
+          : 'system';
 
-      if (!error && data) {
-        const typed = data as Profile;
-        setProfile(typed);
-        if (typed.theme_preference) {
-          setThemePreference(typed.theme_preference);
-        }
-        return;
+      const newProfilePayload = {
+        id: firebaseUser.uid,
+        email: sanitizeOptionalString(firebaseUser.email, 254),
+        full_name: clampString(
+          firebaseUser.displayName ?? firebaseUser.email?.split('@')[0] ?? 'Owner',
+          120
+        ),
+        phone: sanitizeOptionalString(firebaseUser.phoneNumber, 32),
+        avatar_url: sanitizeAvatarUrl(firebaseUser.photoURL),
+        theme_preference: initialTheme,
+        created_at: serverTimestamp(),
+        updated_at: serverTimestamp(),
+      };
+
+      try {
+        await setDoc(profileRef, newProfilePayload);
+      } catch (err) {
+        handleFirestoreError(err, OperationType.CREATE, profilePath);
       }
 
-      // Defensive fallback if user existed before trigger or row was not yet visible
-      if (!data) {
-        const {data: inserted, error: insertErr} = await supabase
-          .from('profiles')
-          .upsert(
-            {
-              id: authUser.id,
-              email: authUser.email ?? null,
-              full_name: (authUser.user_metadata?.full_name as string | undefined) ?? '',
-            },
-            {onConflict: 'id'}
-          )
-          .select('*')
-          .single();
-
-        if (!insertErr && inserted) {
-          setProfile(inserted as Profile);
-        }
-      }
+      const nowIso = new Date().toISOString();
+      setProfile({
+        id: newProfilePayload.id,
+        email: newProfilePayload.email,
+        full_name: newProfilePayload.full_name,
+        phone: newProfilePayload.phone,
+        avatar_url: newProfilePayload.avatar_url,
+        theme_preference: newProfilePayload.theme_preference,
+        created_at: nowIso,
+        updated_at: nowIso,
+      });
     },
-    [setThemePreference]
+    [preference, setThemePreference]
   );
 
   useEffect(() => {
-    if (!supabase) {
-      setLoading(false);
-      return;
-    }
-
-    let active = true;
-
-    supabase.auth.getSession().then(async ({data}) => {
-      if (!active) return;
-      setSession(data.session);
-      setUser(data.session?.user ?? null);
-      if (data.session?.user) {
-        await loadProfile(data.session.user);
+    const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
+      setUser(firebaseUser);
+      if (firebaseUser) {
+        try {
+          await loadOrCreateProfile(firebaseUser);
+        } catch (err) {
+          console.error('Failed to load or initialize profile:', err);
+        }
+      } else {
+        setProfile(null);
       }
-      if (active) setLoading(false);
+      setIsAuthReady(true);
+      setLoading(false);
     });
 
-    const {data: subscription} = supabase.auth.onAuthStateChange(
-      async (event, nextSession) => {
-        if (!active) return;
-        setSession(nextSession);
-        setUser(nextSession?.user ?? null);
+    return () => unsubscribe();
+  }, [loadOrCreateProfile]);
 
-        if (event === 'PASSWORD_RECOVERY') {
-          setIsRecoveryMode(true);
-        }
-
-        if (nextSession?.user) {
-          await loadProfile(nextSession.user);
-        } else {
-          setProfile(null);
-        }
-        setLoading(false);
+  const signInWithGoogle = useCallback(async () => {
+    try {
+      const result = await signInWithPopup(auth, googleProvider);
+      if (result.user) {
+        await loadOrCreateProfile(result.user);
       }
-    );
-
-    return () => {
-      active = false;
-      subscription.subscription.unsubscribe();
-    };
-  }, [loadProfile]);
-
-  const signUp = useCallback(
-    async ({
-      email,
-      password,
-      fullName,
-    }: {
-      email: string;
-      password: string;
-      fullName: string;
-    }) => {
-      if (!supabase) {
-        return {
-          emailConfirmationRequired: false,
-          error: 'Supabase is not configured.',
-        };
-      }
-
-      const redirectTo = `${window.location.origin}/login`;
-      const {data, error} = await supabase.auth.signUp({
-        email: email.trim(),
-        password,
-        options: {
-          emailRedirectTo: redirectTo,
-          data: {
-            full_name: fullName.trim(),
-          },
-        },
-      });
-
-      if (error) {
-        return {emailConfirmationRequired: false, error: error.message};
-      }
-
-      const emailConfirmationRequired = Boolean(data.user && !data.session);
-      return {emailConfirmationRequired, error: null};
-    },
-    []
-  );
-
-  const signIn = useCallback(
-    async ({email, password}: {email: string; password: string}) => {
-      if (!supabase) return {error: 'Supabase is not configured.'};
-      const {error} = await supabase.auth.signInWithPassword({
-        email: email.trim(),
-        password,
-      });
-      return {error: error ? error.message : null};
-    },
-    []
-  );
+      return {error: null};
+    } catch (err) {
+      const message =
+        err instanceof Error ? err.message : 'Google sign-in failed. Please try again.';
+      return {error: message};
+    }
+  }, [loadOrCreateProfile]);
 
   const signOut = useCallback(async () => {
-    if (!supabase) return {error: null};
-    const {error} = await supabase.auth.signOut();
-    if (!error) {
-      setSession(null);
+    try {
+      await firebaseSignOut(auth);
       setUser(null);
       setProfile(null);
-      setIsRecoveryMode(false);
+      return {error: null};
+    } catch (err) {
+      return {
+        error: err instanceof Error ? err.message : 'Sign out failed.',
+      };
     }
-    return {error: error ? error.message : null};
-  }, []);
-
-  const resendConfirmation = useCallback(async (email: string) => {
-    if (!supabase) return {error: 'Supabase is not configured.'};
-    const {error} = await supabase.auth.resend({
-      type: 'signup',
-      email: email.trim(),
-      options: {
-        emailRedirectTo: `${window.location.origin}/login`,
-      },
-    });
-    return {error: error ? error.message : null};
-  }, []);
-
-  const requestPasswordReset = useCallback(async (email: string) => {
-    if (!supabase) return {error: 'Supabase is not configured.'};
-    const {error} = await supabase.auth.resetPasswordForEmail(email.trim(), {
-      redirectTo: `${window.location.origin}/reset-password`,
-    });
-    return {error: error ? error.message : null};
-  }, []);
-
-  const updatePassword = useCallback(async (newPassword: string) => {
-    if (!supabase) return {error: 'Supabase is not configured.'};
-    const {error} = await supabase.auth.updateUser({
-      password: newPassword,
-    });
-    if (!error) {
-      setIsRecoveryMode(false);
-    }
-    return {error: error ? error.message : null};
   }, []);
 
   const updateProfile = useCallback(
@@ -239,19 +192,59 @@ export function AuthProvider({children}: {children: ReactNode}) {
       avatar_url?: string | null;
       theme_preference?: ThemePreference;
     }) => {
-      if (!supabase || !user) return {error: 'You must be signed in.'};
+      if (!user) return {error: 'You must be signed in.'};
 
-      const {data, error} = await supabase
-        .from('profiles')
-        .update(updates)
-        .eq('id', user.id)
-        .select('*')
-        .single();
+      const profilePath = `profiles/${user.uid}`;
+      const profileRef = doc(db, 'profiles', user.uid);
 
-      if (error) return {error: error.message};
-      if (data) {
-        setProfile(data as Profile);
+      const payload: Record<string, unknown> = {
+        updated_at: serverTimestamp(),
+      };
+
+      if (updates.full_name !== undefined) {
+        payload.full_name = clampString(updates.full_name, 120);
       }
+      if (updates.phone !== undefined) {
+        payload.phone = sanitizeOptionalString(updates.phone, 32);
+      }
+      if (updates.avatar_url !== undefined) {
+        payload.avatar_url = sanitizeAvatarUrl(updates.avatar_url);
+      }
+      if (updates.theme_preference !== undefined) {
+        payload.theme_preference = updates.theme_preference;
+      }
+
+      try {
+        await updateDoc(profileRef, payload);
+      } catch (err) {
+        handleFirestoreError(err, OperationType.UPDATE, profilePath);
+      }
+
+      setProfile((prev) =>
+        prev
+          ? {
+              ...prev,
+              full_name:
+                updates.full_name !== undefined
+                  ? (payload.full_name as string)
+                  : prev.full_name,
+              phone:
+                updates.phone !== undefined
+                  ? (payload.phone as string | null)
+                  : prev.phone,
+              avatar_url:
+                updates.avatar_url !== undefined
+                  ? (payload.avatar_url as string | null)
+                  : prev.avatar_url,
+              theme_preference:
+                updates.theme_preference !== undefined
+                  ? updates.theme_preference
+                  : prev.theme_preference,
+              updated_at: new Date().toISOString(),
+            }
+          : prev
+      );
+
       return {error: null};
     },
     [user]
@@ -259,31 +252,21 @@ export function AuthProvider({children}: {children: ReactNode}) {
 
   const refreshProfile = useCallback(async () => {
     if (user) {
-      await loadProfile(user);
+      await loadOrCreateProfile(user);
     }
-  }, [user, loadProfile]);
-
-  const clearRecoveryMode = useCallback(() => {
-    setIsRecoveryMode(false);
-  }, []);
+  }, [user, loadOrCreateProfile]);
 
   return (
     <AuthContext.Provider
       value={{
         user,
-        session,
         profile,
         loading,
-        isRecoveryMode,
-        signUp,
-        signIn,
+        isAuthReady,
+        signInWithGoogle,
         signOut,
-        resendConfirmation,
-        requestPasswordReset,
-        updatePassword,
         updateProfile,
         refreshProfile,
-        clearRecoveryMode,
       }}
     >
       {children}

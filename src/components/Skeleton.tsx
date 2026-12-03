@@ -7,6 +7,21 @@ export function SkeletonBlock({className = ''}: {className?: string}) {
   );
 }
 
+export function SkeletonCard({className = ''}: {className?: string}) {
+  return (
+    <div
+      aria-hidden="true"
+      className={`rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900 ${className}`}
+    >
+      <div className="space-y-3">
+        <SkeletonBlock className="h-5 w-40" />
+        <SkeletonBlock className="h-4 w-full" />
+        <SkeletonBlock className="h-4 w-2/3" />
+      </div>
+    </div>
+  );
+}
+
 export function DashboardSkeleton() {
   return (
     <div className="space-y-6" aria-busy="true" aria-label="Loading dashboard">

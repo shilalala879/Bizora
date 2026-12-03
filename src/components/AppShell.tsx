@@ -1,21 +1,25 @@
 import {useEffect, useRef, useState, type ReactNode} from 'react';
 import {Link, NavLink, useLocation, useNavigate} from 'react-router-dom';
 import {
+  BarChart3,
   Boxes,
   Briefcase,
   Building2,
   Check,
   ChevronDown,
   FileSpreadsheet,
+  FolderKanban,
   LayoutDashboard,
   LogOut,
   Menu,
   Monitor,
   Moon,
+  Package,
   Plus,
   Receipt,
   Settings,
   ShoppingBag,
+  ShoppingCart,
   Sun,
   Truck,
   User as UserIcon,
@@ -27,24 +31,6 @@ import {useAuth} from '../contexts/AuthContext';
 import {useBusiness} from '../contexts/BusinessContext';
 import {useTheme} from '../contexts/ThemeContext';
 import {useToast} from '../contexts/ToastContext';
-import type {EnabledModules} from '../types/database';
-
-interface ModuleNavItem {
-  key: keyof EnabledModules;
-  label: string;
-  icon: typeof ShoppingBag;
-}
-
-const MODULE_NAV_ITEMS: readonly ModuleNavItem[] = [
-  {key: 'sales', label: 'Sales', icon: ShoppingBag},
-  {key: 'expenses', label: 'Expenses', icon: Receipt},
-  {key: 'inventory', label: 'Inventory', icon: Boxes},
-  {key: 'services', label: 'Services', icon: Briefcase},
-  {key: 'customers', label: 'Customers', icon: Users},
-  {key: 'suppliers', label: 'Suppliers', icon: Truck},
-  {key: 'staff', label: 'Staff', icon: UserCheck},
-  {key: 'gst_reports', label: 'GST Reports', icon: FileSpreadsheet},
-];
 
 export function AppShell({children}: {children: ReactNode}) {
   const location = useLocation();
@@ -90,9 +76,6 @@ export function AppShell({children}: {children: ReactNode}) {
   }, []);
 
   const enabledModules = selectedSettings?.enabled_modules;
-  const visibleModuleItems = enabledModules
-    ? MODULE_NAV_ITEMS.filter((item) => Boolean(enabledModules[item.key]))
-    : [];
 
   const handleCycleTheme = async () => {
     const next =
@@ -117,7 +100,45 @@ export function AppShell({children}: {children: ReactNode}) {
       ? 'Owner profile'
       : location.pathname === '/settings'
         ? 'Workspace settings'
-        : 'Overview';
+        : location.pathname === '/categories'
+          ? 'Categories'
+          : location.pathname === '/products'
+            ? 'Products'
+            : location.pathname.startsWith('/products/')
+              ? 'Product details'
+              : location.pathname === '/services'
+                ? 'Services'
+                : location.pathname === '/inventory'
+                  ? 'Inventory'
+                  : location.pathname === '/sales/new'
+                    ? 'New sale'
+                    : location.pathname.startsWith('/sales/')
+                      ? 'Sale invoice'
+                      : location.pathname === '/sales'
+                        ? 'Sales'
+                        : location.pathname === '/purchases/new'
+                          ? 'New purchase order'
+                          : location.pathname.startsWith('/purchases/')
+                            ? 'Purchase order'
+                            : location.pathname === '/purchases'
+                              ? 'Purchases'
+                              : location.pathname.startsWith('/customers/')
+                                ? 'Customer ledger'
+                                : location.pathname === '/customers'
+                                  ? 'Customers'
+                                  : location.pathname.startsWith('/suppliers/')
+                                    ? 'Supplier ledger'
+                                    : location.pathname === '/suppliers'
+                                      ? 'Suppliers'
+                                      : location.pathname === '/expenses'
+                                        ? 'Expenses'
+                                        : location.pathname === '/staff'
+                                          ? 'Staff & payroll'
+                                          : location.pathname === '/reports'
+                                            ? 'Financial reports'
+                                            : location.pathname === '/gst-reports'
+                                              ? 'GST reports'
+                                              : 'Overview';
 
   useEffect(() => {
     document.title = `${pageTitle} — Bizora`;
@@ -154,33 +175,187 @@ export function AppShell({children}: {children: ReactNode}) {
           </NavLink>
         </div>
 
-        {visibleModuleItems.length > 0 && (
-          <div className="space-y-1">
-            <p className="px-3 pb-1 text-xs font-medium text-slate-500 dark:text-slate-400">
-              Enabled modules
-            </p>
-            {visibleModuleItems.map((item) => {
-              const Icon = item.icon;
-              return (
-                <button
-                  key={item.key}
-                  type="button"
-                  disabled
-                  aria-disabled="true"
-                  className="flex min-h-10 w-full cursor-not-allowed items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-sm text-slate-400 dark:text-slate-500"
-                >
-                  <span className="flex items-center gap-3 truncate">
-                    <Icon className="h-4 w-4 shrink-0" />
-                    <span className="truncate">{item.label}</span>
-                  </span>
-                  <span className="shrink-0 text-[11px] text-slate-400 dark:text-slate-500">
-                    Coming soon
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        )}
+        <div className="space-y-1">
+          <p className="px-3 pb-1 text-xs font-medium text-slate-500 dark:text-slate-400">
+            Catalog & stock
+          </p>
+          <NavLink
+            to="/products"
+            className={({isActive}) =>
+              `flex min-h-10 items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                isActive
+                  ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300'
+                  : 'text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800/70'
+              }`
+            }
+          >
+            <Package className="h-4 w-4 shrink-0" />
+            <span>Products</span>
+          </NavLink>
+          <NavLink
+            to="/inventory"
+            className={({isActive}) =>
+              `flex min-h-10 items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                isActive
+                  ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300'
+                  : 'text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800/70'
+              }`
+            }
+          >
+            <Boxes className="h-4 w-4 shrink-0" />
+            <span>Inventory</span>
+          </NavLink>
+          {enabledModules?.services && (
+            <NavLink
+              to="/services"
+              className={({isActive}) =>
+                `flex min-h-10 items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                  isActive
+                    ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300'
+                    : 'text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800/70'
+                }`
+              }
+            >
+              <Briefcase className="h-4 w-4 shrink-0" />
+              <span>Services</span>
+            </NavLink>
+          )}
+          <NavLink
+            to="/categories"
+            className={({isActive}) =>
+              `flex min-h-10 items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                isActive
+                  ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300'
+                  : 'text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800/70'
+              }`
+            }
+          >
+            <FolderKanban className="h-4 w-4 shrink-0" />
+            <span>Categories</span>
+          </NavLink>
+        </div>
+
+        <div className="space-y-1">
+          <p className="px-3 pb-1 text-xs font-medium text-slate-500 dark:text-slate-400">
+            Transactions & parties
+          </p>
+          <NavLink
+            to="/sales"
+            className={({isActive}) =>
+              `flex min-h-10 items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                isActive
+                  ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300'
+                  : 'text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800/70'
+              }`
+            }
+          >
+            <ShoppingBag className="h-4 w-4 shrink-0" />
+            <span>Sales</span>
+          </NavLink>
+          <NavLink
+            to="/purchases"
+            className={({isActive}) =>
+              `flex min-h-10 items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                isActive
+                  ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300'
+                  : 'text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800/70'
+              }`
+            }
+          >
+            <ShoppingCart className="h-4 w-4 shrink-0" />
+            <span>Purchases</span>
+          </NavLink>
+          <NavLink
+            to="/customers"
+            className={({isActive}) =>
+              `flex min-h-10 items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                isActive
+                  ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300'
+                  : 'text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800/70'
+              }`
+            }
+          >
+            <Users className="h-4 w-4 shrink-0" />
+            <span>Customers</span>
+          </NavLink>
+          <NavLink
+            to="/suppliers"
+            className={({isActive}) =>
+              `flex min-h-10 items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                isActive
+                  ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300'
+                  : 'text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800/70'
+              }`
+            }
+          >
+            <Truck className="h-4 w-4 shrink-0" />
+            <span>Suppliers</span>
+          </NavLink>
+        </div>
+
+        <div className="space-y-1">
+          <p className="px-3 pb-1 text-xs font-medium text-slate-500 dark:text-slate-400">
+            Finance, HR &amp; reports
+          </p>
+          {(enabledModules?.expenses ?? true) && (
+            <NavLink
+              to="/expenses"
+              className={({isActive}) =>
+                `flex min-h-10 items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                  isActive
+                    ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300'
+                    : 'text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800/70'
+                }`
+              }
+            >
+              <Receipt className="h-4 w-4 shrink-0" />
+              <span>Expenses</span>
+            </NavLink>
+          )}
+          {(enabledModules?.staff ?? true) && (
+            <NavLink
+              to="/staff"
+              className={({isActive}) =>
+                `flex min-h-10 items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                  isActive
+                    ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300'
+                    : 'text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800/70'
+                }`
+              }
+            >
+              <UserCheck className="h-4 w-4 shrink-0" />
+              <span>Staff &amp; Payroll</span>
+            </NavLink>
+          )}
+          <NavLink
+            to="/reports"
+            className={({isActive}) =>
+              `flex min-h-10 items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                isActive
+                  ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300'
+                  : 'text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800/70'
+              }`
+            }
+          >
+            <BarChart3 className="h-4 w-4 shrink-0" />
+            <span>Financial Reports</span>
+          </NavLink>
+          {enabledModules?.gst_reports && (
+            <NavLink
+              to="/gst-reports"
+              className={({isActive}) =>
+                `flex min-h-10 items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                  isActive
+                    ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300'
+                    : 'text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800/70'
+                }`
+              }
+            >
+              <FileSpreadsheet className="h-4 w-4 shrink-0" />
+              <span>GST Reports</span>
+            </NavLink>
+          )}
+        </div>
 
         <div className="space-y-1 border-t border-slate-200 pt-4 dark:border-slate-800">
           <NavLink
@@ -217,13 +392,13 @@ export function AppShell({children}: {children: ReactNode}) {
   return (
     <div className="flex min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
       {/* Desktop & Tablet Sidebar */}
-      <aside className="hidden w-64 shrink-0 border-r border-slate-200 bg-white lg:block dark:border-slate-800 dark:bg-slate-900">
+      <aside className="no-print hidden w-64 shrink-0 border-r border-slate-200 bg-white lg:block dark:border-slate-800 dark:bg-slate-900">
         {renderNavContent()}
       </aside>
 
       {/* Mobile & Tablet Drawer */}
       {mobileDrawerOpen && (
-        <div className="fixed inset-0 z-50 flex lg:hidden" role="dialog" aria-modal="true">
+        <div className="no-print fixed inset-0 z-50 flex lg:hidden" role="dialog" aria-modal="true">
           <div
             className="fixed inset-0 bg-slate-950/50"
             onClick={() => setMobileDrawerOpen(false)}
@@ -244,7 +419,7 @@ export function AppShell({children}: {children: ReactNode}) {
 
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Top Header */}
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-slate-200 bg-white px-4 sm:px-6 dark:border-slate-800 dark:bg-slate-900">
+        <header className="no-print sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-slate-200 bg-white px-4 sm:px-6 dark:border-slate-800 dark:bg-slate-900">
           <div className="flex min-w-0 items-center gap-3">
             <button
               type="button"
@@ -446,12 +621,12 @@ export function AppShell({children}: {children: ReactNode}) {
         {/* Mobile Bottom Navigation */}
         <nav
           aria-label="Mobile bottom navigation"
-          className="fixed right-0 bottom-0 left-0 z-30 grid h-16 grid-cols-3 border-t border-slate-200 bg-white lg:hidden dark:border-slate-800 dark:bg-slate-900"
+          className="no-print fixed right-0 bottom-0 left-0 z-30 grid h-16 grid-cols-5 border-t border-slate-200 bg-white lg:hidden dark:border-slate-800 dark:bg-slate-900"
         >
           <NavLink
             to="/dashboard"
             className={({isActive}) =>
-              `flex flex-col items-center justify-center gap-1 text-xs font-medium ${
+              `flex flex-col items-center justify-center gap-1 text-[11px] font-medium ${
                 isActive
                   ? 'text-indigo-600 dark:text-indigo-400'
                   : 'text-slate-500 dark:text-slate-400'
@@ -462,9 +637,48 @@ export function AppShell({children}: {children: ReactNode}) {
             <span>Overview</span>
           </NavLink>
           <NavLink
+            to="/sales"
+            className={({isActive}) =>
+              `flex flex-col items-center justify-center gap-1 text-[11px] font-medium ${
+                isActive
+                  ? 'text-indigo-600 dark:text-indigo-400'
+                  : 'text-slate-500 dark:text-slate-400'
+              }`
+            }
+          >
+            <ShoppingBag className="h-5 w-5" />
+            <span>Sales</span>
+          </NavLink>
+          <NavLink
+            to="/purchases"
+            className={({isActive}) =>
+              `flex flex-col items-center justify-center gap-1 text-[11px] font-medium ${
+                isActive
+                  ? 'text-indigo-600 dark:text-indigo-400'
+                  : 'text-slate-500 dark:text-slate-400'
+              }`
+            }
+          >
+            <ShoppingCart className="h-5 w-5" />
+            <span>Purchases</span>
+          </NavLink>
+          <NavLink
+            to="/products"
+            className={({isActive}) =>
+              `flex flex-col items-center justify-center gap-1 text-[11px] font-medium ${
+                isActive
+                  ? 'text-indigo-600 dark:text-indigo-400'
+                  : 'text-slate-500 dark:text-slate-400'
+              }`
+            }
+          >
+            <Package className="h-5 w-5" />
+            <span>Products</span>
+          </NavLink>
+          <NavLink
             to="/settings"
             className={({isActive}) =>
-              `flex flex-col items-center justify-center gap-1 text-xs font-medium ${
+              `flex flex-col items-center justify-center gap-1 text-[11px] font-medium ${
                 isActive
                   ? 'text-indigo-600 dark:text-indigo-400'
                   : 'text-slate-500 dark:text-slate-400'
@@ -473,19 +687,6 @@ export function AppShell({children}: {children: ReactNode}) {
           >
             <Settings className="h-5 w-5" />
             <span>Settings</span>
-          </NavLink>
-          <NavLink
-            to="/profile"
-            className={({isActive}) =>
-              `flex flex-col items-center justify-center gap-1 text-xs font-medium ${
-                isActive
-                  ? 'text-indigo-600 dark:text-indigo-400'
-                  : 'text-slate-500 dark:text-slate-400'
-              }`
-            }
-          >
-            <UserIcon className="h-5 w-5" />
-            <span>Profile</span>
           </NavLink>
         </nav>
       </div>
