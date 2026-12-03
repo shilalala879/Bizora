@@ -1,20 +1,36 @@
-# ✦ BIZORA
+ <div align="center">
 
-### Your Business. Your Intelligence. Your Growth.
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:10182B,50:2563EB,100:22D3EE&height=230&section=header&text=BIZORA&fontSize=72&fontColor=FFFFFF&fontAlignY=38&desc=Your%20Business.%20Your%20Intelligence.%20Your%20Growth.&descSize=17&descAlignY=60&animation=fadeIn" width="100%" alt="Bizora banner"/>
 
-\<div align="center">
+### ✦ One platform. Every operation. Smarter decisions.
 
-\<img src="[https://img.shields.io/badge/AI-Powered-8B5CF6?style=for-the-badge](https://img.shields.io/badge/AI-Powered-8B5CF6?style=for-the-badge)" /> \<img src="[https://img.shields.io/badge/Business-Management-2563EB?style=for-the-badge](https://img.shields.io/badge/Business-Management-2563EB?style=for-the-badge)" /> \<img src="[https://img.shields.io/badge/Status-Under%20Development-06B6D4?style=for-the-badge](https://img.shields.io/badge/Status-Under%20Development-06B6D4?style=for-the-badge)" />
+**An intelligent workspace built to help businesses manage better, understand deeper and grow smarter.**
 
-\<br/>\<br/>
+<br/>
 
-**One platform. Every operation. Smarter decisions.**
+<img src="https://img.shields.io/badge/AI-Powered-8B5CF6?style=for-the-badge&logo=google-gemini&logoColor=white"/>
+<img src="https://img.shields.io/badge/Business-Management-2563EB?style=for-the-badge"/>
+<img src="https://img.shields.io/badge/Status-Under_Development-06B6D4?style=for-the-badge"/>
+
+<br/><br/>
+
+[✧ Explore Features](#-what-bizora-can-do) &nbsp; • &nbsp; [⚙️ Technology](#-built-with) &nbsp; • &nbsp; [🗺️ Roadmap](#️-the-road-ahead) &nbsp; • &nbsp; [🚀 Get Started](#-getting-started)
+
+</div>
+
+---
+
+<div align="center">
+
+### NOT JUST BUSINESS MANAGEMENT. BUSINESS INTELLIGENCE.
+
+</div>
 
 Bizora is an AI-powered business management platform designed to bring business operations, financial insights and intelligent assistance together in one place.
 
-[Features](#-what-bizora-can-do) • [Technology](#-built-with) • [Roadmap](#-the-road-ahead) • [Getting Started](#-getting-started)
+From tracking inventory and managing sales to analyzing expenses and exploring AI-powered insights, Bizora aims to make everyday business management simpler, smarter and more organized.
 
-\</div>
+**Less confusion. More clarity. Better decisions.**
 
 ---
 
@@ -32,16 +48,16 @@ From tracking inventory and managing sales to analyzing expenses and exploring A
 
 ## ✧ What Makes Bizora Different?
 
-| Feature                      | What it brings                                                     |
-| ---------------------------- | ------------------------------------------------------------------ |
-| 🧠 AI Business Assistant     | Understand business information through natural-language questions |
-| 📊 Business Intelligence     | Turn business records into meaningful insights                     |
-| 📦 Smart Inventory           | Monitor stock, imports, exports and stock movements                |
-| 💰 Financial Clarity         | Understand revenue, expenses, profit and payments                  |
-| 🔔 Intelligent Alerts        | Stay informed about low-stock and out-of-stock products            |
-| 🏢 Multi-Business Management | Manage multiple businesses from one owner account                  |
-| 🎯 Business Goals            | Set targets and monitor progress                                   |
-| 🔮 What-If Simulator         | Explore hypothetical business decisions                            |
+| Feature | What it brings |
+|---|---|
+| 🧠 AI Business Assistant | Understand business information through natural-language questions |
+| 📊 Business Intelligence | Turn business records into meaningful insights |
+| 📦 Smart Inventory | Monitor stock, imports, exports and stock movements |
+| 💰 Financial Clarity | Understand revenue, expenses, profit and payments |
+| 🔔 Intelligent Alerts | Stay informed about low-stock and out-of-stock products |
+| 🏢 Multi-Business Management | Manage multiple businesses from one owner account |
+| 🎯 Business Goals | Set targets and monitor progress |
+| 🔮 What-If Simulator | Explore hypothetical business decisions |
 
 ---
 
@@ -125,15 +141,15 @@ Bizora is designed to go beyond traditional business management.
 
 These are some of the advanced capabilities planned for the platform.
 
-| Intelligence Feature    | Purpose                                          |
-| ----------------------- | ------------------------------------------------ |
-| Business Health Score   | Understand overall business performance          |
+| Intelligence Feature | Purpose |
+|---|---|
+| Business Health Score | Understand overall business performance |
 | Daily Business Briefing | Receive a summary of important business activity |
-| What-If Simulator       | Explore possible business decisions              |
-| Smart Expense Detective | Identify unusual spending patterns               |
-| Business Memory         | Keep track of important business decisions       |
-| Inventory Intelligence  | Identify slow-moving and low-stock products      |
-| Smart Goal Tracker      | Monitor business targets and progress            |
+| What-If Simulator | Explore possible business decisions |
+| Smart Expense Detective | Identify unusual spending patterns |
+| Business Memory | Keep track of important business decisions |
+| Inventory Intelligence | Identify slow-moving and low-stock products |
+| Smart Goal Tracker | Monitor business targets and progress |
 
 *These capabilities are part of the product vision and are being developed in stages.*
 
@@ -143,16 +159,16 @@ These are some of the advanced capabilities planned for the platform.
 
 Bizora aims to adapt to different business models rather than forcing everyone into the same workflow.
 
-| Industry           | Example use cases                  |
-| ------------------ | ---------------------------------- |
-| Retail             | Products, billing and stock        |
-| Wholesale          | Bulk sales and supplier records    |
-| Manufacturing      | Raw materials and production costs |
-| Restaurants        | Orders and ingredient inventory    |
-| E-commerce         | Products, orders and returns       |
-| Service Businesses | Clients, services and invoices     |
-| Freelancing        | Projects and payments              |
-| Small Businesses   | Day-to-day business management     |
+| Industry | Example use cases |
+|---|---|
+| Retail | Products, billing and stock |
+| Wholesale | Bulk sales and supplier records |
+| Manufacturing | Raw materials and production costs |
+| Restaurants | Orders and ingredient inventory |
+| E-commerce | Products, orders and returns |
+| Service Businesses | Clients, services and invoices |
+| Freelancing | Projects and payments |
+| Small Businesses | Day-to-day business management |
 
 ---
 
@@ -177,21 +193,21 @@ Bizora aims to provide:
 
 The project uses or is being developed around the following technology stack:
 
-\<div align="center">
+<div align="center">
 
-| Technology         | Role                 |
-| ------------------ | -------------------- |
-| React              | Frontend             |
-| TypeScript         | Application logic    |
-| CSS / Tailwind CSS | Interface styling    |
-| Supabase           | Backend and database |
-| PostgreSQL         | Data storage         |
-| Supabase Auth      | Authentication       |
-| Google Gemini API  | AI capabilities      |
-| Resend             | Email notifications  |
-| Recharts           | Data visualization   |
+| Technology | Role |
+|---|---|
+| React | Frontend |
+| TypeScript | Application logic |
+| CSS / Tailwind CSS | Interface styling |
+| Supabase | Backend and database |
+| PostgreSQL | Data storage |
+| Supabase Auth | Authentication |
+| Google Gemini API | AI capabilities |
+| Resend | Email notifications |
+| Recharts | Data visualization |
 
-\</div>
+</div>
 
 ---
 
@@ -300,18 +316,18 @@ Bizora aims to help business owners spend less time managing scattered informati
 
 ---
 
-\<div align="center">
+<div align="center">
 
-# BIZORA ✦
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:22D3EE,50:2563EB,100:10182B&height=130&section=footer" width="100%" alt="Footer banner"/>
 
-### Your Business. Your Intelligence. Your Growth.
+### BIZORA ✦
+
+**Your Business. Your Intelligence. Your Growth.**
 
 *Building a smarter way to manage business.*
 
-\<br/>
+<img src="https://img.shields.io/badge/Made%20with-Innovation-6366F1?style=flat-square"/>
+<img src="https://img.shields.io/badge/Powered%20by-AI-8B5CF6?style=flat-square"/>
+<img src="https://img.shields.io/badge/Built%20for-Growth-06B6D4?style=flat-square"/>
 
-\<img src="[https://img.shields.io/badge/Made%20with-innovation-6366F1?style=flat-square](https://img.shields.io/badge/Made%20with-innovation-6366F1?style=flat-square)" />
-\<img src="[https://img.shields.io/badge/Powered%20by-AI-8B5CF6?style=flat-square](https://img.shields.io/badge/Powered%20by-AI-8B5CF6?style=flat-square)" />
-\<img src="[https://img.shields.io/badge/Built%20for-Growth-06B6D4?style=flat-square](https://img.shields.io/badge/Built%20for-Growth-06B6D4?style=flat-square)" />
-
-\</div>
+</div>
