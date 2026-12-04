@@ -22,6 +22,7 @@ import {
   Settings,
   ShoppingBag,
   ShoppingCart,
+  Sparkles,
   Sun,
   Trash2,
   Truck,
@@ -223,7 +224,9 @@ export function AppShell({children}: {children: ReactNode}) {
                                             ? 'Financial reports'
                                             : location.pathname === '/gst-reports'
                                               ? 'GST reports'
-                                              : 'Overview';
+                                              : location.pathname === '/intelligence'
+                                                ? 'Bizora Intelligence'
+                                                : 'Overview';
 
   useEffect(() => {
     document.title = `${pageTitle} — Bizora`;
@@ -257,6 +260,21 @@ export function AppShell({children}: {children: ReactNode}) {
           >
             <LayoutDashboard className="h-4 w-4 shrink-0" />
             <span>Overview</span>
+          </NavLink>
+          <NavLink
+            to="/intelligence"
+            className={({isActive}) =>
+              `flex min-h-10 items-center justify-between gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                isActive
+                  ? 'bg-gradient-to-r from-[#0f172a] via-indigo-800 to-blue-700 text-white shadow-xs dark:from-indigo-600 dark:to-cyan-600'
+                  : 'border border-indigo-200/70 bg-indigo-50/50 text-indigo-700 hover:bg-indigo-100/70 dark:border-indigo-900/60 dark:bg-indigo-950/30 dark:text-cyan-300 dark:hover:bg-indigo-950/60'
+              }`
+            }
+          >
+            <span className="flex items-center gap-3">
+              <Sparkles className="h-4 w-4 shrink-0" />
+              <span>Bizora Intelligence</span>
+            </span>
           </NavLink>
         </div>
 
@@ -529,6 +547,15 @@ export function AppShell({children}: {children: ReactNode}) {
           </div>
 
           <div className="flex items-center gap-2.5 sm:gap-3">
+            {selectedBusiness && location.pathname !== '/intelligence' && (
+              <Link
+                to="/intelligence"
+                className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50/80 px-2.5 py-2 text-xs font-semibold text-indigo-700 transition-colors hover:bg-indigo-100 dark:border-indigo-800/70 dark:bg-indigo-950/50 dark:text-cyan-300 dark:hover:bg-indigo-950"
+              >
+                <Sparkles className="h-3.5 w-3.5 shrink-0" />
+                <span className="hidden md:inline">Ask AI</span>
+              </Link>
+            )}
             {/* Business Switcher */}
             {selectedBusiness && (
               <div className="relative" ref={switcherRef}>

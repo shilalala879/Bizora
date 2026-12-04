@@ -33,6 +33,7 @@ import {PurchaseDetailPage} from './pages/PurchaseDetailPage';
 import {ExpensesPage} from './pages/ExpensesPage';
 import {StaffPage} from './pages/StaffPage';
 import {ReportsPage} from './pages/ReportsPage';
+import {IntelligencePage} from './pages/IntelligencePage';
 
 function FullPageSpinner() {
   return (
@@ -337,6 +338,16 @@ function AppRoutes() {
           <ProtectedRoute>
             <WorkspaceRoute>
               <ReportsPage key="gst" initialTab="gst" />
+            </WorkspaceRoute>
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/intelligence"
+        element={
+          <ProtectedRoute>
+            <WorkspaceRoute>
+              <IntelligencePage />
             </WorkspaceRoute>
           </ProtectedRoute>
         }

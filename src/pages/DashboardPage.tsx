@@ -13,6 +13,7 @@ import {
   RefreshCw,
   ShoppingBag,
   ShoppingCart,
+  Sparkles,
   TrendingUp,
   UserCheck,
   Wallet,
@@ -321,6 +322,15 @@ export function DashboardPage() {
                 </span>
               </>
             )}
+          </div>
+          <div className="mt-3">
+            <Link
+              to="/intelligence"
+              className="inline-flex min-h-9 items-center gap-2 rounded-lg bg-gradient-to-r from-[#0f172a] via-indigo-700 to-blue-600 px-3.5 py-1.5 text-xs font-semibold text-white shadow-xs transition hover:brightness-110 dark:from-indigo-600 dark:to-cyan-600"
+            >
+              <Sparkles className="h-3.5 w-3.5" />
+              <span>Ask Bizora Intelligence</span>
+            </Link>
           </div>
         </div>
 
