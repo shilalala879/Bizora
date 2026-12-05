@@ -918,3 +918,192 @@ test('Model availability pre-check triggers non-silent compatible fallback only 
   assert.equal(getCalls, 1);
 });
 
+test('Timeout on primary model triggers compatible fallback and active chunk streaming resets idle timeout', async () => {
+  clearModelAvailabilityCache();
+
+  // 1) Primary times out -> switches cleanly to configured compatible fallback
+  const attemptsByModel: Record<string, number> = {};
+  const mockTimeoutClient: GeminiClientLike = {
+    models: {
+      get: async ({model}) => ({name: `models/${model}`, supportedActions: ['generateContent']}),
+      generateContentStream: async ({model, config}) => {
+        attemptsByModel[model] = (attemptsByModel[model] ?? 0) + 1;
+        if (model === 'gemini-3.8-flash') {
+          return await new Promise((_, reject) => {
+            config?.abortSignal?.addEventListener('abort', () => {
+              reject(new DOMException('Aborted', 'AbortError'));
+            });
+          });
+        }
+        return (async function* () {
+          yield {text: 'Fallback succeeded after timeout.'};
+        })();
+      },
+    },
+  };
+
+  let out = '';
+  const res = await executeGeminiStreamWithRetry({
+    client: mockTimeoutClient,
+    modelConfig: resolveGeminiModelConfig({
+      GEMINI_MODEL: 'gemini-3.8-flash',
+      GEMINI_FALLBACK_MODEL: 'gemini-3.5-flash-lite',
+    }),
+    contents: [{role: 'user', parts: [{text: 'Analyze'}]}],
+    systemInstruction: 'Stay accurate.',
+    maxAttempts: 2,
+    baseDelayMs: 1,
+    attemptTimeoutMs: 25,
+    suppressAttemptLogs: true,
+    onChunk: (c) => {
+      out += c;
+    },
+  });
+
+  assert.equal(attemptsByModel['gemini-3.8-flash'], 2);
+  assert.equal(attemptsByModel['gemini-3.5-flash-lite'], 1);
+  assert.equal(res.modelUsed, 'gemini-3.5-flash-lite');
+  assert.equal(res.fallbackUsed, true);
+  assert.equal(out, 'Fallback succeeded after timeout.');
+
+  // 2) Active streaming chunks spaced inside attemptTimeoutMs (total > attemptTimeoutMs) do NOT time out
+  clearModelAvailabilityCache();
+  let streamed = '';
+  const slowHealthyClient: GeminiClientLike = {
+    models: {
+      get: async ({model}) => ({name: `models/${model}`, supportedActions: ['generateContent']}),
+      generateContentStream: async () =>
+        (async function* () {
+          for (const part of ['Part 1 ', 'Part 2 ', 'Part 3']) {
+            await new Promise((r) => setTimeout(r, 20));
+            yield {text: part};
+          }
+        })(),
+    },
+  };
+
+  const healthyRes = await executeGeminiStreamWithRetry({
+    client: slowHealthyClient,
+    modelConfig: resolveGeminiModelConfig({GEMINI_MODEL: 'gemini-4-hydrogen'}),
+    contents: [{role: 'user', parts: [{text: 'Analyze'}]}],
+    systemInstruction: 'Stay accurate.',
+    attemptTimeoutMs: 40,
+    onChunk: (c) => {
+      streamed += c;
+    },
+  });
+  assert.equal(healthyRes.fallbackUsed, false);
+  assert.equal(streamed, 'Part 1 Part 2 Part 3');
+});
+
+test('Bizora Intelligence back navigation resolves origin pages, direct opens, refreshes, and blocks unsafe origins', async () => {
+  const {
+    extractValidOriginPath,
+    getBackLabelForPath,
+    resolveIntelligenceBackTarget,
+  } = await import('../src/lib/intelligenceNavigation.ts');
+  const {
+    createEmptyConversation,
+    loadIntelligenceConversations,
+    loadIntelligenceSessionState,
+    saveIntelligenceConversations,
+    saveIntelligenceSessionState,
+  } = await import('../src/lib/intelligenceService.ts');
+
+  // 1) Opened from Dashboard, Products, Sales, Finance Reports with in-app history -> uses history.back (-1)
+  const fromDashboard = resolveIntelligenceBackTarget({
+    locationState: {from: '/dashboard'},
+    historyIdx: 1,
+  });
+  assert.equal(fromDashboard.useHistoryBack, true);
+  assert.equal(fromDashboard.targetPath, '/dashboard');
+  assert.equal(fromDashboard.label, 'Back to Dashboard');
+
+  const fromProducts = resolveIntelligenceBackTarget({
+    locationState: {from: '/products?filter=low'},
+    historyIdx: 2,
+  });
+  assert.equal(fromProducts.useHistoryBack, true);
+  assert.equal(fromProducts.targetPath, '/products?filter=low');
+  assert.equal(fromProducts.label, 'Back to Products');
+
+  const fromSales = resolveIntelligenceBackTarget({
+    locationState: {from: '/sales'},
+    historyIdx: 3,
+  });
+  assert.equal(fromSales.useHistoryBack, true);
+  assert.equal(fromSales.targetPath, '/sales');
+  assert.equal(fromSales.label, 'Back to Sales');
+
+  const fromReports = resolveIntelligenceBackTarget({
+    locationState: {from: '/reports'},
+    historyIdx: 1,
+  });
+  assert.equal(fromReports.useHistoryBack, true);
+  assert.equal(fromReports.label, 'Back to Financial Reports');
+
+  // 2) Opened directly via URL / new tab -> falls back to /dashboard without calling history.back
+  const directOpen = resolveIntelligenceBackTarget({
+    locationState: null,
+    historyIdx: 0,
+  });
+  assert.equal(directOpen.useHistoryBack, false);
+  assert.equal(directOpen.targetPath, '/dashboard');
+  assert.equal(directOpen.label, 'Back to Dashboard');
+
+  // 3) Unsafe / auth / self origins are rejected safely
+  assert.equal(extractValidOriginPath({from: '//evil.example'}), null);
+  assert.equal(extractValidOriginPath({from: 'https://evil.example'}), null);
+  assert.equal(extractValidOriginPath({from: '/intelligence'}), null);
+  assert.equal(extractValidOriginPath({from: '/login'}), null);
+  assert.equal(getBackLabelForPath('/products/prod-123'), 'Back to Product');
+  assert.equal(getBackLabelForPath('/sales/sale-123'), 'Back to Sale');
+
+  // 4) Chat conversations, active conversation ID, selected period, and draft survive Back & return
+  const store = new Map<string, string>();
+  const origWindow = (globalThis as {window?: unknown}).window;
+  (globalThis as {window?: unknown}).window = {
+    localStorage: {
+      getItem: (k: string) => store.get(k) ?? null,
+      setItem: (k: string, v: string) => {
+        store.set(k, v);
+      },
+    },
+  };
+
+  try {
+    const convA = createEmptyConversation('biz-1');
+    const convB = {
+      ...createEmptyConversation('biz-1'),
+      title: 'Sales check',
+      messages: [
+        {
+          id: 'm1',
+          role: 'user' as const,
+          content: 'Why did margin drop?',
+          createdAt: NOW_ISO,
+        },
+      ],
+    };
+    saveIntelligenceConversations('uid-1', 'biz-1', [convA, convB]);
+    saveIntelligenceSessionState('uid-1', 'biz-1', {
+      activeConversationId: convB.id,
+      period: 'last_month',
+      draftInput: 'Check top SKU',
+    });
+
+    const loadedConvs = loadIntelligenceConversations('uid-1', 'biz-1');
+    const loadedSession = loadIntelligenceSessionState('uid-1', 'biz-1');
+    assert.equal(loadedConvs.length, 2);
+    assert.equal(loadedConvs[1].messages[0].content, 'Why did margin drop?');
+    assert.equal(loadedSession?.activeConversationId, convB.id);
+    assert.equal(loadedSession?.period, 'last_month');
+    assert.equal(loadedSession?.draftInput, 'Check top SKU');
+  } finally {
+    if (origWindow === undefined) {
+      delete (globalThis as {window?: unknown}).window;
+    } else {
+      (globalThis as {window?: unknown}).window = origWindow;
+    }
+  }
+});

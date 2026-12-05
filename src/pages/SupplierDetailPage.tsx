@@ -49,13 +49,13 @@ export function SupplierDetailPage() {
 
   if (!supplier) {
     return (
-      <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center dark:border-slate-800 dark:bg-slate-900">
-        <p className="text-sm font-medium text-slate-700 dark:text-slate-300">
+      <div className="bizora-panel p-8 text-center">
+        <p className="text-sm font-medium text-[var(--text-soft)]">
           Supplier not found.
         </p>
         <Link
           to="/suppliers"
-          className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-indigo-600 hover:underline dark:text-indigo-400"
+          className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-[#0B3B2E] hover:underline dark:text-[var(--accent)]"
         >
           <ArrowLeft className="h-4 w-4" />
           Back to Suppliers
@@ -78,22 +78,22 @@ export function SupplierDetailPage() {
           <button
             type="button"
             onClick={() => navigate('/suppliers')}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300"
+            className="bizora-btn-secondary inline-flex h-10 w-10 items-center justify-center"
           >
             <ArrowLeft className="h-4 w-4" />
           </button>
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+              <h1 className="text-2xl font-bold tracking-tight text-[var(--text)]">
                 {supplier.name}
               </h1>
               {supplier.archived_at && (
-                <span className="rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-400">
+                <span className="rounded-md border border-[var(--border)] bg-[var(--surface-subtle)] px-2 py-0.5 text-xs font-medium text-[var(--text-muted)]">
                   Archived
                 </span>
               )}
             </div>
-            <p className="font-mono text-xs text-slate-500 dark:text-slate-400">
+            <p className="font-mono text-xs text-[var(--text-muted)]">
               {supplier.supplier_code}
             </p>
           </div>
@@ -103,7 +103,7 @@ export function SupplierDetailPage() {
           <button
             type="button"
             onClick={() => setEditOpen(true)}
-            className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+            className="bizora-btn-secondary inline-flex min-h-10 items-center gap-2 px-4 py-2 text-sm font-medium"
           >
             <Edit3 className="h-4 w-4" />
             Edit
@@ -111,14 +111,14 @@ export function SupplierDetailPage() {
           <button
             type="button"
             onClick={() => setPayOpen(true)}
-            className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-2 text-sm font-medium text-indigo-700 hover:bg-indigo-100 dark:border-indigo-900/60 dark:bg-indigo-950/60 dark:text-indigo-300"
+            className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-[var(--accent-border)] bg-[var(--accent-soft)] px-4 py-2 text-sm font-medium text-[#0B3B2E] transition-opacity hover:opacity-90 dark:text-[var(--accent)]"
           >
             <CreditCard className="h-4 w-4" />
             Record Payment
           </button>
           <Link
             to={`/purchases/new?supplierId=${supplier.id}`}
-            className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
+            className="bizora-btn-primary inline-flex min-h-10 items-center gap-2 px-4 py-2 text-sm"
           >
             <Plus className="h-4 w-4" />
             New Purchase
@@ -127,76 +127,76 @@ export function SupplierDetailPage() {
       </div>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 lg:col-span-2 dark:border-slate-800 dark:bg-slate-900">
-          <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+        <div className="bizora-panel p-5 lg:col-span-2">
+          <h2 className="text-sm font-semibold text-[var(--text)]">
             Supplier Details
           </h2>
           <dl className="mt-4 grid grid-cols-1 gap-4 text-sm sm:grid-cols-2">
             <div>
-              <dt className="text-xs text-slate-500">Phone</dt>
-              <dd className="mt-0.5 font-medium text-slate-900 dark:text-slate-100">
+              <dt className="text-xs text-[var(--text-muted)]">Phone</dt>
+              <dd className="mt-0.5 font-medium text-[var(--text)]">
                 {supplier.phone || '—'}
               </dd>
             </div>
             <div>
-              <dt className="text-xs text-slate-500">Email</dt>
-              <dd className="mt-0.5 font-medium text-slate-900 dark:text-slate-100">
+              <dt className="text-xs text-[var(--text-muted)]">Email</dt>
+              <dd className="mt-0.5 font-medium text-[var(--text)]">
                 {supplier.email || '—'}
               </dd>
             </div>
             <div>
-              <dt className="text-xs text-slate-500">State</dt>
-              <dd className="mt-0.5 font-medium text-slate-900 dark:text-slate-100">
+              <dt className="text-xs text-[var(--text-muted)]">State</dt>
+              <dd className="mt-0.5 font-medium text-[var(--text)]">
                 {getStateLabel(supplier.state_code)}
               </dd>
             </div>
             <div>
-              <dt className="text-xs text-slate-500">GSTIN</dt>
-              <dd className="mt-0.5 font-mono font-medium text-slate-900 dark:text-slate-100">
+              <dt className="text-xs text-[var(--text-muted)]">GSTIN</dt>
+              <dd className="mt-0.5 font-mono font-medium text-[var(--text)]">
                 {supplier.gstin || '—'}
               </dd>
             </div>
             <div className="sm:col-span-2">
-              <dt className="text-xs text-slate-500">Address</dt>
-              <dd className="mt-0.5 font-medium text-slate-900 dark:text-slate-100">
+              <dt className="text-xs text-[var(--text-muted)]">Address</dt>
+              <dd className="mt-0.5 font-medium text-[var(--text)]">
                 {supplier.address || '—'}
               </dd>
             </div>
           </dl>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
-          <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+        <div className="bizora-panel p-5">
+          <p className="text-xs font-medium text-[var(--text-muted)]">
             Derived Supplier Balance
           </p>
           <p
             className={`mt-2 font-mono text-3xl font-bold tabular-nums ${
               payable > 0
-                ? 'text-rose-600 dark:text-rose-400'
+                ? 'text-[var(--negative)]'
                 : payable < 0
-                  ? 'text-emerald-600 dark:text-emerald-400'
-                  : 'text-slate-900 dark:text-slate-100'
+                  ? 'text-[var(--positive)]'
+                  : 'text-[var(--text)]'
             }`}
           >
             {formatMoney(Math.abs(payable), sym)}
           </p>
-          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+          <p className="mt-1 text-xs text-[var(--text-muted)]">
             {payable > 0
               ? 'Pending payable across purchase bills'
               : payable < 0
                 ? 'Advance paid to supplier'
                 : 'Account settled'}
           </p>
-          <div className="mt-4 border-t border-slate-100 pt-3 text-xs text-slate-500 dark:border-slate-800">
+          <div className="mt-4 border-t border-[var(--border)] pt-3 text-xs text-[var(--text-muted)]">
             <div className="flex justify-between">
               <span>Purchases</span>
-              <span className="font-mono font-semibold text-slate-800 dark:text-slate-200">
+              <span className="font-mono font-semibold text-[var(--text)]">
                 {supplierPurchases.length}
               </span>
             </div>
             <div className="mt-1 flex justify-between">
               <span>Purchase Returns</span>
-              <span className="font-mono font-semibold text-slate-800 dark:text-slate-200">
+              <span className="font-mono font-semibold text-[var(--text)]">
                 {supplierReturns.length}
               </span>
             </div>
@@ -204,21 +204,21 @@ export function SupplierDetailPage() {
         </div>
       </div>
 
-      <div className="rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
-        <div className="border-b border-slate-100 px-5 py-4 dark:border-slate-800">
-          <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+      <div className="bizora-panel overflow-hidden">
+        <div className="border-b border-[var(--border)] px-5 py-4">
+          <h2 className="text-sm font-semibold text-[var(--text)]">
             Purchase Orders & Receipts
           </h2>
         </div>
         {supplierPurchases.length === 0 ? (
-          <div className="px-6 py-10 text-center text-sm text-slate-500 dark:text-slate-400">
-            <PackageCheck className="mx-auto mb-2 h-8 w-8 text-slate-300 dark:text-slate-600" />
+          <div className="px-6 py-10 text-center text-sm text-[var(--text-muted)]">
+            <PackageCheck className="mx-auto mb-2 h-8 w-8 text-[var(--text-faint)]" />
             No purchases recorded for this supplier yet.
           </div>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="bizora-thin-scroll overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-slate-100 bg-slate-50/70 text-xs uppercase text-slate-500 dark:border-slate-800 dark:bg-slate-950/60">
+              <thead className="border-b border-[var(--border)] bg-[var(--surface-subtle)] text-xs uppercase text-[var(--text-muted)]">
                 <tr>
                   <th className="px-4 py-2.5">PO #</th>
                   <th className="px-4 py-2.5">Date</th>
@@ -227,7 +227,7 @@ export function SupplierDetailPage() {
                   <th className="px-4 py-2.5 text-right">Due</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+              <tbody className="divide-y divide-[var(--divider-row)]">
                 {supplierPurchases.map((p) => {
                   const due =
                     p.status === 'ordered' ||
@@ -240,25 +240,25 @@ export function SupplierDetailPage() {
                         )
                       : 0;
                   return (
-                    <tr key={p.id} className="hover:bg-slate-50/60 dark:hover:bg-slate-800/40">
+                    <tr key={p.id} className="transition-colors hover:bg-[var(--accent-soft)]">
                       <td className="px-4 py-3 font-mono text-xs">
                         <Link
                           to={`/purchases/${p.id}`}
-                          className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
+                          className="font-semibold text-[#0B3B2E] hover:underline dark:text-[var(--accent)]"
                         >
                           {p.purchase_number ?? 'DRAFT'}
                         </Link>
                       </td>
-                      <td className="px-4 py-3 text-xs text-slate-600 dark:text-slate-300">
+                      <td className="px-4 py-3 text-xs text-[var(--text-soft)]">
                         {p.purchase_date}
                       </td>
-                      <td className="px-4 py-3 text-xs uppercase text-slate-600 dark:text-slate-300">
+                      <td className="px-4 py-3 text-xs uppercase text-[var(--text-soft)]">
                         {p.status.replace('_', ' ')} · {p.payment_status}
                       </td>
-                      <td className="px-4 py-3 text-right font-mono tabular-nums text-slate-900 dark:text-slate-100">
+                      <td className="px-4 py-3 text-right font-mono tabular-nums text-[var(--text)]">
                         {formatMoney(p.grand_total, sym)}
                       </td>
-                      <td className="px-4 py-3 text-right font-mono tabular-nums text-rose-600 dark:text-rose-400">
+                      <td className="px-4 py-3 text-right font-mono tabular-nums text-[var(--negative)]">
                         {formatMoney(due, sym)}
                       </td>
                     </tr>
@@ -270,20 +270,20 @@ export function SupplierDetailPage() {
         )}
       </div>
 
-      <div className="rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
-        <div className="border-b border-slate-100 px-5 py-4 dark:border-slate-800">
-          <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+      <div className="bizora-panel overflow-hidden">
+        <div className="border-b border-[var(--border)] px-5 py-4">
+          <h2 className="text-sm font-semibold text-[var(--text)]">
             Payment & Refund History
           </h2>
         </div>
         {supplierPayments.length === 0 ? (
-          <div className="px-6 py-8 text-center text-sm text-slate-500 dark:text-slate-400">
+          <div className="px-6 py-8 text-center text-sm text-[var(--text-muted)]">
             No supplier payments recorded yet.
           </div>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="bizora-thin-scroll overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-slate-100 bg-slate-50/70 text-xs uppercase text-slate-500 dark:border-slate-800 dark:bg-slate-950/60">
+              <thead className="border-b border-[var(--border)] bg-[var(--surface-subtle)] text-xs uppercase text-[var(--text-muted)]">
                 <tr>
                   <th className="px-4 py-2.5">Date</th>
                   <th className="px-4 py-2.5">Type</th>
@@ -292,26 +292,26 @@ export function SupplierDetailPage() {
                   <th className="px-4 py-2.5 text-right">Amount</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+              <tbody className="divide-y divide-[var(--divider-row)]">
                 {supplierPayments.map((p) => (
                   <tr key={p.id}>
-                    <td className="px-4 py-3 text-xs text-slate-600 dark:text-slate-300">
+                    <td className="px-4 py-3 text-xs text-[var(--text-soft)]">
                       {p.payment_date}
                     </td>
-                    <td className="px-4 py-3 text-xs font-medium text-slate-800 dark:text-slate-200">
+                    <td className="px-4 py-3 text-xs font-medium text-[var(--text)]">
                       {p.is_refund
                         ? 'Refund Received'
                         : p.is_advance_or_credit
                           ? 'Supplier Advance'
                           : 'Bill Payment'}
                     </td>
-                    <td className="px-4 py-3 text-xs uppercase text-slate-500">{p.method}</td>
-                    <td className="px-4 py-3 text-xs text-slate-500">{p.notes || '—'}</td>
+                    <td className="px-4 py-3 text-xs uppercase text-[var(--text-muted)]">{p.method}</td>
+                    <td className="px-4 py-3 text-xs text-[var(--text-muted)]">{p.notes || '—'}</td>
                     <td
                       className={`px-4 py-3 text-right font-mono font-semibold tabular-nums ${
                         p.is_refund
-                          ? 'text-emerald-600 dark:text-emerald-400'
-                          : 'text-rose-600 dark:text-rose-400'
+                          ? 'text-[var(--positive)]'
+                          : 'text-[var(--negative)]'
                       }`}
                     >
                       {p.is_refund ? '+' : '-'}

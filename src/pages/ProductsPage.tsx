@@ -386,12 +386,12 @@ export function ProductsPage() {
 
   return (
     <div className="mx-auto max-w-7xl space-y-6">
-      <div className="flex flex-col gap-3 border-b border-slate-200 pb-5 sm:flex-row sm:items-end sm:justify-between dark:border-slate-800">
+      <div className="flex flex-col gap-3 border-b border-[var(--border)] pb-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+          <h1 className="text-2xl font-bold tracking-tight text-[var(--text)]">
             Products
           </h1>
-          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+          <p className="mt-1 text-sm text-[var(--text-muted)]">
             Manage SKUs, pricing, barcodes, and opening stock for {selectedBusiness.name}.
           </p>
         </div>
@@ -399,14 +399,14 @@ export function ProductsPage() {
         <div className="flex flex-wrap items-center gap-2.5">
           <Link
             to="/categories"
-            className="inline-flex min-h-10 items-center rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+            className="bizora-btn-secondary inline-flex min-h-10 items-center px-3.5 py-2 text-xs font-medium"
           >
             Manage categories
           </Link>
           <button
             type="button"
             onClick={openCreateModal}
-            className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
+            className="bizora-btn-primary inline-flex min-h-10 items-center gap-2 px-4 py-2 text-xs"
           >
             <Plus className="h-4 w-4" />
             <span>Add product</span>
@@ -415,9 +415,9 @@ export function ProductsPage() {
       </div>
 
       {/* Search, Filter & Sort Toolbar */}
-      <div className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 lg:flex-row lg:items-center lg:justify-between dark:border-slate-800 dark:bg-slate-900">
+      <div className="bizora-panel flex flex-col gap-3 p-4 lg:flex-row lg:items-center lg:justify-between">
         <div className="relative flex-1">
-          <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[var(--text-faint)]" />
           <input
             type="search"
             value={search}
@@ -426,7 +426,7 @@ export function ProductsPage() {
               setPage(1);
             }}
             placeholder="Search by product name, SKU code, or barcode…"
-            className="min-h-10 w-full rounded-lg border border-slate-200 bg-white pr-3 pl-9 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+            className="bizora-input min-h-10 w-full pr-3 pl-9 text-sm"
           />
         </div>
 
@@ -438,7 +438,7 @@ export function ProductsPage() {
               setPage(1);
             }}
             aria-label="Filter by category"
-            className="min-h-10 rounded-lg border border-slate-200 bg-white px-3 text-xs text-slate-700 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200"
+            className="bizora-input min-h-10 px-3 text-xs"
           >
             <option value="all">All categories</option>
             <option value="none">Uncategorized</option>
@@ -457,7 +457,7 @@ export function ProductsPage() {
               setPage(1);
             }}
             aria-label="Filter by stock status"
-            className="min-h-10 rounded-lg border border-slate-200 bg-white px-3 text-xs text-slate-700 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200"
+            className="bizora-input min-h-10 px-3 text-xs"
           >
             <option value="all">All active stock</option>
             <option value="in_stock">In stock</option>
@@ -467,12 +467,12 @@ export function ProductsPage() {
           </select>
 
           <div className="flex items-center gap-1.5">
-            <ArrowUpDown className="h-3.5 w-3.5 text-slate-400" />
+            <ArrowUpDown className="h-3.5 w-3.5 text-[var(--text-faint)]" />
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as SortOption)}
               aria-label="Sort products"
-              className="min-h-10 rounded-lg border border-slate-200 bg-white px-3 text-xs text-slate-700 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200"
+              className="bizora-input min-h-10 px-3 text-xs"
             >
               <option value="name_asc">Name (A–Z)</option>
               <option value="name_desc">Name (Z–A)</option>
@@ -487,25 +487,25 @@ export function ProductsPage() {
       </div>
 
       {/* Product Table & Mobile Cards */}
-      <section className="rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
+      <section className="bizora-panel overflow-hidden">
         {loading ? (
-          <div className="p-10 text-center text-sm text-slate-500 dark:text-slate-400">
+          <div className="p-10 text-center text-sm text-[var(--text-muted)]">
             Loading products…
           </div>
         ) : filteredProducts.length === 0 ? (
           <div className="p-12 text-center">
-            <Package className="mx-auto h-8 w-8 text-slate-400" />
-            <p className="mt-3 text-sm font-medium text-slate-800 dark:text-slate-200">
+            <Package className="mx-auto h-8 w-8 text-[var(--text-faint)]" />
+            <p className="mt-3 text-sm font-medium text-[var(--text)]">
               {products.length === 0 ? 'No products added yet' : 'No matching products'}
             </p>
-            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+            <p className="mt-1 text-xs text-[var(--text-muted)]">
               Add your first product SKU with purchase cost, selling price, and optional opening stock.
             </p>
             {products.length === 0 && (
               <button
                 type="button"
                 onClick={openCreateModal}
-                className="mt-4 inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
+                className="bizora-btn-primary mt-4 inline-flex min-h-10 items-center gap-1.5 px-4 py-2 text-xs"
               >
                 <Plus className="h-4 w-4" />
                 <span>Add your first product</span>
@@ -515,10 +515,10 @@ export function ProductsPage() {
         ) : (
           <>
             {/* Desktop Table */}
-            <div className="hidden overflow-x-auto lg:block">
+            <div className="bizora-thin-scroll hidden overflow-x-auto lg:block">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-slate-200 text-slate-500 dark:border-slate-800 dark:text-slate-400">
+                  <tr className="border-b border-[var(--border)] bg-[var(--surface-subtle)] text-[var(--text-muted)]">
                     <th className="px-5 py-3 font-medium">Product</th>
                     <th className="px-4 py-3 font-medium">SKU / Barcode</th>
                     <th className="px-4 py-3 font-medium">Category</th>
@@ -528,16 +528,16 @@ export function ProductsPage() {
                     <th className="px-5 py-3 text-right font-medium">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+                <tbody className="divide-y divide-[var(--divider-row)]">
                   {pagedProducts.map((product) => {
                     const cat = product.category_id ? categoryMap.get(product.category_id) : undefined;
                     const stockStatus = getStockStatus(product);
                     const isArchived = product.archived_at !== null;
                     return (
-                      <tr key={product.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
+                      <tr key={product.id} className="transition-colors hover:bg-[var(--accent-soft)]">
                         <td className="px-5 py-3.5">
                           <div className="flex items-center gap-3">
-                            <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-800">
+                            <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)]">
                               {product.image_path ? (
                                 <img
                                   src={product.image_path}
@@ -545,17 +545,17 @@ export function ProductsPage() {
                                   className="h-full w-full object-cover"
                                 />
                               ) : (
-                                <ImageIcon className="h-4 w-4 text-slate-400" />
+                                <ImageIcon className="h-4 w-4 text-[var(--text-faint)]" />
                               )}
                             </div>
                             <div className="min-w-0">
                               <Link
                                 to={`/products/${product.id}`}
-                                className="font-medium text-slate-900 hover:text-indigo-600 dark:text-slate-100 dark:hover:text-indigo-400"
+                                className="font-medium text-[var(--text)] hover:text-[#0B3B2E] dark:hover:text-[var(--accent)]"
                               >
                                 {product.name}
                               </Link>
-                              <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                              <p className="text-[11px] text-[var(--text-muted)]">
                                 Tax {product.tax_rate}%{' '}
                                 {product.tax_inclusive ? '(incl.)' : '(excl.)'}
                                 {product.expiry_tracked ? ' · Expiry tracked' : ''}
@@ -563,29 +563,29 @@ export function ProductsPage() {
                             </div>
                           </div>
                         </td>
-                        <td className="px-4 py-3.5 font-mono text-slate-700 dark:text-slate-300">
+                        <td className="px-4 py-3.5 font-mono text-[var(--text-soft)]">
                           <p>{product.product_code}</p>
                           {barcodeEnabled && product.barcode && (
-                            <p className="text-[11px] text-slate-400">{product.barcode}</p>
+                            <p className="text-[11px] text-[var(--text-faint)]">{product.barcode}</p>
                           )}
                         </td>
-                        <td className="px-4 py-3.5 text-slate-600 dark:text-slate-300">
+                        <td className="px-4 py-3.5 text-[var(--text-soft)]">
                           {cat ? `${cat.name}${cat.archived ? ' (Archived)' : ''}` : '—'}
                         </td>
-                        <td className="px-4 py-3.5 text-right font-mono text-slate-700 tabular-nums dark:text-slate-300">
+                        <td className="px-4 py-3.5 text-right font-mono text-[var(--text-soft)] tabular-nums">
                           {formatMoney(product.avg_cost > 0 ? product.avg_cost : product.purchase_price, symbol)}
                         </td>
-                        <td className="px-4 py-3.5 text-right font-mono font-medium text-slate-900 tabular-nums dark:text-slate-100">
+                        <td className="px-4 py-3.5 text-right font-mono font-medium text-[var(--text)] tabular-nums">
                           {formatMoney(product.selling_price, symbol)}
                         </td>
                         <td className="px-4 py-3.5 text-right">
                           <span
                             className={`font-mono font-semibold tabular-nums ${
                               stockStatus === 'out'
-                                ? 'text-rose-600 dark:text-rose-400'
+                                ? 'text-[var(--negative)]'
                                 : stockStatus === 'low'
-                                  ? 'text-amber-600 dark:text-amber-400'
-                                  : 'text-emerald-600 dark:text-emerald-400'
+                                  ? 'text-[var(--warning)]'
+                                  : 'text-[var(--positive)]'
                             }`}
                           >
                             {formatQuantity(product.current_stock)} {product.unit}
@@ -599,7 +599,7 @@ export function ProductsPage() {
                             <Link
                               to={`/products/${product.id}`}
                               title="View details & movements"
-                              className="inline-flex min-h-8 items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+                              className="bizora-btn-secondary inline-flex min-h-8 items-center gap-1 px-2.5 py-1 text-xs font-medium"
                             >
                               <Eye className="h-3.5 w-3.5" />
                               <span>View</span>
@@ -609,7 +609,7 @@ export function ProductsPage() {
                                 <button
                                   type="button"
                                   onClick={() => setStockModalProduct(product)}
-                                  className="inline-flex min-h-8 items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-medium text-indigo-600 hover:bg-indigo-50 dark:border-slate-700 dark:text-indigo-400 dark:hover:bg-indigo-950/40"
+                                  className="inline-flex min-h-8 items-center gap-1 rounded-lg border border-[var(--accent-border)] bg-[var(--accent-soft)] px-2.5 py-1 text-xs font-medium text-[#0B3B2E] transition-colors hover:bg-[var(--accent)] hover:text-[var(--accent-ink)] dark:text-[var(--accent)] dark:hover:text-[#0B3B2E]"
                                 >
                                   <SlidersHorizontal className="h-3.5 w-3.5" />
                                   <span>Stock</span>
@@ -617,7 +617,7 @@ export function ProductsPage() {
                                 <button
                                   type="button"
                                   onClick={() => openEditModal(product)}
-                                  className="inline-flex min-h-8 items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+                                  className="bizora-btn-secondary inline-flex min-h-8 items-center gap-1 px-2.5 py-1 text-xs font-medium"
                                 >
                                   <Edit2 className="h-3.5 w-3.5" />
                                   <span>Edit</span>
@@ -627,10 +627,10 @@ export function ProductsPage() {
                             <button
                               type="button"
                               onClick={() => setArchiveTarget(product)}
-                              className={`inline-flex min-h-8 items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-medium ${
+                              className={`inline-flex min-h-8 items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors ${
                                 isArchived
-                                  ? 'border-slate-200 text-emerald-700 hover:bg-emerald-50 dark:border-slate-700 dark:text-emerald-400'
-                                  : 'border-slate-200 text-rose-600 hover:bg-rose-50 dark:border-slate-700 dark:text-rose-400'
+                                  ? 'border-[var(--border-strong)] text-[var(--positive)] hover:bg-[var(--accent-soft)]'
+                                  : 'border-[var(--border-strong)] text-[var(--negative)] hover:bg-rose-500/10'
                               }`}
                             >
                               {isArchived ? (
@@ -655,7 +655,7 @@ export function ProductsPage() {
             </div>
 
             {/* Mobile Card List */}
-            <div className="divide-y divide-slate-200 lg:hidden dark:divide-slate-800">
+            <div className="divide-y divide-[var(--divider-row)] lg:hidden">
               {pagedProducts.map((product) => {
                 const cat = product.category_id ? categoryMap.get(product.category_id) : undefined;
                 const stockStatus = getStockStatus(product);
@@ -664,7 +664,7 @@ export function ProductsPage() {
                   <div key={product.id} className="space-y-3 p-4">
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex min-w-0 items-center gap-3">
-                        <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-800">
+                        <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)]">
                           {product.image_path ? (
                             <img
                               src={product.image_path}
@@ -672,33 +672,33 @@ export function ProductsPage() {
                               className="h-full w-full object-cover"
                             />
                           ) : (
-                            <ImageIcon className="h-4 w-4 text-slate-400" />
+                            <ImageIcon className="h-4 w-4 text-[var(--text-faint)]" />
                           )}
                         </div>
                         <div className="min-w-0">
                           <Link
                             to={`/products/${product.id}`}
-                            className="block truncate text-sm font-semibold text-slate-900 dark:text-slate-100"
+                            className="block truncate text-sm font-semibold text-[var(--text)]"
                           >
                             {product.name}
                           </Link>
-                          <p className="font-mono text-xs text-slate-500 dark:text-slate-400">
+                          <p className="font-mono text-xs text-[var(--text-muted)]">
                             {product.product_code}
                             {cat ? ` · ${cat.name}` : ''}
                           </p>
                         </div>
                       </div>
                       <div className="text-right">
-                        <p className="font-mono text-sm font-semibold text-slate-900 tabular-nums dark:text-slate-100">
+                        <p className="font-mono text-sm font-semibold text-[var(--text)] tabular-nums">
                           {formatMoney(product.selling_price, symbol)}
                         </p>
                         <p
                           className={`font-mono text-xs font-medium tabular-nums ${
                             stockStatus === 'out'
-                              ? 'text-rose-600 dark:text-rose-400'
+                              ? 'text-[var(--negative)]'
                               : stockStatus === 'low'
-                                ? 'text-amber-600 dark:text-amber-400'
-                                : 'text-emerald-600 dark:text-emerald-400'
+                                ? 'text-[var(--warning)]'
+                                : 'text-[var(--positive)]'
                           }`}
                         >
                           {formatQuantity(product.current_stock)} {product.unit}
@@ -712,7 +712,7 @@ export function ProductsPage() {
                     <div className="flex flex-wrap items-center gap-2">
                       <Link
                         to={`/products/${product.id}`}
-                        className="inline-flex min-h-9 items-center rounded-lg border border-slate-200 px-3 text-xs font-medium text-slate-700 dark:border-slate-700 dark:text-slate-200"
+                        className="bizora-btn-secondary inline-flex min-h-9 items-center px-3 text-xs font-medium"
                       >
                         Details
                       </Link>
@@ -721,14 +721,14 @@ export function ProductsPage() {
                           <button
                             type="button"
                             onClick={() => setStockModalProduct(product)}
-                            className="min-h-9 rounded-lg border border-slate-200 px-3 text-xs font-medium text-indigo-600 dark:border-slate-700 dark:text-indigo-400"
+                            className="min-h-9 rounded-lg border border-[var(--accent-border)] bg-[var(--accent-soft)] px-3 text-xs font-medium text-[#0B3B2E] dark:text-[var(--accent)]"
                           >
                             Adjust stock
                           </button>
                           <button
                             type="button"
                             onClick={() => openEditModal(product)}
-                            className="min-h-9 rounded-lg border border-slate-200 px-3 text-xs font-medium text-slate-700 dark:border-slate-700 dark:text-slate-200"
+                            className="bizora-btn-secondary min-h-9 px-3 text-xs font-medium"
                           >
                             Edit
                           </button>
@@ -737,7 +737,7 @@ export function ProductsPage() {
                       <button
                         type="button"
                         onClick={() => setArchiveTarget(product)}
-                        className="min-h-9 rounded-lg border border-slate-200 px-3 text-xs font-medium text-rose-600 dark:border-slate-700 dark:text-rose-400"
+                        className="min-h-9 rounded-lg border border-[var(--border-strong)] px-3 text-xs font-medium text-[var(--negative)] hover:bg-rose-500/10"
                       >
                         {isArchived ? 'Restore' : 'Archive'}
                       </button>
@@ -748,7 +748,7 @@ export function ProductsPage() {
             </div>
 
             {totalPages > 1 && (
-              <div className="flex items-center justify-between border-t border-slate-200 px-5 py-3 text-xs text-slate-600 dark:border-slate-800 dark:text-slate-400">
+              <div className="flex items-center justify-between border-t border-[var(--border)] px-5 py-3 text-xs text-[var(--text-muted)]">
                 <span>
                   Page {safePage} of {totalPages} ({filteredProducts.length} products)
                 </span>
@@ -757,7 +757,7 @@ export function ProductsPage() {
                     type="button"
                     disabled={safePage <= 1}
                     onClick={() => setPage((p) => Math.max(1, p - 1))}
-                    className="inline-flex min-h-8 items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1 disabled:opacity-50 dark:border-slate-700"
+                    className="bizora-btn-secondary inline-flex min-h-8 items-center gap-1 px-2.5 py-1"
                   >
                     <ChevronLeft className="h-3.5 w-3.5" />
                     <span>Prev</span>
@@ -766,7 +766,7 @@ export function ProductsPage() {
                     type="button"
                     disabled={safePage >= totalPages}
                     onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                    className="inline-flex min-h-8 items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1 disabled:opacity-50 dark:border-slate-700"
+                    className="bizora-btn-secondary inline-flex min-h-8 items-center gap-1 px-2.5 py-1"
                   >
                     <span>Next</span>
                     <ChevronRight className="h-3.5 w-3.5" />
@@ -781,16 +781,16 @@ export function ProductsPage() {
       {/* Add / Edit Product Modal */}
       {modalOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4"
+          className="bizora-modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="product-modal-title"
         >
-          <div className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-xl border border-slate-200 bg-white p-6 shadow-xl dark:border-slate-800 dark:bg-slate-900">
-            <div className="flex items-center justify-between border-b border-slate-200 pb-4 dark:border-slate-800">
+          <div className="bizora-modal bizora-thin-scroll max-h-[92vh] w-full max-w-2xl overflow-y-auto p-6">
+            <div className="flex items-center justify-between border-b border-[var(--border)] pb-4">
               <h2
                 id="product-modal-title"
-                className="text-lg font-semibold text-slate-900 dark:text-slate-100"
+                className="text-lg font-semibold text-[var(--text)]"
               >
                 {editingProduct ? `Edit · ${editingProduct.name}` : 'Add product'}
               </h2>
@@ -801,7 +801,7 @@ export function ProductsPage() {
                   setModalOpen(false);
                 }}
                 aria-label="Close modal"
-                className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
+                className="rounded-lg p-1.5 text-[var(--text-muted)] transition-colors hover:bg-[var(--accent-soft)] hover:text-[var(--text)]"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -809,8 +809,8 @@ export function ProductsPage() {
 
             <form onSubmit={handleSaveProduct} className="mt-5 space-y-5">
               {/* Image Upload & Preview */}
-              <div className="flex flex-col gap-4 rounded-xl border border-slate-200 bg-slate-50 p-4 sm:flex-row sm:items-center dark:border-slate-800 dark:bg-slate-950/60">
-                <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900">
+              <div className="flex flex-col gap-4 rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)] p-4 sm:flex-row sm:items-center">
+                <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-[var(--border)] bg-[var(--surface-input)]">
                   {activePreviewUrl ? (
                     <img
                       src={activePreviewUrl}
@@ -818,12 +818,12 @@ export function ProductsPage() {
                       className="h-full w-full object-cover"
                     />
                   ) : (
-                    <ImageIcon className="h-6 w-6 text-slate-400" />
+                    <ImageIcon className="h-6 w-6 text-[var(--text-faint)]" />
                   )}
                 </div>
                 <div className="min-w-0 flex-1 space-y-2">
                   <div className="flex flex-wrap items-center gap-2">
-                    <label className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
+                    <label className="bizora-btn-secondary inline-flex min-h-9 cursor-pointer items-center gap-1.5 px-3 py-1.5 text-xs font-medium">
                       <Upload className="h-3.5 w-3.5" />
                       <span>Upload image (JPG/PNG/WEBP, max 2MB)</span>
                       <input
@@ -843,7 +843,7 @@ export function ProductsPage() {
                           setImagePath('');
                           setImageError(null);
                         }}
-                        className="inline-flex min-h-9 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-rose-600 dark:border-slate-700 dark:bg-slate-800 dark:text-rose-400"
+                        className="inline-flex min-h-9 items-center gap-1 rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] px-2.5 py-1.5 text-xs text-[var(--negative)] hover:bg-rose-500/10"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                         <span>Clear</span>
@@ -856,10 +856,10 @@ export function ProductsPage() {
                     value={imagePath}
                     onChange={(e) => setImagePath(e.target.value)}
                     placeholder="Or paste an https:// image URL (optional)"
-                    className="min-h-9 w-full rounded-lg border border-slate-200 bg-white px-3 text-xs text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+                    className="bizora-input min-h-9 w-full px-3 text-xs"
                   />
                   {imageError && (
-                    <p className="text-xs text-rose-600 dark:text-rose-400">{imageError}</p>
+                    <p className="text-xs text-[var(--negative)]">{imageError}</p>
                   )}
                 </div>
               </div>
@@ -868,7 +868,7 @@ export function ProductsPage() {
                 <div>
                   <label
                     htmlFor="prd-name"
-                    className="block text-xs font-medium text-slate-700 dark:text-slate-300"
+                    className="block text-xs font-medium text-[var(--text-soft)]"
                   >
                     Product name
                   </label>
@@ -879,14 +879,14 @@ export function ProductsPage() {
                     required
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    className="mt-1 min-h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                    className="bizora-input mt-1 min-h-10 w-full px-3 text-sm"
                   />
                 </div>
 
                 <div>
                   <label
                     htmlFor="prd-code"
-                    className="block text-xs font-medium text-slate-700 dark:text-slate-300"
+                    className="block text-xs font-medium text-[var(--text-soft)]"
                   >
                     Product code (SKU)
                   </label>
@@ -897,14 +897,14 @@ export function ProductsPage() {
                     required
                     value={productCode}
                     onChange={(e) => setProductCode(e.target.value.toUpperCase())}
-                    className="mt-1 min-h-10 w-full rounded-lg border border-slate-200 bg-white px-3 font-mono text-sm uppercase text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                    className="bizora-input mt-1 min-h-10 w-full px-3 font-mono text-sm uppercase"
                   />
                 </div>
 
                 <div>
                   <label
                     htmlFor="prd-category"
-                    className="block text-xs font-medium text-slate-700 dark:text-slate-300"
+                    className="block text-xs font-medium text-[var(--text-soft)]"
                   >
                     Category
                   </label>
@@ -912,7 +912,7 @@ export function ProductsPage() {
                     id="prd-category"
                     value={categoryId}
                     onChange={(e) => setCategoryId(e.target.value)}
-                    className="mt-1 min-h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                    className="bizora-input mt-1 min-h-10 w-full px-3 text-sm"
                   >
                     <option value="">Uncategorized</option>
                     {productCategories
@@ -929,7 +929,7 @@ export function ProductsPage() {
                 <div>
                   <label
                     htmlFor="prd-unit"
-                    className="block text-xs font-medium text-slate-700 dark:text-slate-300"
+                    className="block text-xs font-medium text-[var(--text-soft)]"
                   >
                     Unit
                   </label>
@@ -938,7 +938,7 @@ export function ProductsPage() {
                       id="prd-unit"
                       value={unitSelect}
                       onChange={(e) => setUnitSelect(e.target.value)}
-                      className="min-h-10 flex-1 rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                      className="bizora-input min-h-10 flex-1 px-3 text-sm"
                     >
                       {PRODUCT_UNITS.map((u) => (
                         <option key={u} value={u}>
@@ -956,7 +956,7 @@ export function ProductsPage() {
                         onChange={(e) => setCustomUnit(e.target.value)}
                         placeholder="e.g., pack"
                         aria-label="Custom unit name"
-                        className="min-h-10 w-32 rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                        className="bizora-input min-h-10 w-32 px-3 text-sm"
                       />
                     )}
                   </div>
@@ -965,7 +965,7 @@ export function ProductsPage() {
                 <div>
                   <label
                     htmlFor="prd-purchase-price"
-                    className="block text-xs font-medium text-slate-700 dark:text-slate-300"
+                    className="block text-xs font-medium text-[var(--text-soft)]"
                   >
                     Purchase price ({symbol})
                   </label>
@@ -977,14 +977,14 @@ export function ProductsPage() {
                     required
                     value={purchasePrice}
                     onChange={(e) => setPurchasePrice(e.target.value)}
-                    className="mt-1 min-h-10 w-full rounded-lg border border-slate-200 bg-white px-3 font-mono text-sm text-slate-900 tabular-nums dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                    className="bizora-input mt-1 min-h-10 w-full px-3 font-mono text-sm tabular-nums"
                   />
                 </div>
 
                 <div>
                   <label
                     htmlFor="prd-selling-price"
-                    className="block text-xs font-medium text-slate-700 dark:text-slate-300"
+                    className="block text-xs font-medium text-[var(--text-soft)]"
                   >
                     Selling price ({symbol})
                   </label>
@@ -996,14 +996,14 @@ export function ProductsPage() {
                     required
                     value={sellingPrice}
                     onChange={(e) => setSellingPrice(e.target.value)}
-                    className="mt-1 min-h-10 w-full rounded-lg border border-slate-200 bg-white px-3 font-mono text-sm text-slate-900 tabular-nums dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                    className="bizora-input mt-1 min-h-10 w-full px-3 font-mono text-sm tabular-nums"
                   />
                 </div>
 
                 <div>
                   <label
                     htmlFor="prd-tax-rate"
-                    className="block text-xs font-medium text-slate-700 dark:text-slate-300"
+                    className="block text-xs font-medium text-[var(--text-soft)]"
                   >
                     Tax rate (%)
                   </label>
@@ -1016,14 +1016,14 @@ export function ProductsPage() {
                     required
                     value={taxRate}
                     onChange={(e) => setTaxRate(e.target.value)}
-                    className="mt-1 min-h-10 w-full rounded-lg border border-slate-200 bg-white px-3 font-mono text-sm text-slate-900 tabular-nums dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                    className="bizora-input mt-1 min-h-10 w-full px-3 font-mono text-sm tabular-nums"
                   />
                 </div>
 
                 <div>
                   <label
                     htmlFor="prd-low-threshold"
-                    className="block text-xs font-medium text-slate-700 dark:text-slate-300"
+                    className="block text-xs font-medium text-[var(--text-soft)]"
                   >
                     Low stock threshold
                   </label>
@@ -1035,7 +1035,7 @@ export function ProductsPage() {
                     required
                     value={lowStockThreshold}
                     onChange={(e) => setLowStockThreshold(e.target.value)}
-                    className="mt-1 min-h-10 w-full rounded-lg border border-slate-200 bg-white px-3 font-mono text-sm text-slate-900 tabular-nums dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                    className="bizora-input mt-1 min-h-10 w-full px-3 font-mono text-sm tabular-nums"
                   />
                 </div>
 
@@ -1043,7 +1043,7 @@ export function ProductsPage() {
                   <div>
                     <label
                       htmlFor="prd-barcode"
-                      className="block text-xs font-medium text-slate-700 dark:text-slate-300"
+                      className="block text-xs font-medium text-[var(--text-soft)]"
                     >
                       Barcode (optional)
                     </label>
@@ -1054,7 +1054,7 @@ export function ProductsPage() {
                       value={barcode}
                       onChange={(e) => setBarcode(e.target.value)}
                       placeholder="EAN / UPC / QR value"
-                      className="mt-1 min-h-10 w-full rounded-lg border border-slate-200 bg-white px-3 font-mono text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                      className="bizora-input mt-1 min-h-10 w-full px-3 font-mono text-sm"
                     />
                   </div>
                 )}
@@ -1062,7 +1062,7 @@ export function ProductsPage() {
                 <div>
                   <label
                     htmlFor="prd-supplier"
-                    className="block text-xs font-medium text-slate-700 dark:text-slate-300"
+                    className="block text-xs font-medium text-[var(--text-soft)]"
                   >
                     Default supplier (optional)
                   </label>
@@ -1070,7 +1070,7 @@ export function ProductsPage() {
                     id="prd-supplier"
                     value={supplierId}
                     onChange={(e) => setSupplierId(e.target.value)}
-                    className="mt-1 min-h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                    className="bizora-input mt-1 min-h-10 w-full px-3 text-sm"
                   >
                     <option value="">No default supplier</option>
                     {suppliers
@@ -1093,7 +1093,7 @@ export function ProductsPage() {
                   <div>
                     <label
                       htmlFor="prd-opening-stock"
-                      className="block text-xs font-medium text-slate-700 dark:text-slate-300"
+                      className="block text-xs font-medium text-[var(--text-soft)]"
                     >
                       Opening stock (optional)
                     </label>
@@ -1104,18 +1104,18 @@ export function ProductsPage() {
                       min="0"
                       value={openingStock}
                       onChange={(e) => setOpeningStock(e.target.value)}
-                      className="mt-1 min-h-10 w-full rounded-lg border border-slate-200 bg-white px-3 font-mono text-sm text-slate-900 tabular-nums dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                      className="bizora-input mt-1 min-h-10 w-full px-3 font-mono text-sm tabular-nums"
                     />
                   </div>
                 )}
               </div>
 
               {!editingProduct && Number(openingStock) > 0 && (expiryTracked || globalExpiryEnabled) && (
-                <div className="grid grid-cols-1 gap-4 rounded-lg border border-slate-200 bg-slate-50 p-3 sm:grid-cols-2 dark:border-slate-800 dark:bg-slate-950/60">
+                <div className="grid grid-cols-1 gap-4 rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)] p-3 sm:grid-cols-2">
                   <div>
                     <label
                       htmlFor="prd-open-batch"
-                      className="block text-xs font-medium text-slate-700 dark:text-slate-300"
+                      className="block text-xs font-medium text-[var(--text-soft)]"
                     >
                       Opening batch no (optional)
                     </label>
@@ -1125,13 +1125,13 @@ export function ProductsPage() {
                       maxLength={64}
                       value={openingBatchNo}
                       onChange={(e) => setOpeningBatchNo(e.target.value)}
-                      className="mt-1 min-h-9 w-full rounded-lg border border-slate-200 bg-white px-3 font-mono text-xs text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+                      className="bizora-input mt-1 min-h-9 w-full px-3 font-mono text-xs"
                     />
                   </div>
                   <div>
                     <label
                       htmlFor="prd-open-expiry"
-                      className="block text-xs font-medium text-slate-700 dark:text-slate-300"
+                      className="block text-xs font-medium text-[var(--text-soft)]"
                     >
                       Opening expiry date (optional)
                     </label>
@@ -1140,7 +1140,7 @@ export function ProductsPage() {
                       type="date"
                       value={openingExpiryDate}
                       onChange={(e) => setOpeningExpiryDate(e.target.value)}
-                      className="mt-1 min-h-9 w-full rounded-lg border border-slate-200 bg-white px-3 font-mono text-xs text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+                      className="bizora-input mt-1 min-h-9 w-full px-3 font-mono text-xs"
                     />
                   </div>
                 </div>
@@ -1149,7 +1149,7 @@ export function ProductsPage() {
               <div>
                 <label
                   htmlFor="prd-description"
-                  className="block text-xs font-medium text-slate-700 dark:text-slate-300"
+                  className="block text-xs font-medium text-[var(--text-soft)]"
                 >
                   Description (optional)
                 </label>
@@ -1159,28 +1159,28 @@ export function ProductsPage() {
                   maxLength={500}
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-slate-200 bg-white p-3 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                  className="bizora-input mt-1 w-full p-3 text-sm"
                 />
               </div>
 
               <div className="flex flex-wrap gap-6">
-                <label className="flex cursor-pointer items-center gap-2 text-xs font-medium text-slate-700 dark:text-slate-300">
+                <label className="flex cursor-pointer items-center gap-2 text-xs font-medium text-[var(--text-soft)]">
                   <input
                     type="checkbox"
                     checked={taxInclusive}
                     onChange={(e) => setTaxInclusive(e.target.checked)}
-                    className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-600"
+                    className="h-4 w-4 rounded border-[var(--border-strong)]"
                   />
                   <span>Selling price is tax inclusive</span>
                 </label>
 
                 {(globalExpiryEnabled || expiryTracked) && (
-                  <label className="flex cursor-pointer items-center gap-2 text-xs font-medium text-slate-700 dark:text-slate-300">
+                  <label className="flex cursor-pointer items-center gap-2 text-xs font-medium text-[var(--text-soft)]">
                     <input
                       type="checkbox"
                       checked={expiryTracked}
                       onChange={(e) => setExpiryTracked(e.target.checked)}
-                      className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-600"
+                      className="h-4 w-4 rounded border-[var(--border-strong)]"
                     />
                     <span>Track batch & expiry dates</span>
                   </label>
@@ -1189,7 +1189,7 @@ export function ProductsPage() {
 
               {/* Non-blocking margin warning */}
               {marginCheck.belowCost && (
-                <div className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-300">
+                <div className="flex items-start gap-2 rounded-xl border border-amber-500/35 bg-amber-500/10 px-3 py-2 text-xs text-amber-800 dark:text-[#FFD266]">
                   <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
                   <span>
                     Heads up: Selling price ({formatMoney(Number(sellingPrice) || 0, symbol)}) is
@@ -1200,26 +1200,26 @@ export function ProductsPage() {
               )}
 
               {formError && (
-                <p className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-300">
+                <p className="rounded-xl border border-rose-500/35 bg-rose-500/10 px-3 py-2 text-xs text-[var(--negative)]">
                   {formError}
                 </p>
               )}
 
-              <div className="flex justify-end gap-2.5 border-t border-slate-200 pt-4 dark:border-slate-800">
+              <div className="flex justify-end gap-2.5 border-t border-[var(--border)] pt-4">
                 <button
                   type="button"
                   onClick={() => {
                     resetModal();
                     setModalOpen(false);
                   }}
-                  className="min-h-10 rounded-lg border border-slate-200 bg-white px-4 py-2 text-xs font-medium text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                  className="bizora-btn-secondary min-h-10 px-4 py-2 text-xs font-medium"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
+                  className="bizora-btn-primary inline-flex min-h-10 items-center gap-2 px-4 py-2 text-xs"
                 >
                   {saving && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                   <span>{editingProduct ? 'Save product' : 'Create product'}</span>

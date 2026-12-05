@@ -90,11 +90,11 @@ export function SaleDetailPage() {
 
   if (!sale || !selectedBusiness) {
     return (
-      <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center dark:border-slate-800 dark:bg-slate-900">
-        <p className="text-sm font-medium text-slate-700 dark:text-slate-300">Sale not found.</p>
+      <div className="bizora-panel p-8 text-center">
+        <p className="text-sm font-medium text-[var(--text-soft)]">Sale not found.</p>
         <Link
           to="/sales"
-          className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-indigo-600 hover:underline dark:text-indigo-400"
+          className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-[#0B3B2E] hover:underline dark:text-[var(--accent)]"
         >
           <ArrowLeft className="h-4 w-4" />
           Back to Sales
@@ -227,15 +227,15 @@ export function SaleDetailPage() {
           <button
             type="button"
             onClick={() => navigate('/sales')}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300"
+            className="bizora-btn-secondary inline-flex h-10 w-10 items-center justify-center"
           >
             <ArrowLeft className="h-4 w-4" />
           </button>
           <div>
-            <h1 className="text-xl font-bold text-slate-900 dark:text-slate-100">
+            <h1 className="text-xl font-bold text-[var(--text)]">
               {sale.invoice_number ?? 'Draft Sale'}
             </h1>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-[var(--text-muted)]">
               {sale.customer_name} · {sale.sale_date}
             </p>
           </div>
@@ -246,7 +246,7 @@ export function SaleDetailPage() {
             <>
               <Link
                 to={`/sales/${sale.id}/edit`}
-                className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+                className="bizora-btn-secondary inline-flex min-h-10 items-center gap-2 px-4 py-2 text-sm font-medium"
               >
                 <Edit3 className="h-4 w-4" />
                 Edit Draft
@@ -254,7 +254,7 @@ export function SaleDetailPage() {
               <button
                 type="button"
                 onClick={() => setConfirmOpen(true)}
-                className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
+                className="bizora-btn-primary inline-flex min-h-10 items-center gap-2 px-4 py-2 text-sm"
               >
                 <CheckCircle2 className="h-4 w-4" />
                 Confirm & Issue
@@ -266,7 +266,7 @@ export function SaleDetailPage() {
             <button
               type="button"
               onClick={() => setPayOpen(true)}
-              className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
+              className="bizora-btn-primary inline-flex min-h-10 items-center gap-2 px-4 py-2 text-sm"
             >
               <CreditCard className="h-4 w-4" />
               Record Payment
@@ -278,7 +278,7 @@ export function SaleDetailPage() {
               <button
                 type="button"
                 onClick={openReturnModal}
-                className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+                className="bizora-btn-secondary inline-flex min-h-10 items-center gap-2 px-4 py-2 text-sm font-medium"
               >
                 <RotateCcw className="h-4 w-4" />
                 Process Return
@@ -293,7 +293,7 @@ export function SaleDetailPage() {
                 setCancelPayResolution('refund');
                 setCancelOpen(true);
               }}
-              className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-2 text-sm font-medium text-rose-700 hover:bg-rose-100 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-300"
+              className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-rose-500/35 bg-rose-500/15 px-4 py-2 text-sm font-medium text-[var(--negative)] transition-colors hover:bg-rose-500/25"
             >
               <Ban className="h-4 w-4" />
               Cancel Sale
@@ -303,7 +303,7 @@ export function SaleDetailPage() {
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+            className="bizora-btn-secondary inline-flex min-h-10 items-center gap-2 px-4 py-2 text-sm font-medium"
           >
             <Printer className="h-4 w-4" />
             Print
@@ -318,7 +318,7 @@ export function SaleDetailPage() {
                 items,
               })
             }
-            className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+            className="bizora-btn-secondary inline-flex min-h-10 items-center gap-2 px-4 py-2 text-sm font-medium"
           >
             <Download className="h-4 w-4" />
             PDF
@@ -332,22 +332,22 @@ export function SaleDetailPage() {
       {/* Ledger Sections (hidden on print) */}
       <div className="no-print grid grid-cols-1 gap-6 lg:grid-cols-2">
         {/* Payments */}
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
-          <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+        <div className="bizora-panel p-5">
+          <h2 className="text-sm font-semibold text-[var(--text)]">
             Payments & Refunds
           </h2>
           {salePayments.length === 0 ? (
-            <p className="mt-3 text-xs text-slate-500">No payments recorded for this invoice.</p>
+            <p className="mt-3 text-xs text-[var(--text-muted)]">No payments recorded for this invoice.</p>
           ) : (
-            <ul className="mt-3 divide-y divide-slate-100 text-xs dark:divide-slate-800">
+            <ul className="mt-3 divide-y divide-[var(--divider-row)] text-xs">
               {salePayments.map((p) => (
                 <li key={p.id} className="flex items-center justify-between py-2.5">
                   <div>
-                    <p className="font-medium text-slate-800 dark:text-slate-200">
+                    <p className="font-medium text-[var(--text)]">
                       {p.is_refund ? 'Refund' : 'Receipt'} ·{' '}
                       <span className="uppercase">{p.method}</span>
                     </p>
-                    <p className="text-slate-400">
+                    <p className="text-[var(--text-faint)]">
                       {p.payment_date}
                       {p.reference_no ? ` · Ref: ${p.reference_no}` : ''}
                     </p>
@@ -355,8 +355,8 @@ export function SaleDetailPage() {
                   <span
                     className={`font-mono font-semibold tabular-nums ${
                       p.is_refund
-                        ? 'text-rose-600 dark:text-rose-400'
-                        : 'text-emerald-600 dark:text-emerald-400'
+                        ? 'text-[var(--negative)]'
+                        : 'text-[var(--positive)]'
                     }`}
                   >
                     {p.is_refund ? '-' : '+'}
@@ -369,12 +369,12 @@ export function SaleDetailPage() {
         </div>
 
         {/* Returns & Stock Movements */}
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
-          <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+        <div className="bizora-panel p-5">
+          <h2 className="text-sm font-semibold text-[var(--text)]">
             Returns & Linked Stock Movements
           </h2>
           {returnsForSale.length === 0 && saleMovements.length === 0 ? (
-            <p className="mt-3 text-xs text-slate-500">
+            <p className="mt-3 text-xs text-[var(--text-muted)]">
               No returns or stock movements linked yet.
             </p>
           ) : (
@@ -382,17 +382,17 @@ export function SaleDetailPage() {
               {returnsForSale.map((r) => (
                 <div
                   key={r.id}
-                  className="flex items-center justify-between rounded-xl border border-amber-200 bg-amber-50/60 px-3 py-2 dark:border-amber-900/50 dark:bg-amber-950/30"
+                  className="flex items-center justify-between rounded-xl border border-amber-500/35 bg-amber-500/10 px-3 py-2"
                 >
                   <div>
-                    <p className="font-mono font-semibold text-amber-900 dark:text-amber-300">
+                    <p className="font-mono font-semibold text-amber-800 dark:text-[#FFD266]">
                       {r.return_number}
                     </p>
-                    <p className="text-amber-800/80 dark:text-amber-400">
+                    <p className="text-amber-700 dark:text-[#FFD266]/85">
                       {r.return_date} · {r.reason}
                     </p>
                   </div>
-                  <span className="font-mono font-semibold text-amber-900 dark:text-amber-200">
+                  <span className="font-mono font-semibold text-amber-800 dark:text-[#FFD266]">
                     {formatMoney(r.refund_total, sym)}
                   </span>
                 </div>
@@ -402,19 +402,19 @@ export function SaleDetailPage() {
                 return (
                   <div
                     key={m.id}
-                    className="flex items-center justify-between border-b border-slate-100 py-2 last:border-0 dark:border-slate-800"
+                    className="flex items-center justify-between border-b border-[var(--divider-row)] py-2 last:border-0"
                   >
                     <div>
-                      <p className="font-medium text-slate-800 dark:text-slate-200">
+                      <p className="font-medium text-[var(--text)]">
                         {p?.name ?? 'Product'} ({m.movement_type})
                       </p>
-                      <p className="text-slate-400">{m.reason}</p>
+                      <p className="text-[var(--text-faint)]">{m.reason}</p>
                     </div>
                     <span
                       className={`font-mono font-semibold tabular-nums ${
                         m.quantity_change < 0
-                          ? 'text-rose-600 dark:text-rose-400'
-                          : 'text-emerald-600 dark:text-emerald-400'
+                          ? 'text-[var(--negative)]'
+                          : 'text-[var(--positive)]'
                       }`}
                     >
                       {m.quantity_change > 0 ? `+${m.quantity_change}` : m.quantity_change}
@@ -428,16 +428,16 @@ export function SaleDetailPage() {
       </div>
 
       {/* Audit Log */}
-      <div className="no-print rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
-        <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">Audit Trail</h2>
+      <div className="no-print bizora-panel p-5">
+        <h2 className="text-sm font-semibold text-[var(--text)]">Audit Trail</h2>
         {saleAudits.length === 0 ? (
-          <p className="mt-2 text-xs text-slate-500">Draft created — no state transitions yet.</p>
+          <p className="mt-2 text-xs text-[var(--text-muted)]">Draft created — no state transitions yet.</p>
         ) : (
-          <ul className="mt-3 divide-y divide-slate-100 text-xs dark:divide-slate-800">
+          <ul className="mt-3 divide-y divide-[var(--divider-row)] text-xs">
             {saleAudits.map((a) => (
               <li key={a.id} className="flex flex-col justify-between gap-1 py-2 sm:flex-row">
-                <span className="font-medium text-slate-800 dark:text-slate-200">{a.summary}</span>
-                <span className="font-mono text-slate-400">
+                <span className="font-medium text-[var(--text)]">{a.summary}</span>
+                <span className="font-mono text-[var(--text-faint)]">
                   {new Date(a.created_at).toLocaleString()}
                 </span>
               </li>
@@ -483,19 +483,19 @@ export function SaleDetailPage() {
           className="no-print fixed inset-0 z-50 flex items-center justify-center p-4"
         >
           <div
-            className="fixed inset-0 bg-slate-950/50 backdrop-blur-[2px]"
+            className="bizora-modal-backdrop fixed inset-0"
             onClick={() => !busy && setReturnOpen(false)}
           />
-          <div className="relative z-10 max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-xl dark:border-slate-800 dark:bg-slate-900">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-4 dark:border-slate-800">
-              <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">
+          <div className="bizora-modal bizora-thin-scroll relative z-10 max-h-[90vh] w-full max-w-2xl overflow-y-auto p-6">
+            <div className="flex items-center justify-between border-b border-[var(--border)] pb-4">
+              <h2 className="text-lg font-semibold text-[var(--text)]">
                 Process Sale Return ({sale.invoice_number})
               </h2>
               <button
                 type="button"
                 onClick={() => setReturnOpen(false)}
                 disabled={busy}
-                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
+                className="rounded-lg p-1.5 text-[var(--text-muted)] transition-colors hover:bg-[var(--surface-subtle)] hover:text-[var(--text)]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -509,18 +509,18 @@ export function SaleDetailPage() {
                   return (
                     <div
                       key={item.id}
-                      className="grid grid-cols-1 items-center gap-3 rounded-xl border border-slate-200 p-3 sm:grid-cols-12 dark:border-slate-800"
+                      className="grid grid-cols-1 items-center gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)] p-3 sm:grid-cols-12"
                     >
                       <div className="sm:col-span-5">
-                        <p className="text-xs font-semibold text-slate-900 dark:text-slate-100">
+                        <p className="text-xs font-semibold text-[var(--text)]">
                           {item.description}
                         </p>
-                        <p className="text-[11px] text-slate-500">
+                        <p className="text-[11px] text-[var(--text-muted)]">
                           Returnable: {maxRet} {item.unit}
                         </p>
                       </div>
                       <div className="sm:col-span-3">
-                        <label className="mb-1 block text-[10px] text-slate-500">Return Qty</label>
+                        <label className="mb-1 block text-[10px] text-[var(--text-muted)]">Return Qty</label>
                         <input
                           type="number"
                           step="0.001"
@@ -533,11 +533,11 @@ export function SaleDetailPage() {
                               [item.id]: e.target.value,
                             }))
                           }
-                          className="w-full rounded-lg border border-slate-200 px-2.5 py-1.5 font-mono text-xs tabular-nums dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                          className="bizora-input w-full rounded-lg px-2.5 py-1.5 font-mono text-xs tabular-nums"
                         />
                       </div>
                       <div className="sm:col-span-4">
-                        <label className="mb-1 block text-[10px] text-slate-500">
+                        <label className="mb-1 block text-[10px] text-[var(--text-muted)]">
                           Inventory Handling
                         </label>
                         {item.item_type === 'product' ? (
@@ -549,14 +549,14 @@ export function SaleDetailPage() {
                                 [item.id]: e.target.value as SaleRestockChoice,
                               }))
                             }
-                            className="w-full rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                            className="bizora-input w-full rounded-lg px-2.5 py-1.5 text-xs"
                           >
                             <option value="restock">Restock (sellable)</option>
                             <option value="damaged">Damaged (no restock)</option>
                             <option value="none">Do not restock</option>
                           </select>
                         ) : (
-                          <span className="block py-1.5 text-xs text-slate-400">
+                          <span className="block py-1.5 text-xs text-[var(--text-faint)]">
                             Service (no stock)
                           </span>
                         )}
@@ -568,7 +568,7 @@ export function SaleDetailPage() {
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
+                  <label className="mb-1 block text-xs font-medium text-[var(--text-soft)]">
                     Return Date *
                   </label>
                   <input
@@ -576,17 +576,17 @@ export function SaleDetailPage() {
                     required
                     value={returnDate}
                     onChange={(e) => setReturnDate(e.target.value)}
-                    className="min-h-10 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                    className="bizora-input min-h-10 w-full px-3 py-2 text-sm"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
+                  <label className="mb-1 block text-xs font-medium text-[var(--text-soft)]">
                     Refund / Credit Settlement *
                   </label>
                   <select
                     value={refundMethod}
                     onChange={(e) => setRefundMethod(e.target.value as SaleRefundMethod)}
-                    className="min-h-10 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                    className="bizora-input min-h-10 w-full px-3 py-2 text-sm"
                   >
                     <option value="customer_credit">Credit / Reduce Invoice Due</option>
                     {sale.amount_paid > 0 && (
@@ -603,7 +603,7 @@ export function SaleDetailPage() {
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
+                <label className="mb-1 block text-xs font-medium text-[var(--text-soft)]">
                   Return Reason *
                 </label>
                 <input
@@ -613,23 +613,23 @@ export function SaleDetailPage() {
                   onChange={(e) => setReturnReason(e.target.value)}
                   maxLength={240}
                   placeholder="e.g., Damaged in transit, customer size exchange"
-                  className="min-h-10 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                  className="bizora-input min-h-10 w-full px-3 py-2 text-sm"
                 />
               </div>
 
-              <div className="flex justify-end gap-3 border-t border-slate-100 pt-4 dark:border-slate-800">
+              <div className="flex justify-end gap-3 border-t border-[var(--border)] pt-4">
                 <button
                   type="button"
                   onClick={() => setReturnOpen(false)}
                   disabled={busy}
-                  className="min-h-10 rounded-xl border border-slate-200 px-4 py-2 text-sm font-medium dark:border-slate-700 dark:text-slate-200"
+                  className="bizora-btn-secondary min-h-10 px-4 py-2 text-sm font-medium"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={busy}
-                  className="min-h-10 rounded-xl bg-indigo-600 px-5 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-60"
+                  className="bizora-btn-primary min-h-10 px-5 py-2 text-sm"
                 >
                   {busy ? 'Processing…' : 'Confirm Return'}
                 </button>
@@ -647,14 +647,14 @@ export function SaleDetailPage() {
           className="no-print fixed inset-0 z-50 flex items-center justify-center p-4"
         >
           <div
-            className="fixed inset-0 bg-slate-950/50 backdrop-blur-[2px]"
+            className="bizora-modal-backdrop fixed inset-0"
             onClick={() => !busy && setCancelOpen(false)}
           />
-          <div className="relative z-10 w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xl dark:border-slate-800 dark:bg-slate-900">
-            <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">
+          <div className="bizora-modal relative z-10 w-full max-w-md p-6">
+            <h2 className="text-lg font-semibold text-[var(--text)]">
               Cancel {sale.invoice_number ?? 'Draft Sale'}?
             </h2>
-            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+            <p className="mt-1 text-xs text-[var(--text-muted)]">
               {sale.status === 'confirmed'
                 ? 'Stock deducted by this sale will be reversed via an audit-logged correction movement.'
                 : 'This draft sale will be marked cancelled.'}
@@ -662,14 +662,14 @@ export function SaleDetailPage() {
 
             <form onSubmit={handleSubmitCancel} className="mt-4 space-y-4">
               {sale.status === 'confirmed' && sale.amount_paid > 0 && (
-                <div className="space-y-3 rounded-xl border border-amber-200 bg-amber-50/70 p-3.5 text-xs dark:border-amber-900/50 dark:bg-amber-950/30">
-                  <p className="font-semibold text-amber-900 dark:text-amber-300">
+                <div className="space-y-3 rounded-xl border border-amber-500/35 bg-amber-500/10 p-3.5 text-xs">
+                  <p className="font-semibold text-amber-800 dark:text-[#FFD266]">
                     Existing Payments: {formatMoney(sale.amount_paid, sym)}
                   </p>
-                  <p className="text-amber-800 dark:text-amber-400">
+                  <p className="text-amber-700 dark:text-[#FFD266]/85">
                     Select how to handle the collected payment so it is never silently orphaned:
                   </p>
-                  <label className="flex items-center gap-2 text-slate-800 dark:text-slate-200">
+                  <label className="flex items-center gap-2 text-[var(--text)]">
                     <input
                       type="radio"
                       name="cancelPayRes"
@@ -679,7 +679,7 @@ export function SaleDetailPage() {
                     Issue refund ({formatMoney(sale.amount_paid, sym)})
                   </label>
                   {sale.customer_id && (
-                    <label className="flex items-center gap-2 text-slate-800 dark:text-slate-200">
+                    <label className="flex items-center gap-2 text-[var(--text)]">
                       <input
                         type="radio"
                         name="cancelPayRes"
@@ -695,7 +695,7 @@ export function SaleDetailPage() {
                       <select
                         value={cancelRefundMethod}
                         onChange={(e) => setCancelRefundMethod(e.target.value as PaymentMethod)}
-                        className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                        className="bizora-input rounded-lg px-2.5 py-1.5 text-xs"
                       >
                         <option value="cash">Cash</option>
                         <option value="upi">UPI</option>
@@ -708,7 +708,7 @@ export function SaleDetailPage() {
                         value={cancelRefNo}
                         onChange={(e) => setCancelRefNo(e.target.value)}
                         placeholder="Refund ref #"
-                        className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                        className="bizora-input rounded-lg px-2.5 py-1.5 text-xs"
                       />
                     </div>
                   )}
@@ -716,7 +716,7 @@ export function SaleDetailPage() {
               )}
 
               <div>
-                <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
+                <label className="mb-1 block text-xs font-medium text-[var(--text-soft)]">
                   Cancellation Reason *
                 </label>
                 <input
@@ -726,23 +726,23 @@ export function SaleDetailPage() {
                   onChange={(e) => setCancelReason(e.target.value)}
                   maxLength={200}
                   placeholder="e.g., Customer cancelled order"
-                  className="min-h-10 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                  className="bizora-input min-h-10 w-full px-3 py-2 text-sm"
                 />
               </div>
 
-              <div className="flex justify-end gap-3 border-t border-slate-100 pt-4 dark:border-slate-800">
+              <div className="flex justify-end gap-3 border-t border-[var(--border)] pt-4">
                 <button
                   type="button"
                   onClick={() => setCancelOpen(false)}
                   disabled={busy}
-                  className="min-h-10 rounded-xl border border-slate-200 px-4 py-2 text-sm font-medium dark:border-slate-700 dark:text-slate-200"
+                  className="bizora-btn-secondary min-h-10 px-4 py-2 text-sm font-medium"
                 >
                   Keep Sale
                 </button>
                 <button
                   type="submit"
                   disabled={busy}
-                  className="min-h-10 rounded-xl bg-rose-600 px-5 py-2 text-sm font-medium text-white hover:bg-rose-700 disabled:opacity-60"
+                  className="min-h-10 rounded-xl bg-rose-600 px-5 py-2 text-sm font-medium text-white transition-colors hover:bg-rose-700 disabled:opacity-60"
                 >
                   {busy ? 'Cancelling…' : 'Confirm Cancel'}
                 </button>

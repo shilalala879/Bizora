@@ -168,8 +168,8 @@ export function SettingsPage() {
 
   if (!selectedBusiness) {
     return (
-      <div className="mx-auto max-w-2xl rounded-xl border border-slate-200 bg-white p-8 dark:border-slate-800 dark:bg-slate-900">
-        <p className="text-sm text-slate-600 dark:text-slate-400">
+      <div className="bizora-panel mx-auto max-w-2xl p-8">
+        <p className="text-sm text-[var(--text-muted)]">
           Select or create a business to manage settings.
         </p>
       </div>
@@ -512,27 +512,27 @@ export function SettingsPage() {
     <div className="mx-auto max-w-4xl space-y-8">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+          <h1 className="text-2xl font-bold tracking-tight text-[var(--text)]">
             Workspace settings
           </h1>
-          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+          <p className="mt-1 text-sm text-[var(--text-muted)]">
             Configure {selectedBusiness.name}, currency, GST, active modules, and appearance.
           </p>
         </div>
         <Link
           to="/profile"
-          className="inline-flex min-h-10 items-center rounded-lg border border-slate-200 bg-white px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+          className="bizora-btn-secondary inline-flex min-h-10 items-center px-4 py-2 text-xs font-medium"
         >
           Manage owner profile
         </Link>
       </div>
 
       {/* Business Profile, Country, Currency & GST */}
-      <section className="rounded-xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
-        <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+      <section className="bizora-panel p-6">
+        <h2 className="text-base font-semibold text-[var(--text)]">
           Business profile & regional defaults
         </h2>
-        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+        <p className="mt-1 text-xs text-[var(--text-muted)]">
           Update core business details, currency, and optional GST registration.
         </p>
 
@@ -541,7 +541,7 @@ export function SettingsPage() {
             <div>
               <label
                 htmlFor="settings-biz-name"
-                className="block text-sm font-medium text-slate-700 dark:text-slate-300"
+                className="block text-sm font-medium text-[var(--text-soft)]"
               >
                 Business name
               </label>
@@ -553,17 +553,17 @@ export function SettingsPage() {
                   setName(e.target.value);
                   setErrors((prev) => ({...prev, name: ''}));
                 }}
-                className="mt-1.5 min-h-11 w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                className="bizora-input mt-1.5 min-h-11 w-full px-3.5 py-2 text-sm"
               />
               {errors.name && (
-                <p className="mt-1 text-xs text-rose-600 dark:text-rose-400">{errors.name}</p>
+                <p className="mt-1 text-xs text-[var(--negative)]">{errors.name}</p>
               )}
             </div>
 
             <div>
               <label
                 htmlFor="settings-biz-type"
-                className="block text-sm font-medium text-slate-700 dark:text-slate-300"
+                className="block text-sm font-medium text-[var(--text-soft)]"
               >
                 Business type
               </label>
@@ -571,7 +571,7 @@ export function SettingsPage() {
                 id="settings-biz-type"
                 value={businessType}
                 onChange={(e) => setBusinessType(e.target.value as BusinessType)}
-                className="mt-1.5 min-h-11 w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                className="bizora-input mt-1.5 min-h-11 w-full px-3.5 py-2 text-sm"
               >
                 {BUSINESS_TYPES.map((t) => (
                   <option key={t} value={t}>
@@ -584,7 +584,7 @@ export function SettingsPage() {
             <div>
               <label
                 htmlFor="settings-country"
-                className="block text-sm font-medium text-slate-700 dark:text-slate-300"
+                className="block text-sm font-medium text-[var(--text-soft)]"
               >
                 Country
               </label>
@@ -592,7 +592,7 @@ export function SettingsPage() {
                 id="settings-country"
                 value={country}
                 onChange={(e) => setCountry(e.target.value)}
-                className="mt-1.5 min-h-11 w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                className="bizora-input mt-1.5 min-h-11 w-full px-3.5 py-2 text-sm"
               >
                 {COUNTRIES.map((c) => (
                   <option key={c} value={c}>
@@ -605,7 +605,7 @@ export function SettingsPage() {
             <div>
               <label
                 htmlFor="settings-currency"
-                className="block text-sm font-medium text-slate-700 dark:text-slate-300"
+                className="block text-sm font-medium text-[var(--text-soft)]"
               >
                 Currency
               </label>
@@ -613,7 +613,7 @@ export function SettingsPage() {
                 id="settings-currency"
                 value={currency}
                 onChange={(e) => setCurrency(e.target.value)}
-                className="mt-1.5 min-h-11 w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                className="bizora-input mt-1.5 min-h-11 w-full px-3.5 py-2 text-sm"
               >
                 {CURRENCIES.map((c) => (
                   <option key={c.code} value={c.code}>
@@ -626,7 +626,7 @@ export function SettingsPage() {
             <div>
               <label
                 htmlFor="settings-phone"
-                className="block text-sm font-medium text-slate-700 dark:text-slate-300"
+                className="block text-sm font-medium text-[var(--text-soft)]"
               >
                 Phone
               </label>
@@ -638,17 +638,17 @@ export function SettingsPage() {
                   setPhone(e.target.value);
                   setErrors((prev) => ({...prev, phone: ''}));
                 }}
-                className="mt-1.5 min-h-11 w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                className="bizora-input mt-1.5 min-h-11 w-full px-3.5 py-2 text-sm"
               />
               {errors.phone && (
-                <p className="mt-1 text-xs text-rose-600 dark:text-rose-400">{errors.phone}</p>
+                <p className="mt-1 text-xs text-[var(--negative)]">{errors.phone}</p>
               )}
             </div>
 
             <div>
               <label
                 htmlFor="settings-email"
-                className="block text-sm font-medium text-slate-700 dark:text-slate-300"
+                className="block text-sm font-medium text-[var(--text-soft)]"
               >
                 Business email
               </label>
@@ -660,17 +660,17 @@ export function SettingsPage() {
                   setEmail(e.target.value);
                   setErrors((prev) => ({...prev, email: ''}));
                 }}
-                className="mt-1.5 min-h-11 w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                className="bizora-input mt-1.5 min-h-11 w-full px-3.5 py-2 text-sm"
               />
               {errors.email && (
-                <p className="mt-1 text-xs text-rose-600 dark:text-rose-400">{errors.email}</p>
+                <p className="mt-1 text-xs text-[var(--negative)]">{errors.email}</p>
               )}
             </div>
 
             <div>
               <label
                 htmlFor="settings-fy-month"
-                className="block text-sm font-medium text-slate-700 dark:text-slate-300"
+                className="block text-sm font-medium text-[var(--text-soft)]"
               >
                 Financial year start month
               </label>
@@ -678,7 +678,7 @@ export function SettingsPage() {
                 id="settings-fy-month"
                 value={financialYearStartMonth}
                 onChange={(e) => setFinancialYearStartMonth(Number(e.target.value))}
-                className="mt-1.5 min-h-11 w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                className="bizora-input mt-1.5 min-h-11 w-full px-3.5 py-2 text-sm"
               >
                 {MONTHS.map((m) => (
                   <option key={m.value} value={m.value}>
@@ -691,7 +691,7 @@ export function SettingsPage() {
             <div>
               <label
                 htmlFor="settings-address"
-                className="block text-sm font-medium text-slate-700 dark:text-slate-300"
+                className="block text-sm font-medium text-[var(--text-soft)]"
               >
                 Address
               </label>
@@ -700,14 +700,14 @@ export function SettingsPage() {
                 type="text"
                 value={address}
                 onChange={(e) => setAddress(e.target.value)}
-                className="mt-1.5 min-h-11 w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                className="bizora-input mt-1.5 min-h-11 w-full px-3.5 py-2 text-sm"
               />
             </div>
 
             <div>
               <label
                 htmlFor="settings-state-code"
-                className="block text-sm font-medium text-slate-700 dark:text-slate-300"
+                className="block text-sm font-medium text-[var(--text-soft)]"
               >
                 State (for GST split)
               </label>
@@ -715,7 +715,7 @@ export function SettingsPage() {
                 id="settings-state-code"
                 value={stateCode}
                 onChange={(e) => setStateCode(e.target.value)}
-                className="mt-1.5 min-h-11 w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                className="bizora-input mt-1.5 min-h-11 w-full px-3.5 py-2 text-sm"
               >
                 <option value="">Not set</option>
                 {INDIAN_STATES.map((s) => (
@@ -729,7 +729,7 @@ export function SettingsPage() {
             <div>
               <label
                 htmlFor="settings-logo-url"
-                className="block text-sm font-medium text-slate-700 dark:text-slate-300"
+                className="block text-sm font-medium text-[var(--text-soft)]"
               >
                 Invoice logo URL (optional)
               </label>
@@ -743,25 +743,25 @@ export function SettingsPage() {
                   setErrors((prev) => ({...prev, logoUrl: ''}));
                 }}
                 placeholder="https://example.com/logo.png"
-                className="mt-1.5 min-h-11 w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                className="bizora-input mt-1.5 min-h-11 w-full px-3.5 py-2 text-sm"
               />
               {errors.logoUrl && (
-                <p className="mt-1 text-xs text-rose-600 dark:text-rose-400">{errors.logoUrl}</p>
+                <p className="mt-1 text-xs text-[var(--negative)]">{errors.logoUrl}</p>
               )}
             </div>
           </div>
 
           {/* GST Section */}
-          <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950/60">
+          <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)] p-4">
             <div className="flex items-center justify-between gap-4">
               <div>
                 <label
                   htmlFor="settings-gst-registered"
-                  className="text-sm font-medium text-slate-900 dark:text-slate-100"
+                  className="text-sm font-medium text-[var(--text)]"
                 >
                   GST registered
                 </label>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
+                <p className="text-xs text-[var(--text-muted)]">
                   Toggle on if this business is registered under GST.
                 </p>
               </div>
@@ -774,7 +774,7 @@ export function SettingsPage() {
                   setGstRegistered(next);
                   if (!next) setErrors((prev) => ({...prev, gstin: ''}));
                 }}
-                className="h-5 w-5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-600"
+                className="h-5 w-5 rounded border-[var(--border-strong)]"
               />
             </div>
 
@@ -782,7 +782,7 @@ export function SettingsPage() {
               <div className="mt-4">
                 <label
                   htmlFor="settings-gstin"
-                  className="block text-sm font-medium text-slate-700 dark:text-slate-300"
+                  className="block text-sm font-medium text-[var(--text-soft)]"
                 >
                   GSTIN (optional)
                 </label>
@@ -801,10 +801,10 @@ export function SettingsPage() {
                     }
                   }}
                   placeholder="27AAPFU0939F1ZV"
-                  className="mt-1.5 min-h-11 w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2 font-mono text-sm uppercase text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+                  className="bizora-input mt-1.5 min-h-11 w-full px-3.5 py-2 font-mono text-sm uppercase"
                 />
                 {errors.gstin && (
-                  <p className="mt-1 text-xs text-rose-600 dark:text-rose-400">{errors.gstin}</p>
+                  <p className="mt-1 text-xs text-[var(--negative)]">{errors.gstin}</p>
                 )}
               </div>
             )}
@@ -814,7 +814,7 @@ export function SettingsPage() {
             <button
               type="submit"
               disabled={savingBusiness}
-              className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
+              className="bizora-btn-primary inline-flex min-h-10 items-center gap-2 px-4 py-2 text-sm disabled:opacity-60"
             >
               {savingBusiness && <Loader2 className="h-4 w-4 animate-spin" />}
               <span>Save business profile</span>
@@ -824,11 +824,11 @@ export function SettingsPage() {
       </section>
 
       {/* Enabled Modules & Preferences */}
-      <section className="rounded-xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
-        <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+      <section className="bizora-panel p-6">
+        <h2 className="text-base font-semibold text-[var(--text)]">
           Modules & invoice defaults
         </h2>
-        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+        <p className="mt-1 text-xs text-[var(--text-muted)]">
           Dashboard cards and navigation links update immediately from these settings.
         </p>
 
@@ -841,8 +841,8 @@ export function SettingsPage() {
                   key={mod.key}
                   className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3.5 transition-colors ${
                     checked
-                      ? 'border-indigo-500 bg-indigo-50/40 dark:border-indigo-500/60 dark:bg-indigo-950/20'
-                      : 'border-slate-200 bg-white hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-950/40 dark:hover:bg-slate-800/60'
+                      ? 'border-[var(--accent-border)] bg-[var(--accent-soft)]'
+                      : 'border-[var(--border)] bg-[var(--surface-subtle)] hover:border-[var(--border-strong)] hover:bg-[var(--accent-soft)]'
                   }`}
                 >
                   <input
@@ -851,13 +851,13 @@ export function SettingsPage() {
                     onChange={() =>
                       setEnabledModules((prev) => ({...prev, [mod.key]: !prev[mod.key]}))
                     }
-                    className="mt-0.5 h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-600"
+                    className="mt-0.5 h-4 w-4 rounded border-[var(--border-strong)]"
                   />
                   <div>
-                    <p className="text-sm font-medium text-slate-900 dark:text-slate-100">
+                    <p className="text-sm font-medium text-[var(--text)]">
                       {mod.label}
                     </p>
-                    <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                    <p className="mt-0.5 text-xs text-[var(--text-muted)]">
                       {mod.description}
                     </p>
                   </div>
@@ -866,13 +866,13 @@ export function SettingsPage() {
             })}
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-4 border-t border-slate-200 pt-4 dark:border-slate-800">
-            <label className="flex items-center gap-2.5 text-sm text-slate-700 dark:text-slate-300">
+          <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[var(--border)] pt-4">
+            <label className="flex items-center gap-2.5 text-sm text-[var(--text-soft)]">
               <input
                 type="checkbox"
                 checked={defaultTaxEnabled}
                 onChange={(e) => setDefaultTaxEnabled(e.target.checked)}
-                className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-600"
+                className="h-4 w-4 rounded border-[var(--border-strong)]"
               />
               <span>Include tax line items by default</span>
             </label>
@@ -880,7 +880,7 @@ export function SettingsPage() {
             <div className="flex items-center gap-2.5">
               <label
                 htmlFor="settings-invoice-prefix"
-                className="text-xs font-medium text-slate-600 dark:text-slate-400"
+                className="text-xs font-medium text-[var(--text-muted)]"
               >
                 Invoice prefix
               </label>
@@ -890,7 +890,7 @@ export function SettingsPage() {
                 maxLength={8}
                 value={defaultInvoicePrefix}
                 onChange={(e) => setDefaultInvoicePrefix(e.target.value.toUpperCase())}
-                className="min-h-9 w-24 rounded-lg border border-slate-200 bg-white px-2.5 py-1 font-mono text-xs uppercase text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                className="bizora-input min-h-9 w-24 px-2.5 py-1 font-mono text-xs uppercase"
               />
             </div>
           </div>
@@ -899,7 +899,7 @@ export function SettingsPage() {
             <button
               type="submit"
               disabled={savingModules}
-              className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
+              className="bizora-btn-primary inline-flex min-h-10 items-center gap-2 px-4 py-2 text-sm disabled:opacity-60"
             >
               {savingModules && <Loader2 className="h-4 w-4 animate-spin" />}
               <span>Save module preferences</span>
@@ -909,21 +909,21 @@ export function SettingsPage() {
       </section>
 
       {/* Inventory & Catalog Policies */}
-      <section className="rounded-xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
-        <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+      <section className="bizora-panel p-6">
+        <h2 className="text-base font-semibold text-[var(--text)]">
           Inventory & catalog policies
         </h2>
-        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+        <p className="mt-1 text-xs text-[var(--text-muted)]">
           Control stock guardrails, optional barcode & batch expiry fields, and slow/dead-stock reporting windows.
         </p>
 
         <form onSubmit={handleSaveInventorySettings} className="mt-5 space-y-4">
-          <label className="flex cursor-pointer items-start justify-between gap-4 rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950/60">
+          <label className="flex cursor-pointer items-start justify-between gap-4 rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)] p-4">
             <div>
-              <p className="text-sm font-medium text-slate-900 dark:text-slate-100">
+              <p className="text-sm font-medium text-[var(--text)]">
                 Allow negative stock
               </p>
-              <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+              <p className="mt-0.5 text-xs text-[var(--text-muted)]">
                 Off by default. When enabled, stock reductions and sales can take product balances below zero.
               </p>
             </div>
@@ -931,16 +931,16 @@ export function SettingsPage() {
               type="checkbox"
               checked={allowNegativeStock}
               onChange={(e) => setAllowNegativeStock(e.target.checked)}
-              className="mt-0.5 h-5 w-5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-600"
+              className="mt-0.5 h-5 w-5 rounded border-[var(--border-strong)]"
             />
           </label>
 
-          <label className="flex cursor-pointer items-start justify-between gap-4 rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950/60">
+          <label className="flex cursor-pointer items-start justify-between gap-4 rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)] p-4">
             <div>
-              <p className="text-sm font-medium text-slate-900 dark:text-slate-100">
+              <p className="text-sm font-medium text-[var(--text)]">
                 Enable product barcodes
               </p>
-              <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+              <p className="mt-0.5 text-xs text-[var(--text-muted)]">
                 Show barcode fields and barcode search on Products.
               </p>
             </div>
@@ -948,16 +948,16 @@ export function SettingsPage() {
               type="checkbox"
               checked={enableBarcode}
               onChange={(e) => setEnableBarcode(e.target.checked)}
-              className="mt-0.5 h-5 w-5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-600"
+              className="mt-0.5 h-5 w-5 rounded border-[var(--border-strong)]"
             />
           </label>
 
-          <label className="flex cursor-pointer items-start justify-between gap-4 rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950/60">
+          <label className="flex cursor-pointer items-start justify-between gap-4 rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)] p-4">
             <div>
-              <p className="text-sm font-medium text-slate-900 dark:text-slate-100">
+              <p className="text-sm font-medium text-[var(--text)]">
                 Enable batch & expiry tracking by default
               </p>
-              <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+              <p className="mt-0.5 text-xs text-[var(--text-muted)]">
                 Surface batch numbers and expiry dates for new products and stock receipts.
               </p>
             </div>
@@ -965,7 +965,7 @@ export function SettingsPage() {
               type="checkbox"
               checked={enableExpiryTracking}
               onChange={(e) => setEnableExpiryTracking(e.target.checked)}
-              className="mt-0.5 h-5 w-5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-600"
+              className="mt-0.5 h-5 w-5 rounded border-[var(--border-strong)]"
             />
           </label>
 
@@ -973,7 +973,7 @@ export function SettingsPage() {
             <div>
               <label
                 htmlFor="settings-slow-days"
-                className="block text-xs font-medium text-slate-700 dark:text-slate-300"
+                className="block text-xs font-medium text-[var(--text-soft)]"
               >
                 Slow-moving stock threshold (days)
               </label>
@@ -984,14 +984,14 @@ export function SettingsPage() {
                 max={3650}
                 value={slowMovingDays}
                 onChange={(e) => setSlowMovingDays(e.target.value)}
-                className="mt-1 min-h-10 w-full rounded-lg border border-slate-200 bg-white px-3 font-mono text-sm text-slate-900 tabular-nums dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                className="bizora-input mt-1 min-h-10 w-full px-3 font-mono text-sm tabular-nums"
               />
             </div>
 
             <div>
               <label
                 htmlFor="settings-dead-days"
-                className="block text-xs font-medium text-slate-700 dark:text-slate-300"
+                className="block text-xs font-medium text-[var(--text-soft)]"
               >
                 Dead-stock threshold (days)
               </label>
@@ -1002,13 +1002,13 @@ export function SettingsPage() {
                 max={3650}
                 value={deadStockDays}
                 onChange={(e) => setDeadStockDays(e.target.value)}
-                className="mt-1 min-h-10 w-full rounded-lg border border-slate-200 bg-white px-3 font-mono text-sm text-slate-900 tabular-nums dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                className="bizora-input mt-1 min-h-10 w-full px-3 font-mono text-sm tabular-nums"
               />
             </div>
           </div>
 
           {inventorySettingsError && (
-            <p className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-300">
+            <p className="rounded-lg border border-rose-500/35 bg-rose-500/10 px-3 py-2 text-xs text-[var(--negative)]">
               {inventorySettingsError}
             </p>
           )}
@@ -1017,7 +1017,7 @@ export function SettingsPage() {
             <button
               type="submit"
               disabled={savingInventorySettings}
-              className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
+              className="bizora-btn-primary inline-flex min-h-10 items-center gap-2 px-4 py-2 text-sm disabled:opacity-60"
             >
               {savingInventorySettings && <Loader2 className="h-4 w-4 animate-spin" />}
               <span>Save inventory policies</span>
@@ -1029,20 +1029,20 @@ export function SettingsPage() {
       {/* Automated Stock Email Notifications */}
       <section
         id="email-notifications"
-        className="rounded-xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900"
+        className="bizora-panel p-6"
       >
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+            <h2 className="text-base font-semibold text-[var(--text)]">
               Email notifications
             </h2>
-            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+            <p className="mt-1 text-xs text-[var(--text-muted)]">
               Automatically notify the business owner when {selectedBusiness.name} products fall
               to or below their low-stock threshold or reach zero stock.
             </p>
           </div>
           {emailProviderConfigured === false && (
-            <span className="inline-flex items-center gap-1.5 rounded-md border border-amber-200 bg-amber-50 px-2.5 py-1 text-xs font-medium text-amber-800 dark:border-amber-900/60 dark:bg-amber-950/50 dark:text-amber-300">
+            <span className="inline-flex items-center gap-1.5 rounded-md border border-amber-500/35 bg-amber-500/10 px-2.5 py-1 text-xs font-medium text-amber-800 dark:text-[#FFD266]">
               <AlertTriangle className="h-3.5 w-3.5" />
               <span>Email delivery not configured</span>
             </span>
@@ -1051,12 +1051,12 @@ export function SettingsPage() {
 
         <form onSubmit={handleSaveNotificationSettings} className="mt-5 space-y-5">
           {/* Master Enable Toggle */}
-          <label className="flex cursor-pointer items-start justify-between gap-4 rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950/60">
+          <label className="flex cursor-pointer items-start justify-between gap-4 rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)] p-4">
             <div>
-              <p className="text-sm font-medium text-slate-900 dark:text-slate-100">
+              <p className="text-sm font-medium text-[var(--text)]">
                 Enable automated stock email alerts
               </p>
-              <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+              <p className="mt-0.5 text-xs text-[var(--text-muted)]">
                 Sends state-transition emails for saved inventory movements, sales, and purchase
                 returns without duplicate spamming.
               </p>
@@ -1068,13 +1068,13 @@ export function SettingsPage() {
                 setEmailNotifEnabled(e.target.checked);
                 setNotifError(null);
               }}
-              className="mt-0.5 h-5 w-5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-600"
+              className="mt-0.5 h-5 w-5 rounded border-[var(--border-strong)]"
             />
           </label>
 
           {/* Recipient Email Selection */}
-          <div className="space-y-3 rounded-xl border border-slate-200 p-4 dark:border-slate-800">
-            <p className="text-sm font-medium text-slate-900 dark:text-slate-100">
+          <div className="space-y-3 rounded-xl border border-[var(--border)] p-4">
+            <p className="text-sm font-medium text-[var(--text)]">
               Notification recipient email
             </p>
 
@@ -1082,8 +1082,8 @@ export function SettingsPage() {
               <label
                 className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3.5 transition-colors ${
                   notifEmailMode === 'owner'
-                    ? 'border-indigo-500 bg-indigo-50/40 dark:border-indigo-500/60 dark:bg-indigo-950/20'
-                    : 'border-slate-200 dark:border-slate-800'
+                    ? 'border-[var(--accent-border)] bg-[var(--accent-soft)]'
+                    : 'border-[var(--border)] bg-[var(--surface-subtle)]'
                 }`}
               >
                 <input
@@ -1094,17 +1094,17 @@ export function SettingsPage() {
                     setNotifEmailMode('owner');
                     setNotifError(null);
                   }}
-                  className="mt-0.5 h-4 w-4 text-indigo-600 focus:ring-indigo-600"
+                  className="mt-0.5 h-4 w-4"
                 />
                 <div className="min-w-0">
-                  <p className="text-sm font-medium text-slate-900 dark:text-slate-100">
+                  <p className="text-sm font-medium text-[var(--text)]">
                     Owner account email
                   </p>
-                  <p className="mt-0.5 truncate font-mono text-xs text-slate-600 dark:text-slate-400">
+                  <p className="mt-0.5 truncate font-mono text-xs text-[var(--text-muted)]">
                     {user?.email ?? 'Not available'}
                   </p>
                   {user?.emailVerified && (
-                    <span className="mt-1 inline-flex items-center gap-1 text-[11px] font-medium text-emerald-700 dark:text-emerald-400">
+                    <span className="mt-1 inline-flex items-center gap-1 text-[11px] font-medium text-[var(--positive)]">
                       <ShieldCheck className="h-3.5 w-3.5" />
                       <span>Verified account email</span>
                     </span>
@@ -1115,8 +1115,8 @@ export function SettingsPage() {
               <label
                 className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3.5 transition-colors ${
                   notifEmailMode === 'custom'
-                    ? 'border-indigo-500 bg-indigo-50/40 dark:border-indigo-500/60 dark:bg-indigo-950/20'
-                    : 'border-slate-200 dark:border-slate-800'
+                    ? 'border-[var(--accent-border)] bg-[var(--accent-soft)]'
+                    : 'border-[var(--border)] bg-[var(--surface-subtle)]'
                 }`}
               >
                 <input
@@ -1127,13 +1127,13 @@ export function SettingsPage() {
                     setNotifEmailMode('custom');
                     setNotifError(null);
                   }}
-                  className="mt-0.5 h-4 w-4 text-indigo-600 focus:ring-indigo-600"
+                  className="mt-0.5 h-4 w-4"
                 />
                 <div>
-                  <p className="text-sm font-medium text-slate-900 dark:text-slate-100">
+                  <p className="text-sm font-medium text-[var(--text)]">
                     Custom notification email
                   </p>
-                  <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                  <p className="mt-0.5 text-xs text-[var(--text-muted)]">
                     Requires 6-digit inbox verification before alerts can be enabled.
                   </p>
                 </div>
@@ -1141,12 +1141,12 @@ export function SettingsPage() {
             </div>
 
             {notifEmailMode === 'custom' && (
-              <div className="space-y-3 border-t border-slate-200 pt-3 dark:border-slate-800">
+              <div className="space-y-3 border-t border-[var(--border)] pt-3">
                 <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
                   <div className="flex-1">
                     <label
                       htmlFor="settings-notif-custom-email"
-                      className="block text-xs font-medium text-slate-700 dark:text-slate-300"
+                      className="block text-xs font-medium text-[var(--text-soft)]"
                     >
                       Custom recipient email address
                     </label>
@@ -1168,14 +1168,14 @@ export function SettingsPage() {
                         }
                       }}
                       placeholder="alerts@yourbusiness.com"
-                      className="mt-1 min-h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                      className="bizora-input mt-1 min-h-10 w-full px-3 text-sm"
                     />
                   </div>
                   <button
                     type="button"
                     disabled={sendingVerification || isCustomEmailVerifiedNow}
                     onClick={() => void handleRequestVerificationCode()}
-                    className="inline-flex min-h-10 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-100 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
+                    className="bizora-btn-secondary inline-flex min-h-10 shrink-0 items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-semibold disabled:opacity-50"
                   >
                     {sendingVerification ? (
                       <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -1189,17 +1189,17 @@ export function SettingsPage() {
                 </div>
 
                 {isCustomEmailVerifiedNow ? (
-                  <p className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700 dark:text-emerald-400">
+                  <p className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--positive)]">
                     <CheckCircle2 className="h-4 w-4" />
                     <span>{normalizedCustomEmail} is verified and ready for alerts.</span>
                   </p>
                 ) : (
                   verificationChallengeToken && (
-                    <div className="flex flex-col gap-2 rounded-lg border border-indigo-200 bg-indigo-50/50 p-3 sm:flex-row sm:items-end dark:border-indigo-900/60 dark:bg-indigo-950/30">
+                    <div className="flex flex-col gap-2 rounded-lg border border-[var(--accent-border)] bg-[var(--accent-soft)] p-3 sm:flex-row sm:items-end">
                       <div className="flex-1">
                         <label
                           htmlFor="settings-notif-otp"
-                          className="block text-xs font-medium text-slate-700 dark:text-slate-300"
+                          className="block text-xs font-medium text-[var(--text-soft)]"
                         >
                           Enter 6-digit verification code sent to {normalizedCustomEmail}
                         </label>
@@ -1213,14 +1213,14 @@ export function SettingsPage() {
                             setVerificationCodeInput(e.target.value.replace(/\D/g, '').slice(0, 6))
                           }
                           placeholder="123456"
-                          className="mt-1 min-h-10 w-full rounded-lg border border-slate-200 bg-white px-3 font-mono text-sm tracking-widest text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                          className="bizora-input mt-1 min-h-10 w-full px-3 font-mono text-sm tracking-widest"
                         />
                       </div>
                       <button
                         type="button"
                         disabled={confirmingVerification}
                         onClick={() => void handleConfirmVerificationCode()}
-                        className="inline-flex min-h-10 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
+                        className="bizora-btn-primary inline-flex min-h-10 shrink-0 items-center justify-center gap-1.5 px-4 py-2 text-xs disabled:opacity-60"
                       >
                         {confirmingVerification && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                         <span>Verify email</span>
@@ -1234,12 +1234,12 @@ export function SettingsPage() {
 
           {/* Separate Low-Stock & Out-of-Stock Alert Toggles */}
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <label className="flex cursor-pointer items-start justify-between gap-3 rounded-xl border border-slate-200 p-3.5 dark:border-slate-800">
+            <label className="flex cursor-pointer items-start justify-between gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)] p-3.5">
               <div>
-                <p className="text-sm font-medium text-slate-900 dark:text-slate-100">
+                <p className="text-sm font-medium text-[var(--text)]">
                   Low-stock email alerts
                 </p>
-                <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                <p className="mt-0.5 text-xs text-[var(--text-muted)]">
                   Alert once when stock reaches or drops below threshold (&gt; 0).
                 </p>
               </div>
@@ -1247,16 +1247,16 @@ export function SettingsPage() {
                 type="checkbox"
                 checked={notifyLowStock}
                 onChange={(e) => setNotifyLowStock(e.target.checked)}
-                className="mt-0.5 h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-600"
+                className="mt-0.5 h-4 w-4 rounded border-[var(--border-strong)]"
               />
             </label>
 
-            <label className="flex cursor-pointer items-start justify-between gap-3 rounded-xl border border-slate-200 p-3.5 dark:border-slate-800">
+            <label className="flex cursor-pointer items-start justify-between gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)] p-3.5">
               <div>
-                <p className="text-sm font-medium text-slate-900 dark:text-slate-100">
+                <p className="text-sm font-medium text-[var(--text)]">
                   Out-of-stock email alerts
                 </p>
-                <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                <p className="mt-0.5 text-xs text-[var(--text-muted)]">
                   High-priority alert when available stock reaches zero.
                 </p>
               </div>
@@ -1264,19 +1264,19 @@ export function SettingsPage() {
                 type="checkbox"
                 checked={notifyOutOfStock}
                 onChange={(e) => setNotifyOutOfStock(e.target.checked)}
-                className="mt-0.5 h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-600"
+                className="mt-0.5 h-4 w-4 rounded border-[var(--border-strong)]"
               />
             </label>
           </div>
 
           {notifError && (
-            <p className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-300">
+            <p className="rounded-lg border border-rose-500/35 bg-rose-500/10 px-3 py-2 text-xs text-[var(--negative)]">
               {notifError}
             </p>
           )}
 
           {testEmailStatus && (
-            <p className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-800 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-300">
+            <p className="rounded-lg border border-[var(--accent-border)] bg-[var(--accent-soft)] px-3 py-2 text-xs text-[#0B3B2E] dark:text-[var(--accent)]">
               {testEmailStatus}
             </p>
           )}
@@ -1286,7 +1286,7 @@ export function SettingsPage() {
               type="button"
               disabled={sendingTestEmail || !isEffectiveRecipientVerified}
               onClick={() => void handleSendTestEmail()}
-              className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
+              className="bizora-btn-secondary inline-flex min-h-10 items-center gap-2 px-4 py-2 text-xs font-semibold disabled:opacity-50"
             >
               {sendingTestEmail ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -1299,7 +1299,7 @@ export function SettingsPage() {
             <button
               type="submit"
               disabled={savingNotifSettings}
-              className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
+              className="bizora-btn-primary inline-flex min-h-10 items-center gap-2 px-4 py-2 text-sm disabled:opacity-60"
             >
               {savingNotifSettings && <Loader2 className="h-4 w-4 animate-spin" />}
               <span>Save notification settings</span>
@@ -1308,20 +1308,20 @@ export function SettingsPage() {
         </form>
 
         {/* Recent Alert Delivery Outbox */}
-        <div className="mt-6 border-t border-slate-200 pt-5 dark:border-slate-800">
-          <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+        <div className="mt-6 border-t border-[var(--border)] pt-5">
+          <h3 className="text-sm font-semibold text-[var(--text)]">
             Recent stock alert delivery log
           </h3>
           {notifications.length === 0 ? (
-            <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
+            <p className="mt-2 text-xs text-[var(--text-muted)]">
               No low-stock or out-of-stock alerts have been triggered for {selectedBusiness.name}{' '}
               yet.
             </p>
           ) : (
-            <div className="mt-3 overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800">
+            <div className="bizora-thin-scroll mt-3 overflow-x-auto rounded-lg border border-[var(--border)]">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-slate-200 bg-slate-50 text-slate-500 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-400">
+                  <tr className="border-b border-[var(--border)] bg-[var(--surface-subtle)] text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
                     <th className="px-3.5 py-2.5 font-medium">Alert time (IST)</th>
                     <th className="px-3.5 py-2.5 font-medium">Product</th>
                     <th className="px-3.5 py-2.5 font-medium">Type</th>
@@ -1330,20 +1330,20 @@ export function SettingsPage() {
                     <th className="px-3.5 py-2.5 text-right font-medium">Action</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+                <tbody className="divide-y divide-[var(--divider-row)]">
                   {notifications.slice(0, 10).map((n) => (
-                    <tr key={n.id}>
-                      <td className="px-3.5 py-2.5 font-mono whitespace-nowrap text-slate-600 dark:text-slate-400">
+                    <tr key={n.id} className="transition-colors hover:bg-[var(--accent-soft)]">
+                      <td className="px-3.5 py-2.5 font-mono whitespace-nowrap text-[var(--text-muted)]">
                         {formatDateTimeIST(n.created_at)}
                       </td>
                       <td className="px-3.5 py-2.5">
                         <Link
                           to={`/products/${n.product_id}`}
-                          className="font-medium text-slate-900 hover:text-indigo-600 dark:text-slate-100 dark:hover:text-indigo-400"
+                          className="font-medium text-[var(--text)] hover:text-[#0B3B2E] hover:underline dark:hover:text-[var(--accent)]"
                         >
                           {n.product_name}
                         </Link>
-                        <p className="font-mono text-[11px] text-slate-500 dark:text-slate-400">
+                        <p className="font-mono text-[11px] text-[var(--text-muted)]">
                           {formatQuantity(n.current_stock)} {n.unit} / thr{' '}
                           {formatQuantity(n.threshold)} {n.unit}
                         </p>
@@ -1352,30 +1352,30 @@ export function SettingsPage() {
                         <span
                           className={`inline-flex rounded-md border px-2 py-0.5 text-[11px] font-semibold ${
                             n.notification_type === 'out_of_stock'
-                              ? 'border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/50 dark:text-rose-300'
-                              : 'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-900/60 dark:bg-amber-950/50 dark:text-amber-300'
+                              ? 'border-rose-500/35 bg-rose-500/15 text-[var(--negative)]'
+                              : 'border-amber-500/35 bg-amber-500/15 text-amber-800 dark:text-[#FFD266]'
                           }`}
                         >
                           {n.notification_type === 'out_of_stock' ? 'OUT OF STOCK' : 'LOW STOCK'}
                         </span>
                       </td>
-                      <td className="px-3.5 py-2.5 font-mono text-slate-600 dark:text-slate-300">
+                      <td className="px-3.5 py-2.5 font-mono text-[var(--text-soft)]">
                         {n.recipient_email ?? '—'}
                       </td>
                       <td className="px-3.5 py-2.5">
                         <span
                           className={`inline-flex rounded-md border px-2 py-0.5 text-[11px] font-semibold capitalize ${
                             n.status === 'sent'
-                              ? 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900/60 dark:bg-emerald-950/50 dark:text-emerald-300'
+                              ? 'border-[var(--accent-border)] bg-[var(--accent-soft)] text-[#0B3B2E] dark:text-[var(--accent)]'
                               : n.status === 'failed'
-                                ? 'border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/50 dark:text-rose-300'
-                                : 'border-slate-200 bg-slate-100 text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'
+                                ? 'border-rose-500/35 bg-rose-500/15 text-[var(--negative)]'
+                                : 'border-[var(--border-strong)] bg-[var(--surface-subtle)] text-[var(--text-soft)]'
                           }`}
                         >
                           {n.status}
                         </span>
                         {n.error_message && (
-                          <p className="mt-0.5 max-w-xs truncate text-[11px] text-slate-500 dark:text-slate-400" title={n.error_message}>
+                          <p className="mt-0.5 max-w-xs truncate text-[11px] text-[var(--text-muted)]" title={n.error_message}>
                             {n.error_message}
                           </p>
                         )}
@@ -1386,7 +1386,7 @@ export function SettingsPage() {
                             type="button"
                             disabled={retryingNotifId === n.id}
                             onClick={() => void handleRetryNotification(n.id)}
-                            className="inline-flex min-h-8 items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1 text-[11px] font-medium text-indigo-600 hover:bg-indigo-50 disabled:opacity-50 dark:border-slate-700 dark:text-indigo-400 dark:hover:bg-indigo-950/40"
+                            className="inline-flex min-h-8 items-center gap-1 rounded-lg border border-[var(--accent-border)] bg-[var(--accent-soft)] px-2.5 py-1 text-[11px] font-medium text-[#0B3B2E] transition-colors hover:opacity-90 disabled:opacity-50 dark:text-[var(--accent)]"
                           >
                             {retryingNotifId === n.id ? (
                               <Loader2 className="h-3 w-3 animate-spin" />
@@ -1407,9 +1407,9 @@ export function SettingsPage() {
       </section>
 
       {/* Theme Appearance */}
-      <section className="rounded-xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
-        <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">Appearance</h2>
-        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+      <section className="bizora-panel p-6">
+        <h2 className="text-base font-semibold text-[var(--text)]">Appearance</h2>
+        <p className="mt-1 text-xs text-[var(--text-muted)]">
           Choose light mode, dark mode, or automatically follow your system preference.
         </p>
 
@@ -1430,8 +1430,8 @@ export function SettingsPage() {
                 onClick={() => void handleThemeChange(item.value)}
                 className={`flex min-h-11 items-center justify-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-medium transition-colors ${
                   active
-                    ? 'border-indigo-600 bg-indigo-50 text-indigo-700 dark:border-indigo-500 dark:bg-indigo-950/60 dark:text-indigo-300'
-                    : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-300 dark:hover:bg-slate-800'
+                    ? 'border-[var(--accent-border)] bg-[var(--accent-soft)] font-semibold text-[#0B3B2E] dark:text-[var(--accent)]'
+                    : 'border-[var(--border)] bg-[var(--surface-subtle)] text-[var(--text-soft)] hover:border-[var(--border-strong)] hover:bg-[var(--accent-soft)]'
                 }`}
               >
                 <Icon className="h-4 w-4" />
@@ -1443,13 +1443,13 @@ export function SettingsPage() {
       </section>
 
       {/* Archive Business */}
-      <section className="rounded-xl border border-rose-200 bg-white p-6 dark:border-rose-900/50 dark:bg-slate-900">
+      <section className="bizora-panel border-rose-500/30 p-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+            <h2 className="text-base font-semibold text-[var(--text)]">
               Archive this business
             </h2>
-            <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
+            <p className="mt-1 text-xs leading-relaxed text-[var(--text-muted)]">
               Soft-archives {selectedBusiness.name} by setting an archive timestamp. No data is
               permanently deleted, and the business is hidden from your active switcher.
             </p>
@@ -1457,7 +1457,7 @@ export function SettingsPage() {
           <button
             type="button"
             onClick={() => setArchiveConfirmOpen(true)}
-            className="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-lg border border-rose-300 bg-rose-50 px-4 py-2 text-xs font-semibold text-rose-700 transition-colors hover:bg-rose-100 dark:border-rose-800 dark:bg-rose-950/60 dark:text-rose-300 dark:hover:bg-rose-900/60"
+            className="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-xl border border-rose-500/35 bg-rose-500/15 px-4 py-2 text-xs font-semibold text-[var(--negative)] transition-colors hover:bg-rose-500/25"
           >
             <Archive className="h-4 w-4" />
             <span>Archive business</span>

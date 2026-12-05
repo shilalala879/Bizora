@@ -305,12 +305,12 @@ export function ExpensesPage() {
 
   return (
     <div className="mx-auto max-w-7xl space-y-6">
-      <div className="flex flex-col gap-4 border-b border-slate-200 pb-5 sm:flex-row sm:items-end sm:justify-between dark:border-slate-800">
+      <div className="flex flex-col gap-4 border-b border-[var(--border)] pb-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+          <h1 className="text-2xl font-bold tracking-tight text-[var(--text)]">
             Expenses & Bills
           </h1>
-          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+          <p className="mt-1 text-sm text-[var(--text-muted)]">
             Track operating costs, input GST on bills, and linked payroll disbursements.
           </p>
         </div>
@@ -320,7 +320,7 @@ export function ExpensesPage() {
             type="button"
             onClick={handleExportCsv}
             disabled={filteredExpenses.length === 0}
-            className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+            className="bizora-btn-secondary inline-flex min-h-10 items-center gap-2 px-3.5 py-2 text-xs font-medium disabled:opacity-50"
           >
             <Download className="h-4 w-4" />
             <span>Export CSV</span>
@@ -328,7 +328,7 @@ export function ExpensesPage() {
           <button
             type="button"
             onClick={openCreateModal}
-            className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
+            className="bizora-btn-primary inline-flex min-h-10 items-center gap-2 px-4 py-2 text-xs"
           >
             <Plus className="h-4 w-4" />
             <span>Record Expense</span>
@@ -338,7 +338,7 @@ export function ExpensesPage() {
 
       {/* Period Filter */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-wrap items-center gap-1 rounded-xl border border-slate-200 bg-white p-1 dark:border-slate-800 dark:bg-slate-900">
+        <div className="bizora-card flex flex-wrap items-center gap-1 p-1">
           {DATE_PRESETS.map((item) => (
             <button
               key={item.value}
@@ -346,8 +346,8 @@ export function ExpensesPage() {
               onClick={() => setPreset(item.value)}
               className={`min-h-8 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
                 preset === item.value
-                  ? 'bg-indigo-600 text-white'
-                  : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
+                  ? 'bg-[var(--accent)] font-semibold text-[var(--accent-ink)]'
+                  : 'text-[var(--text-muted)] hover:bg-[var(--accent-soft)] hover:text-[var(--text)]'
               }`}
             >
               {item.label}
@@ -361,19 +361,19 @@ export function ExpensesPage() {
               type="date"
               value={customStart}
               onChange={(e) => setCustomStart(e.target.value)}
-              className="min-h-9 rounded-lg border border-slate-200 bg-white px-2.5 py-1 font-mono text-xs dark:border-slate-700 dark:bg-slate-900"
+              className="bizora-input min-h-9 px-2.5 py-1 font-mono text-xs"
             />
-            <span className="text-slate-400">to</span>
+            <span className="text-[var(--text-faint)]">to</span>
             <input
               type="date"
               value={customEnd}
               min={customStart}
               onChange={(e) => setCustomEnd(e.target.value)}
-              className="min-h-9 rounded-lg border border-slate-200 bg-white px-2.5 py-1 font-mono text-xs dark:border-slate-700 dark:bg-slate-900"
+              className="bizora-input min-h-9 px-2.5 py-1 font-mono text-xs"
             />
           </div>
         ) : (
-          <p className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
+          <p className="flex items-center gap-1.5 text-xs text-[var(--text-muted)]">
             <Calendar className="h-3.5 w-3.5" />
             <span className="tabular-nums">
               {dateRange.startDate} to {dateRange.endDate}
@@ -384,53 +384,53 @@ export function ExpensesPage() {
 
       {/* KPI Strip */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
-          <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+        <div className="bizora-card bizora-card-hover p-5">
+          <p className="text-xs font-medium text-[var(--text-muted)]">
             Operating Expenses (Excl. Tax)
           </p>
-          <p className="mt-2 font-mono text-2xl font-semibold tabular-nums text-slate-900 dark:text-slate-100">
+          <p className="mt-2 font-mono text-2xl font-semibold tabular-nums text-[var(--text)]">
             {formatMoney(breakdown.totalAmountExclTax, symbol)}
           </p>
-          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+          <p className="mt-1 text-xs text-[var(--text-muted)]">
             {breakdown.count} {breakdown.count === 1 ? 'entry' : 'entries'} in period
           </p>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
-          <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+        <div className="bizora-card bizora-card-hover p-5">
+          <p className="text-xs font-medium text-[var(--text-muted)]">
             Input Tax on Expense Bills
           </p>
-          <p className="mt-2 font-mono text-2xl font-semibold tabular-nums text-slate-900 dark:text-slate-100">
+          <p className="mt-2 font-mono text-2xl font-semibold tabular-nums text-[var(--text)]">
             {formatMoney(breakdown.totalTaxAmount, symbol)}
           </p>
-          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+          <p className="mt-1 text-xs text-[var(--text-muted)]">
             Total bills incl. tax: {formatMoney(breakdown.totalCashIncludingTax, symbol)}
           </p>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
-          <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+        <div className="bizora-card bizora-card-hover p-5">
+          <p className="text-xs font-medium text-[var(--text-muted)]">
             Paid Salaries Included
           </p>
-          <p className="mt-2 font-mono text-2xl font-semibold tabular-nums text-slate-900 dark:text-slate-100">
+          <p className="mt-2 font-mono text-2xl font-semibold tabular-nums text-[var(--text)]">
             {formatMoney(breakdown.salaryExpenses, symbol)}
           </p>
           <Link
             to="/staff"
-            className="mt-1 inline-block text-xs text-indigo-600 hover:underline dark:text-indigo-400"
+            className="mt-1 inline-block text-xs font-medium text-[#0B3B2E] hover:underline dark:text-[var(--accent)]"
           >
             Managed via Staff & Payroll →
           </Link>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
-          <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+        <div className="bizora-card bizora-card-hover p-5">
+          <p className="text-xs font-medium text-[var(--text-muted)]">
             Unpaid Expense Bills
           </p>
-          <p className="mt-2 font-mono text-2xl font-semibold tabular-nums text-amber-600 dark:text-amber-400">
+          <p className="mt-2 font-mono text-2xl font-semibold tabular-nums text-amber-700 dark:text-[#FFD266]">
             {formatMoney(unpaidInPeriod, symbol)}
           </p>
-          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+          <p className="mt-1 text-xs text-[var(--text-muted)]">
             Accrued expenses pending payout
           </p>
         </div>
@@ -438,31 +438,31 @@ export function ExpensesPage() {
 
       {/* Category Breakdown */}
       {breakdown.items.length > 0 && (
-        <section className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
-          <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+        <section className="bizora-panel p-5">
+          <h2 className="text-sm font-semibold text-[var(--text)]">
             Category breakdown ({dateRange.label})
           </h2>
           <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {breakdown.items.map((item) => (
               <div
                 key={item.categoryName}
-                className="rounded-lg border border-slate-100 bg-slate-50/70 p-3 dark:border-slate-800 dark:bg-slate-950/50"
+                className="rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)] p-3"
               >
                 <div className="flex items-center justify-between text-xs">
-                  <span className="font-medium text-slate-800 dark:text-slate-200">
+                  <span className="font-medium text-[var(--text-soft)]">
                     {item.categoryName}
                   </span>
-                  <span className="font-mono font-semibold tabular-nums text-slate-900 dark:text-slate-100">
+                  <span className="font-mono font-semibold tabular-nums text-[var(--text)]">
                     {formatMoney(item.amount, symbol)}
                   </span>
                 </div>
-                <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
+                <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[var(--border-strong)]">
                   <div
-                    className="h-full rounded-full bg-indigo-600"
+                    className="h-full rounded-full bg-[#0B3B2E] dark:bg-[var(--accent)]"
                     style={{width: `${Math.min(100, item.sharePercent)}%`}}
                   />
                 </div>
-                <p className="mt-1.5 text-[11px] text-slate-500 dark:text-slate-400">
+                <p className="mt-1.5 text-[11px] text-[var(--text-muted)]">
                   {item.sharePercent}% · {item.count} {item.count === 1 ? 'entry' : 'entries'}
                 </p>
               </div>
@@ -472,16 +472,16 @@ export function ExpensesPage() {
       )}
 
       {/* Search & Filter Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="bizora-panel flex flex-wrap items-center justify-between gap-3 p-4">
         <div className="flex flex-1 flex-wrap items-center gap-2.5">
           <div className="relative min-w-56 flex-1 sm:max-w-xs">
-            <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[var(--text-faint)]" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search description, vendor, ref…"
-              className="min-h-10 w-full rounded-lg border border-slate-200 bg-white pr-3 pl-9 text-xs text-slate-900 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+              className="bizora-input min-h-10 w-full pr-3 pl-9 text-xs"
             />
           </div>
 
@@ -489,7 +489,7 @@ export function ExpensesPage() {
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value)}
             aria-label="Filter by category"
-            className="min-h-10 rounded-lg border border-slate-200 bg-white px-3 text-xs text-slate-800 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+            className="bizora-input min-h-10 px-3 text-xs"
           >
             <option value="all">All categories</option>
             {categoryFilterOptions.map((name) => (
@@ -503,7 +503,7 @@ export function ExpensesPage() {
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value as 'all' | ExpensePaymentStatus)}
             aria-label="Filter by payment status"
-            className="min-h-10 rounded-lg border border-slate-200 bg-white px-3 text-xs text-slate-800 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+            className="bizora-input min-h-10 px-3 text-xs"
           >
             <option value="all">All statuses</option>
             <option value="paid">Paid</option>
@@ -511,45 +511,45 @@ export function ExpensesPage() {
           </select>
         </div>
 
-        <label className="flex cursor-pointer items-center gap-2 text-xs font-medium text-slate-600 dark:text-slate-400">
+        <label className="flex cursor-pointer items-center gap-2 text-xs font-medium text-[var(--text-muted)]">
           <input
             type="checkbox"
             checked={showArchived}
             onChange={(e) => setShowArchived(e.target.checked)}
-            className="h-4 w-4 rounded border-slate-300 text-indigo-600"
+            className="h-4 w-4 rounded border-[var(--border-strong)]"
           />
           <span>Show archived</span>
         </label>
       </div>
 
       {/* Expense Ledger Table */}
-      <section className="rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
+      <section className="bizora-panel overflow-hidden">
         {loading ? (
-          <div className="p-10 text-center text-sm text-slate-500">Loading expenses…</div>
+          <div className="p-10 text-center text-sm text-[var(--text-muted)]">Loading expenses…</div>
         ) : filteredExpenses.length === 0 ? (
-          <div className="flex flex-col items-center justify-center px-6 py-14 text-center">
-            <Receipt className="h-8 w-8 text-slate-400" />
-            <p className="mt-3 text-sm font-semibold text-slate-900 dark:text-slate-100">
+          <div className="bizora-empty-state m-4 flex flex-col items-center justify-center px-6 py-14 text-center">
+            <Receipt className="h-8 w-8 text-[var(--text-faint)]" />
+            <p className="mt-3 text-sm font-semibold text-[var(--text)]">
               No expenses found in {dateRange.label}
             </p>
-            <p className="mt-1 max-w-md text-xs text-slate-500 dark:text-slate-400">
+            <p className="mt-1 max-w-md text-xs text-[var(--text-muted)]">
               Record rent, utilities, software, or vendor bills here. Paid salaries from Staff &
               Payroll appear automatically.
             </p>
             <button
               type="button"
               onClick={openCreateModal}
-              className="mt-4 inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700"
+              className="bizora-btn-primary mt-4 inline-flex min-h-9 items-center gap-1.5 px-3.5 py-1.5 text-xs"
             >
               <Plus className="h-3.5 w-3.5" />
               <span>Record Expense</span>
             </button>
           </div>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="bizora-thin-scroll overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-slate-200 text-slate-500 dark:border-slate-800 dark:text-slate-400">
+                <tr className="border-b border-[var(--border)] bg-[var(--surface-subtle)] text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
                   <th className="px-4 py-3 font-medium">Date</th>
                   <th className="px-4 py-3 font-medium">Description & Payee</th>
                   <th className="px-4 py-3 font-medium">Category</th>
@@ -560,65 +560,65 @@ export function ExpensesPage() {
                   <th className="px-4 py-3 text-right font-medium">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+              <tbody className="divide-y divide-[var(--divider-row)]">
                 {filteredExpenses.map((exp) => {
                   const archived = exp.archived_at !== null;
                   return (
                     <tr
                       key={exp.id}
-                      className={`hover:bg-slate-50/70 dark:hover:bg-slate-800/40 ${
+                      className={`transition-colors hover:bg-[var(--accent-soft)] ${
                         archived ? 'opacity-60' : ''
                       }`}
                     >
-                      <td className="px-4 py-3 font-mono tabular-nums text-slate-600 dark:text-slate-400">
+                      <td className="px-4 py-3 font-mono tabular-nums text-[var(--text-muted)]">
                         {exp.expense_date}
                       </td>
                       <td className="px-4 py-3">
-                        <p className="font-medium text-slate-900 dark:text-slate-100">
+                        <p className="font-medium text-[var(--text)]">
                           {exp.description}
                         </p>
-                        <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
+                        <p className="mt-0.5 text-[11px] text-[var(--text-muted)]">
                           {exp.vendor_name || 'No vendor'}
                           {exp.reference_no ? ` · Ref ${exp.reference_no}` : ''}
                         </p>
                       </td>
-                      <td className="px-4 py-3 text-slate-700 dark:text-slate-300">
+                      <td className="px-4 py-3 text-[var(--text-soft)]">
                         <span>{exp.category_name}</span>
                         {exp.is_salary_expense && (
-                          <span className="ml-2 inline-flex items-center gap-1 rounded bg-indigo-50 px-1.5 py-0.5 text-[10px] font-medium text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">
+                          <span className="ml-2 inline-flex items-center gap-1 rounded border border-[var(--accent-border)] bg-[var(--accent-soft)] px-1.5 py-0.5 text-[10px] font-medium text-[#0B3B2E] dark:text-[var(--accent)]">
                             <UserCheck className="h-3 w-3" />
                             Payroll
                           </span>
                         )}
                       </td>
                       <td className="px-4 py-3">
-                        <span className="capitalize text-slate-700 dark:text-slate-300">
+                        <span className="capitalize text-[var(--text-soft)]">
                           {exp.payment_method.replace('_', ' ')}
                         </span>
                         <span
                           className={`ml-2 text-[11px] font-medium ${
                             exp.payment_status === 'paid'
-                              ? 'text-emerald-600 dark:text-emerald-400'
-                              : 'text-amber-600 dark:text-amber-400'
+                              ? 'text-[var(--positive)]'
+                              : 'text-amber-700 dark:text-[#FFD266]'
                           }`}
                         >
                           {exp.payment_status === 'paid' ? 'Paid' : 'Unpaid'}
                         </span>
                       </td>
-                      <td className="px-4 py-3 text-right font-mono tabular-nums text-slate-800 dark:text-slate-200">
+                      <td className="px-4 py-3 text-right font-mono tabular-nums text-[var(--text-soft)]">
                         {formatMoney(exp.amount, symbol)}
                       </td>
-                      <td className="px-4 py-3 text-right font-mono tabular-nums text-slate-500 dark:text-slate-400">
+                      <td className="px-4 py-3 text-right font-mono tabular-nums text-[var(--text-muted)]">
                         {formatMoney(exp.tax_amount, symbol)}
                       </td>
-                      <td className="px-4 py-3 text-right font-mono font-semibold tabular-nums text-slate-900 dark:text-slate-100">
+                      <td className="px-4 py-3 text-right font-mono font-semibold tabular-nums text-[var(--text)]">
                         {formatMoney(exp.total_amount, symbol)}
                       </td>
                       <td className="px-4 py-3 text-right">
                         {exp.is_salary_expense ? (
                           <Link
                             to="/staff"
-                            className="text-xs font-medium text-indigo-600 hover:underline dark:text-indigo-400"
+                            className="text-xs font-medium text-[#0B3B2E] hover:underline dark:text-[var(--accent)]"
                           >
                             View Payroll
                           </Link>
@@ -628,7 +628,7 @@ export function ExpensesPage() {
                               type="button"
                               onClick={() => openEditModal(exp)}
                               aria-label="Edit expense"
-                              className="inline-flex min-h-8 min-w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+                              className="bizora-btn-secondary inline-flex min-h-8 min-w-8 items-center justify-center rounded-lg"
                             >
                               <Edit2 className="h-3.5 w-3.5" />
                             </button>
@@ -636,12 +636,12 @@ export function ExpensesPage() {
                               type="button"
                               onClick={() => setArchiveTarget(exp)}
                               aria-label={archived ? 'Restore expense' : 'Archive expense'}
-                              className="inline-flex min-h-8 min-w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+                              className="bizora-btn-secondary inline-flex min-h-8 min-w-8 items-center justify-center rounded-lg"
                             >
                               {archived ? (
-                                <RotateCcw className="h-3.5 w-3.5 text-emerald-600" />
+                                <RotateCcw className="h-3.5 w-3.5 text-[var(--positive)]" />
                               ) : (
-                                <Archive className="h-3.5 w-3.5 text-rose-600" />
+                                <Archive className="h-3.5 w-3.5 text-[var(--negative)]" />
                               )}
                             </button>
                           </div>
@@ -659,17 +659,17 @@ export function ExpensesPage() {
       {/* Add / Edit Expense Modal */}
       {modalOpen && (
         <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <div className="fixed inset-0 bg-slate-950/50 backdrop-blur-[2px]" onClick={() => !saving && setModalOpen(false)} />
-          <div className="relative z-10 max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-xl dark:border-slate-800 dark:bg-slate-900">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-4 dark:border-slate-800">
-              <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">
+          <div className="bizora-modal-backdrop fixed inset-0" onClick={() => !saving && setModalOpen(false)} />
+          <div className="bizora-modal bizora-thin-scroll relative z-10 max-h-[92vh] w-full max-w-lg overflow-y-auto p-6">
+            <div className="flex items-center justify-between border-b border-[var(--border)] pb-4">
+              <h2 className="text-lg font-semibold text-[var(--text)]">
                 {editingExpense ? 'Edit Expense' : 'Record Operating Expense'}
               </h2>
               <button
                 type="button"
                 onClick={() => setModalOpen(false)}
                 disabled={saving}
-                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
+                className="rounded-lg p-1.5 text-[var(--text-muted)] transition-colors hover:bg-[var(--accent-soft)] hover:text-[var(--text)]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -677,14 +677,14 @@ export function ExpensesPage() {
 
             <form onSubmit={handleSubmit} className="mt-4 space-y-4">
               {formError && (
-                <div className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-300">
+                <div className="rounded-xl border border-rose-500/35 bg-rose-500/10 px-3.5 py-2.5 text-xs font-medium text-[var(--negative)]">
                   {formError}
                 </div>
               )}
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
+                  <label className="mb-1 block text-xs font-medium text-[var(--text-soft)]">
                     Expense Date *
                   </label>
                   <input
@@ -692,17 +692,17 @@ export function ExpensesPage() {
                     required
                     value={expenseDate}
                     onChange={(e) => setExpenseDate(e.target.value)}
-                    className="min-h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm dark:border-slate-700 dark:bg-slate-950"
+                    className="bizora-input min-h-10 w-full px-3 text-sm"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
+                  <label className="mb-1 block text-xs font-medium text-[var(--text-soft)]">
                     Category *
                   </label>
                   <select
                     value={categoryId}
                     onChange={(e) => setCategoryId(e.target.value)}
-                    className="min-h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm dark:border-slate-700 dark:bg-slate-950"
+                    className="bizora-input min-h-10 w-full px-3 text-sm"
                   >
                     {expenseCategories.map((c) => (
                       <option key={c.id} value={c.id}>
@@ -716,7 +716,7 @@ export function ExpensesPage() {
 
               {categoryId === '__custom' && (
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
+                  <label className="mb-1 block text-xs font-medium text-[var(--text-soft)]">
                     Category Name *
                   </label>
                   <input
@@ -726,13 +726,13 @@ export function ExpensesPage() {
                     value={customCategoryName}
                     onChange={(e) => setCustomCategoryName(e.target.value)}
                     placeholder="e.g., Office Rent, Internet, Logistics"
-                    className="min-h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm dark:border-slate-700 dark:bg-slate-950"
+                    className="bizora-input min-h-10 w-full px-3 text-sm"
                   />
                 </div>
               )}
 
               <div>
-                <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
+                <label className="mb-1 block text-xs font-medium text-[var(--text-soft)]">
                   Description *
                 </label>
                 <input
@@ -742,13 +742,13 @@ export function ExpensesPage() {
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="What was this expense for?"
-                  className="min-h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm dark:border-slate-700 dark:bg-slate-950"
+                  className="bizora-input min-h-10 w-full px-3 text-sm"
                 />
               </div>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
+                  <label className="mb-1 block text-xs font-medium text-[var(--text-soft)]">
                     Vendor / Payee
                   </label>
                   <input
@@ -757,11 +757,11 @@ export function ExpensesPage() {
                     value={vendorName}
                     onChange={(e) => setVendorName(e.target.value)}
                     placeholder="Optional payee"
-                    className="min-h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm dark:border-slate-700 dark:bg-slate-950"
+                    className="bizora-input min-h-10 w-full px-3 text-sm"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
+                  <label className="mb-1 block text-xs font-medium text-[var(--text-soft)]">
                     Bill / Reference #
                   </label>
                   <input
@@ -770,14 +770,14 @@ export function ExpensesPage() {
                     value={referenceNo}
                     onChange={(e) => setReferenceNo(e.target.value)}
                     placeholder="Optional bill no."
-                    className="min-h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm dark:border-slate-700 dark:bg-slate-950"
+                    className="bizora-input min-h-10 w-full px-3 text-sm"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
+                  <label className="mb-1 block text-xs font-medium text-[var(--text-soft)]">
                     Amount Excl. Tax ({symbol}) *
                   </label>
                   <input
@@ -787,11 +787,11 @@ export function ExpensesPage() {
                     required
                     value={amount}
                     onChange={(e) => setAmount(e.target.value)}
-                    className="min-h-10 w-full rounded-xl border border-slate-200 bg-white px-3 font-mono text-sm tabular-nums dark:border-slate-700 dark:bg-slate-950"
+                    className="bizora-input min-h-10 w-full px-3 font-mono text-sm tabular-nums"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
+                  <label className="mb-1 block text-xs font-medium text-[var(--text-soft)]">
                     Input GST / Tax ({symbol})
                   </label>
                   <input
@@ -800,27 +800,27 @@ export function ExpensesPage() {
                     min="0"
                     value={taxAmount}
                     onChange={(e) => setTaxAmount(e.target.value)}
-                    className="min-h-10 w-full rounded-xl border border-slate-200 bg-white px-3 font-mono text-sm tabular-nums dark:border-slate-700 dark:bg-slate-950"
+                    className="bizora-input min-h-10 w-full px-3 font-mono text-sm tabular-nums"
                   />
                 </div>
               </div>
 
-              <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs dark:border-slate-800 dark:bg-slate-950">
-                <span className="text-slate-600 dark:text-slate-400">Total Bill Amount</span>
-                <span className="font-mono font-semibold tabular-nums text-slate-900 dark:text-slate-100">
+              <div className="flex items-center justify-between rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)] px-3.5 py-2.5 text-xs">
+                <span className="text-[var(--text-muted)]">Total Bill Amount</span>
+                <span className="font-mono font-semibold tabular-nums text-[var(--text)]">
                   {formatMoney(previewTotal, symbol)}
                 </span>
               </div>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
+                  <label className="mb-1 block text-xs font-medium text-[var(--text-soft)]">
                     Payment Method
                   </label>
                   <select
                     value={paymentMethod}
                     onChange={(e) => setPaymentMethod(e.target.value as PaymentMethod)}
-                    className="min-h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm dark:border-slate-700 dark:bg-slate-950"
+                    className="bizora-input min-h-10 w-full px-3 text-sm"
                   >
                     {PAYMENT_METHODS.map((m) => (
                       <option key={m.value} value={m.value}>
@@ -830,13 +830,13 @@ export function ExpensesPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
+                  <label className="mb-1 block text-xs font-medium text-[var(--text-soft)]">
                     Payment Status
                   </label>
                   <select
                     value={paymentStatus}
                     onChange={(e) => setPaymentStatus(e.target.value as ExpensePaymentStatus)}
-                    className="min-h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm dark:border-slate-700 dark:bg-slate-950"
+                    className="bizora-input min-h-10 w-full px-3 text-sm"
                   >
                     <option value="paid">Paid</option>
                     <option value="unpaid">Unpaid (Payable)</option>
@@ -845,7 +845,7 @@ export function ExpensesPage() {
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
+                <label className="mb-1 block text-xs font-medium text-[var(--text-soft)]">
                   Notes
                 </label>
                 <input
@@ -854,23 +854,23 @@ export function ExpensesPage() {
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   placeholder="Optional internal note"
-                  className="min-h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm dark:border-slate-700 dark:bg-slate-950"
+                  className="bizora-input min-h-10 w-full px-3 text-sm"
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-3 border-t border-slate-100 pt-4 dark:border-slate-800">
+              <div className="flex items-center justify-end gap-3 border-t border-[var(--border)] pt-4">
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
                   disabled={saving}
-                  className="min-h-10 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                  className="bizora-btn-secondary min-h-10 px-4 py-2 text-sm font-medium"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-60"
+                  className="bizora-btn-primary inline-flex min-h-10 items-center gap-2 px-5 py-2 text-sm disabled:opacity-60"
                 >
                   {saving && <Loader2 className="h-4 w-4 animate-spin" />}
                   <span>{editingExpense ? 'Save Changes' : 'Record Expense'}</span>

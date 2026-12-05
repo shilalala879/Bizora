@@ -49,13 +49,13 @@ export function CustomerDetailPage() {
 
   if (!customer) {
     return (
-      <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center dark:border-slate-800 dark:bg-slate-900">
-        <p className="text-sm font-medium text-slate-700 dark:text-slate-300">
+      <div className="bizora-panel p-8 text-center">
+        <p className="text-sm font-medium text-[var(--text-soft)]">
           Customer not found.
         </p>
         <Link
           to="/customers"
-          className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-indigo-600 hover:underline dark:text-indigo-400"
+          className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-[#0B3B2E] hover:underline dark:text-[var(--accent)]"
         >
           <ArrowLeft className="h-4 w-4" />
           Back to Customers
@@ -78,22 +78,22 @@ export function CustomerDetailPage() {
           <button
             type="button"
             onClick={() => navigate('/customers')}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300"
+            className="bizora-btn-secondary inline-flex h-10 w-10 items-center justify-center"
           >
             <ArrowLeft className="h-4 w-4" />
           </button>
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+              <h1 className="text-2xl font-bold tracking-tight text-[var(--text)]">
                 {customer.name}
               </h1>
               {customer.archived_at && (
-                <span className="rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-400">
+                <span className="rounded-md border border-[var(--border)] bg-[var(--surface-subtle)] px-2 py-0.5 text-xs font-medium text-[var(--text-muted)]">
                   Archived
                 </span>
               )}
             </div>
-            <p className="font-mono text-xs text-slate-500 dark:text-slate-400">
+            <p className="font-mono text-xs text-[var(--text-muted)]">
               {customer.customer_code}
             </p>
           </div>
@@ -103,7 +103,7 @@ export function CustomerDetailPage() {
           <button
             type="button"
             onClick={() => setEditOpen(true)}
-            className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+            className="bizora-btn-secondary inline-flex min-h-10 items-center gap-2 px-4 py-2 text-sm font-medium"
           >
             <Edit3 className="h-4 w-4" />
             Edit
@@ -111,14 +111,14 @@ export function CustomerDetailPage() {
           <button
             type="button"
             onClick={() => setPayOpen(true)}
-            className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-2 text-sm font-medium text-indigo-700 hover:bg-indigo-100 dark:border-indigo-900/60 dark:bg-indigo-950/60 dark:text-indigo-300"
+            className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-[var(--accent-border)] bg-[var(--accent-soft)] px-4 py-2 text-sm font-medium text-[#0B3B2E] transition-opacity hover:opacity-90 dark:text-[var(--accent)]"
           >
             <CreditCard className="h-4 w-4" />
             Record Payment
           </button>
           <Link
             to={`/sales/new?customerId=${customer.id}`}
-            className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
+            className="bizora-btn-primary inline-flex min-h-10 items-center gap-2 px-4 py-2 text-sm"
           >
             <Plus className="h-4 w-4" />
             New Sale
@@ -128,76 +128,76 @@ export function CustomerDetailPage() {
 
       {/* Info & Derived Balance */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 lg:col-span-2 dark:border-slate-800 dark:bg-slate-900">
-          <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+        <div className="bizora-panel p-5 lg:col-span-2">
+          <h2 className="text-sm font-semibold text-[var(--text)]">
             Customer Details
           </h2>
           <dl className="mt-4 grid grid-cols-1 gap-4 text-sm sm:grid-cols-2">
             <div>
-              <dt className="text-xs text-slate-500">Phone</dt>
-              <dd className="mt-0.5 font-medium text-slate-900 dark:text-slate-100">
+              <dt className="text-xs text-[var(--text-muted)]">Phone</dt>
+              <dd className="mt-0.5 font-medium text-[var(--text)]">
                 {customer.phone || '—'}
               </dd>
             </div>
             <div>
-              <dt className="text-xs text-slate-500">Email</dt>
-              <dd className="mt-0.5 font-medium text-slate-900 dark:text-slate-100">
+              <dt className="text-xs text-[var(--text-muted)]">Email</dt>
+              <dd className="mt-0.5 font-medium text-[var(--text)]">
                 {customer.email || '—'}
               </dd>
             </div>
             <div>
-              <dt className="text-xs text-slate-500">State</dt>
-              <dd className="mt-0.5 font-medium text-slate-900 dark:text-slate-100">
+              <dt className="text-xs text-[var(--text-muted)]">State</dt>
+              <dd className="mt-0.5 font-medium text-[var(--text)]">
                 {getStateLabel(customer.state_code)}
               </dd>
             </div>
             <div>
-              <dt className="text-xs text-slate-500">GSTIN</dt>
-              <dd className="mt-0.5 font-mono font-medium text-slate-900 dark:text-slate-100">
+              <dt className="text-xs text-[var(--text-muted)]">GSTIN</dt>
+              <dd className="mt-0.5 font-mono font-medium text-[var(--text)]">
                 {customer.gstin || '—'}
               </dd>
             </div>
             <div className="sm:col-span-2">
-              <dt className="text-xs text-slate-500">Address</dt>
-              <dd className="mt-0.5 font-medium text-slate-900 dark:text-slate-100">
+              <dt className="text-xs text-[var(--text-muted)]">Address</dt>
+              <dd className="mt-0.5 font-medium text-[var(--text)]">
                 {customer.address || '—'}
               </dd>
             </div>
           </dl>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
-          <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+        <div className="bizora-panel p-5">
+          <p className="text-xs font-medium text-[var(--text-muted)]">
             Derived Account Balance
           </p>
           <p
             className={`mt-2 font-mono text-3xl font-bold tabular-nums ${
               outstanding > 0
-                ? 'text-amber-600 dark:text-amber-400'
+                ? 'text-amber-700 dark:text-[#FFD266]'
                 : outstanding < 0
-                  ? 'text-emerald-600 dark:text-emerald-400'
-                  : 'text-slate-900 dark:text-slate-100'
+                  ? 'text-[var(--positive)]'
+                  : 'text-[var(--text)]'
             }`}
           >
             {formatMoney(Math.abs(outstanding), sym)}
           </p>
-          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+          <p className="mt-1 text-xs text-[var(--text-muted)]">
             {outstanding > 0
               ? 'Outstanding receivable from confirmed invoices'
               : outstanding < 0
                 ? 'Customer credit / advance available'
                 : 'Account fully settled'}
           </p>
-          <div className="mt-4 border-t border-slate-100 pt-3 text-xs text-slate-500 dark:border-slate-800">
+          <div className="mt-4 border-t border-[var(--border)] pt-3 text-xs text-[var(--text-muted)]">
             <div className="flex justify-between">
               <span>Invoices</span>
-              <span className="font-mono font-semibold text-slate-800 dark:text-slate-200">
+              <span className="font-mono font-semibold text-[var(--text)]">
                 {customerSales.length}
               </span>
             </div>
             <div className="mt-1 flex justify-between">
               <span>Returns</span>
-              <span className="font-mono font-semibold text-slate-800 dark:text-slate-200">
+              <span className="font-mono font-semibold text-[var(--text)]">
                 {customerReturns.length}
               </span>
             </div>
@@ -206,21 +206,21 @@ export function CustomerDetailPage() {
       </div>
 
       {/* Invoices Table */}
-      <div className="rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
-        <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4 dark:border-slate-800">
-          <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+      <div className="bizora-panel overflow-hidden">
+        <div className="flex items-center justify-between border-b border-[var(--border)] px-5 py-4">
+          <h2 className="text-sm font-semibold text-[var(--text)]">
             Sales & Invoices
           </h2>
         </div>
         {customerSales.length === 0 ? (
-          <div className="px-6 py-10 text-center text-sm text-slate-500 dark:text-slate-400">
-            <ReceiptText className="mx-auto mb-2 h-8 w-8 text-slate-300 dark:text-slate-600" />
+          <div className="px-6 py-10 text-center text-sm text-[var(--text-muted)]">
+            <ReceiptText className="mx-auto mb-2 h-8 w-8 text-[var(--text-faint)]" />
             No sales recorded for this customer yet.
           </div>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="bizora-thin-scroll overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-slate-100 bg-slate-50/70 text-xs uppercase text-slate-500 dark:border-slate-800 dark:bg-slate-950/60">
+              <thead className="border-b border-[var(--border)] bg-[var(--surface-subtle)] text-xs uppercase text-[var(--text-muted)]">
                 <tr>
                   <th className="px-4 py-2.5">Invoice #</th>
                   <th className="px-4 py-2.5">Date</th>
@@ -229,7 +229,7 @@ export function CustomerDetailPage() {
                   <th className="px-4 py-2.5 text-right">Due</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+              <tbody className="divide-y divide-[var(--divider-row)]">
                 {customerSales.map((s) => {
                   const due =
                     s.status === 'confirmed'
@@ -240,25 +240,25 @@ export function CustomerDetailPage() {
                         )
                       : 0;
                   return (
-                    <tr key={s.id} className="hover:bg-slate-50/60 dark:hover:bg-slate-800/40">
+                    <tr key={s.id} className="transition-colors hover:bg-[var(--accent-soft)]">
                       <td className="px-4 py-3 font-mono text-xs">
                         <Link
                           to={`/sales/${s.id}`}
-                          className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
+                          className="font-semibold text-[#0B3B2E] hover:underline dark:text-[var(--accent)]"
                         >
                           {s.invoice_number ?? 'DRAFT'}
                         </Link>
                       </td>
-                      <td className="px-4 py-3 text-xs text-slate-600 dark:text-slate-300">
+                      <td className="px-4 py-3 text-xs text-[var(--text-soft)]">
                         {s.sale_date}
                       </td>
-                      <td className="px-4 py-3 text-xs uppercase text-slate-600 dark:text-slate-300">
+                      <td className="px-4 py-3 text-xs uppercase text-[var(--text-soft)]">
                         {s.status} · {s.payment_status}
                       </td>
-                      <td className="px-4 py-3 text-right font-mono tabular-nums text-slate-900 dark:text-slate-100">
+                      <td className="px-4 py-3 text-right font-mono tabular-nums text-[var(--text)]">
                         {formatMoney(s.grand_total, sym)}
                       </td>
-                      <td className="px-4 py-3 text-right font-mono tabular-nums text-amber-600 dark:text-amber-400">
+                      <td className="px-4 py-3 text-right font-mono tabular-nums text-amber-700 dark:text-[#FFD266]">
                         {formatMoney(due, sym)}
                       </td>
                     </tr>
@@ -271,20 +271,20 @@ export function CustomerDetailPage() {
       </div>
 
       {/* Payment Ledger */}
-      <div className="rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
-        <div className="border-b border-slate-100 px-5 py-4 dark:border-slate-800">
-          <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+      <div className="bizora-panel overflow-hidden">
+        <div className="border-b border-[var(--border)] px-5 py-4">
+          <h2 className="text-sm font-semibold text-[var(--text)]">
             Payment & Refund History
           </h2>
         </div>
         {customerPayments.length === 0 ? (
-          <div className="px-6 py-8 text-center text-sm text-slate-500 dark:text-slate-400">
+          <div className="px-6 py-8 text-center text-sm text-[var(--text-muted)]">
             No payments recorded yet.
           </div>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="bizora-thin-scroll overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-slate-100 bg-slate-50/70 text-xs uppercase text-slate-500 dark:border-slate-800 dark:bg-slate-950/60">
+              <thead className="border-b border-[var(--border)] bg-[var(--surface-subtle)] text-xs uppercase text-[var(--text-muted)]">
                 <tr>
                   <th className="px-4 py-2.5">Date</th>
                   <th className="px-4 py-2.5">Type</th>
@@ -293,26 +293,26 @@ export function CustomerDetailPage() {
                   <th className="px-4 py-2.5 text-right">Amount</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+              <tbody className="divide-y divide-[var(--divider-row)]">
                 {customerPayments.map((p) => (
                   <tr key={p.id}>
-                    <td className="px-4 py-3 text-xs text-slate-600 dark:text-slate-300">
+                    <td className="px-4 py-3 text-xs text-[var(--text-soft)]">
                       {p.payment_date}
                     </td>
-                    <td className="px-4 py-3 text-xs font-medium text-slate-800 dark:text-slate-200">
+                    <td className="px-4 py-3 text-xs font-medium text-[var(--text)]">
                       {p.is_refund
                         ? 'Refund Paid'
                         : p.is_advance_or_credit
                           ? 'Credit / Advance'
                           : 'Invoice Receipt'}
                     </td>
-                    <td className="px-4 py-3 text-xs uppercase text-slate-500">{p.method}</td>
-                    <td className="px-4 py-3 text-xs text-slate-500">{p.notes || '—'}</td>
+                    <td className="px-4 py-3 text-xs uppercase text-[var(--text-muted)]">{p.method}</td>
+                    <td className="px-4 py-3 text-xs text-[var(--text-muted)]">{p.notes || '—'}</td>
                     <td
                       className={`px-4 py-3 text-right font-mono font-semibold tabular-nums ${
                         p.is_refund
-                          ? 'text-rose-600 dark:text-rose-400'
-                          : 'text-emerald-600 dark:text-emerald-400'
+                          ? 'text-[var(--negative)]'
+                          : 'text-[var(--positive)]'
                       }`}
                     >
                       {p.is_refund ? '-' : '+'}

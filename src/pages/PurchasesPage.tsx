@@ -78,10 +78,10 @@ export function PurchasesPage() {
     <div className="space-y-6">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+          <h1 className="text-2xl font-bold tracking-tight text-[var(--text)]">
             Purchases & Stock Receipts
           </h1>
-          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+          <p className="mt-1 text-sm text-[var(--text-muted)]">
             Create purchase orders, receive partial or full stock (updates WAC & inventory), and
             track supplier bills.
           </p>
@@ -90,14 +90,14 @@ export function PurchasesPage() {
         <div className="flex flex-wrap gap-2">
           <Link
             to="/sales"
-            className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+            className="bizora-btn-secondary inline-flex min-h-10 items-center justify-center gap-2 px-4 py-2 text-sm font-medium"
           >
             <ReceiptText className="h-4 w-4" />
             Sales
           </Link>
           <Link
             to="/purchases/new"
-            className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-indigo-700"
+            className="bizora-btn-primary inline-flex min-h-10 items-center justify-center gap-2 px-4 py-2 text-sm"
           >
             <Plus className="h-4 w-4" />
             New Purchase
@@ -106,43 +106,43 @@ export function PurchasesPage() {
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-4">
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
-          <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+        <div className="bizora-card p-4">
+          <p className="text-xs font-medium text-[var(--text-muted)]">
             Active Purchase Orders
           </p>
-          <p className="mt-1 font-mono text-2xl font-bold tabular-nums text-slate-900 dark:text-slate-100">
+          <p className="mt-1 font-mono text-2xl font-bold tabular-nums text-[var(--text)]">
             {summary.activeCount}
           </p>
         </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
-          <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+        <div className="bizora-card p-4">
+          <p className="text-xs font-medium text-[var(--text-muted)]">
             Total Purchased (Inventory Asset)
           </p>
-          <p className="mt-1 font-mono text-2xl font-bold tabular-nums text-slate-900 dark:text-slate-100">
+          <p className="mt-1 font-mono text-2xl font-bold tabular-nums text-[var(--text)]">
             {formatMoney(summary.totalBilled, sym)}
           </p>
         </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
-          <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+        <div className="bizora-card p-4">
+          <p className="text-xs font-medium text-[var(--text-muted)]">
             Pending Payable
           </p>
-          <p className="mt-1 font-mono text-2xl font-bold tabular-nums text-rose-600 dark:text-rose-400">
+          <p className="mt-1 font-mono text-2xl font-bold tabular-nums text-[var(--negative)]">
             {formatMoney(summary.pendingPayable, sym)}
           </p>
         </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
-          <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+        <div className="bizora-card p-4">
+          <p className="text-xs font-medium text-[var(--text-muted)]">
             Awaiting Stock Receipt
           </p>
-          <p className="mt-1 font-mono text-2xl font-bold tabular-nums text-indigo-600 dark:text-indigo-400">
+          <p className="mt-1 font-mono text-2xl font-bold tabular-nums text-[#0B3B2E] dark:text-[var(--accent)]">
             {summary.awaitingReceipt}
           </p>
         </div>
       </div>
 
-      <div className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 sm:flex-row sm:items-center dark:border-slate-800 dark:bg-slate-900">
+      <div className="bizora-panel flex flex-col gap-3 p-4 sm:flex-row sm:items-center">
         <div className="relative flex-1">
-          <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[var(--text-faint)]" />
           <input
             type="text"
             value={search}
@@ -151,7 +151,7 @@ export function PurchasesPage() {
               setPage(1);
             }}
             placeholder="Search by PO #, supplier, or supplier invoice #…"
-            className="min-h-10 w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pr-3 pl-9 text-sm text-slate-900 focus:border-indigo-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+            className="bizora-input min-h-10 w-full py-2 pr-3 pl-9 text-sm"
           />
         </div>
         <div className="flex flex-wrap gap-2">
@@ -161,7 +161,7 @@ export function PurchasesPage() {
               setStatusFilter(e.target.value as PurchaseStatus | 'all');
               setPage(1);
             }}
-            className="min-h-10 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200"
+            className="bizora-input min-h-10 px-3 py-2 text-sm"
           >
             <option value="all">All Statuses</option>
             <option value="draft">Draft</option>
@@ -176,7 +176,7 @@ export function PurchasesPage() {
               setPaymentFilter(e.target.value as PaymentStatus | 'all');
               setPage(1);
             }}
-            className="min-h-10 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200"
+            className="bizora-input min-h-10 px-3 py-2 text-sm"
           >
             <option value="all">All Payment States</option>
             <option value="unpaid">Unpaid</option>
@@ -187,20 +187,20 @@ export function PurchasesPage() {
       </div>
 
       {paged.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-slate-200 bg-white px-6 py-14 text-center dark:border-slate-800 dark:bg-slate-900">
-          <PackageCheck className="mx-auto h-10 w-10 text-slate-300 dark:text-slate-600" />
-          <h3 className="mt-3 text-base font-semibold text-slate-900 dark:text-slate-100">
+        <div className="bizora-empty-state px-6 py-14 text-center">
+          <PackageCheck className="mx-auto h-10 w-10 text-[var(--text-faint)]" />
+          <h3 className="mt-3 text-base font-semibold text-[var(--text)]">
             No purchases found
           </h3>
-          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+          <p className="mt-1 text-sm text-[var(--text-muted)]">
             Create a purchase order to receive stock from suppliers and update product WAC.
           </p>
         </div>
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
-          <div className="hidden overflow-x-auto md:block">
+        <div className="bizora-panel overflow-hidden">
+          <div className="bizora-thin-scroll hidden overflow-x-auto md:block">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-slate-100 bg-slate-50/80 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-400">
+              <thead className="border-b border-[var(--border)] bg-[var(--surface-subtle)] text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
                 <tr>
                   <th className="px-4 py-3">PO #</th>
                   <th className="px-4 py-3">Date</th>
@@ -211,7 +211,7 @@ export function PurchasesPage() {
                   <th className="px-4 py-3 text-right">Due</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+              <tbody className="divide-y divide-[var(--divider-row)]">
                 {paged.map((p) => {
                   const due =
                     p.status === 'ordered' ||
@@ -226,56 +226,56 @@ export function PurchasesPage() {
                   return (
                     <tr
                       key={p.id}
-                      className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40"
+                      className="transition-colors hover:bg-[var(--accent-soft)]"
                     >
                       <td className="px-4 py-3.5 font-mono text-xs">
                         <Link
                           to={`/purchases/${p.id}`}
-                          className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
+                          className="font-semibold text-[#0B3B2E] hover:underline dark:text-[var(--accent)]"
                         >
                           {p.purchase_number ?? 'DRAFT'}
                         </Link>
                       </td>
-                      <td className="px-4 py-3.5 text-xs text-slate-600 dark:text-slate-300">
+                      <td className="px-4 py-3.5 text-xs text-[var(--text-soft)]">
                         {p.purchase_date}
                       </td>
-                      <td className="px-4 py-3.5 font-medium text-slate-900 dark:text-slate-100">
+                      <td className="px-4 py-3.5 font-medium text-[var(--text)]">
                         <Link
                           to={`/suppliers/${p.supplier_id}`}
-                          className="hover:text-indigo-600 hover:underline dark:hover:text-indigo-400"
+                          className="hover:text-[#0B3B2E] hover:underline dark:hover:text-[var(--accent)]"
                         >
                           {p.supplier_name}
                         </Link>
                         {p.supplier_invoice_no && (
-                          <span className="block font-mono text-[11px] text-slate-400">
+                          <span className="block font-mono text-[11px] text-[var(--text-faint)]">
                             Bill: {p.supplier_invoice_no}
                           </span>
                         )}
                       </td>
                       <td className="px-4 py-3.5">
                         <span
-                          className={`inline-flex rounded-md px-2 py-0.5 text-[11px] font-semibold uppercase ${
+                          className={`inline-flex rounded-md border px-2 py-0.5 text-[11px] font-semibold uppercase ${
                             p.status === 'received'
-                              ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
+                              ? 'border-[var(--accent-border)] bg-[var(--accent-soft)] text-[#0B3B2E] dark:text-[var(--accent)]'
                               : p.status === 'partially_received'
-                                ? 'bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300'
+                                ? 'border-amber-500/35 bg-amber-500/15 text-amber-800 dark:text-[#FFD266]'
                                 : p.status === 'ordered'
-                                  ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300'
+                                  ? 'border-teal-500/35 bg-teal-500/15 text-[#0F766E] dark:text-[#5EEAD4]'
                                   : p.status === 'cancelled'
-                                    ? 'bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300'
-                                    : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'
+                                    ? 'border-rose-500/35 bg-rose-500/15 text-[var(--negative)]'
+                                    : 'border-[var(--border)] bg-[var(--surface-subtle)] text-[var(--text-muted)]'
                           }`}
                         >
                           {p.status.replace('_', ' ')}
                         </span>
                       </td>
-                      <td className="px-4 py-3.5 text-xs uppercase text-slate-600 dark:text-slate-300">
+                      <td className="px-4 py-3.5 text-xs uppercase text-[var(--text-soft)]">
                         {p.payment_status}
                       </td>
-                      <td className="px-4 py-3.5 text-right font-mono font-semibold tabular-nums text-slate-900 dark:text-slate-100">
+                      <td className="px-4 py-3.5 text-right font-mono font-semibold tabular-nums text-[var(--text)]">
                         {formatMoney(p.grand_total, sym)}
                       </td>
-                      <td className="px-4 py-3.5 text-right font-mono tabular-nums text-rose-600 dark:text-rose-400">
+                      <td className="px-4 py-3.5 text-right font-mono tabular-nums text-[var(--negative)]">
                         {formatMoney(due, sym)}
                       </td>
                     </tr>
@@ -285,7 +285,7 @@ export function PurchasesPage() {
             </table>
           </div>
 
-          <div className="divide-y divide-slate-100 md:hidden dark:divide-slate-800">
+          <div className="divide-y divide-[var(--divider-row)] md:hidden">
             {paged.map((p) => {
               const due =
                 p.status === 'ordered' ||
@@ -298,24 +298,24 @@ export function PurchasesPage() {
                     )
                   : 0;
               return (
-                <Link key={p.id} to={`/purchases/${p.id}`} className="block space-y-1.5 p-4">
+                <Link key={p.id} to={`/purchases/${p.id}`} className="block space-y-1.5 p-4 transition-colors hover:bg-[var(--accent-soft)]">
                   <div className="flex items-center justify-between">
-                    <span className="font-mono text-xs font-semibold text-indigo-600 dark:text-indigo-400">
+                    <span className="font-mono text-xs font-semibold text-[#0B3B2E] dark:text-[var(--accent)]">
                       {p.purchase_number ?? 'DRAFT'}
                     </span>
-                    <span className="text-[11px] uppercase text-slate-500">
+                    <span className="text-[11px] uppercase text-[var(--text-muted)]">
                       {p.status.replace('_', ' ')}
                     </span>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="font-medium text-slate-900 dark:text-slate-100">
+                    <span className="font-medium text-[var(--text)]">
                       {p.supplier_name}
                     </span>
-                    <span className="font-mono font-semibold tabular-nums text-slate-900 dark:text-slate-100">
+                    <span className="font-mono font-semibold tabular-nums text-[var(--text)]">
                       {formatMoney(p.grand_total, sym)}
                     </span>
                   </div>
-                  <div className="flex items-center justify-between text-xs text-slate-500">
+                  <div className="flex items-center justify-between text-xs text-[var(--text-muted)]">
                     <span>{p.purchase_date}</span>
                     <span>Due: {formatMoney(due, sym)}</span>
                   </div>
@@ -325,7 +325,7 @@ export function PurchasesPage() {
           </div>
 
           {totalPages > 1 && (
-            <div className="flex items-center justify-between border-t border-slate-100 px-4 py-3 text-xs text-slate-500 dark:border-slate-800">
+            <div className="flex items-center justify-between border-t border-[var(--border)] px-4 py-3 text-xs text-[var(--text-muted)]">
               <span>
                 Page {currentPage} of {totalPages} ({filtered.length} purchases)
               </span>
@@ -334,7 +334,7 @@ export function PurchasesPage() {
                   type="button"
                   disabled={currentPage <= 1}
                   onClick={() => setPage((p) => Math.max(1, p - 1))}
-                  className="rounded-lg border border-slate-200 p-1.5 disabled:opacity-40 dark:border-slate-700"
+                  className="bizora-btn-secondary rounded-lg p-1.5"
                 >
                   <ChevronLeft className="h-4 w-4" />
                 </button>
@@ -342,7 +342,7 @@ export function PurchasesPage() {
                   type="button"
                   disabled={currentPage >= totalPages}
                   onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                  className="rounded-lg border border-slate-200 p-1.5 disabled:opacity-40 dark:border-slate-700"
+                  className="bizora-btn-secondary rounded-lg p-1.5"
                 >
                   <ChevronRight className="h-4 w-4" />
                 </button>

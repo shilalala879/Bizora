@@ -115,3 +115,142 @@ test('migration SQL enforces idempotency, owner_id defaults, and RLS without har
   assert.match(sql, /CREATE POLICY business_settings_select_own/i);
   assert.doesNotMatch(sql, /CREATE POLICY businesses_delete/i);
 });
+
+test('dashboardMetrics computes live cashflow buckets, breakdowns, and empty health score accurately', async () => {
+  const {
+    buildIncomeBreakdown,
+    buildMonthlyCashflowSeries,
+    computeBusinessHealthScore,
+    computePercentDelta,
+  } = await import('../src/lib/dashboardMetrics.ts');
+
+  assert.equal(computePercentDelta(120, 100), 20);
+  assert.equal(computePercentDelta(80, 100), -20);
+  assert.equal(computePercentDelta(100, 0), null);
+
+  const emptySeries = buildMonthlyCashflowSeries({
+    year: 2026,
+    payments: [],
+    expenses: [],
+    sales: [],
+  });
+  assert.equal(emptySeries.hasAnyData, false);
+  assert.equal(emptySeries.points.length, 12);
+  assert.equal(emptySeries.totalBalance, 0);
+
+  const populatedSeries = buildMonthlyCashflowSeries({
+    year: 2026,
+    payments: [
+      {
+        id: 'p1',
+        business_id: 'b1',
+        owner_id: 'u1',
+        sale_id: 's1',
+        purchase_id: null,
+        party_type: 'customer',
+        party_id: 'c1',
+        party_name: 'Mehta Store',
+        direction: 'received',
+        is_refund: false,
+        is_advance_or_credit: false,
+        amount: 25000,
+        payment_date: '2026-04-10',
+        method: 'upi',
+        reference_no: null,
+        notes: null,
+        created_by: 'u1',
+        created_at: '2026-04-10T10:00:00Z',
+      },
+    ],
+    expenses: [
+      {
+        id: 'e1',
+        business_id: 'b1',
+        owner_id: 'u1',
+        category_id: null,
+        category_name: 'Rent',
+        vendor_name: 'Landlord',
+        expense_date: '2026-04-05',
+        description: 'Shop rent',
+        amount: 10000,
+        tax_amount: 0,
+        total_amount: 10000,
+        payment_status: 'paid',
+        payment_method: 'bank_transfer',
+        reference_no: null,
+        is_salary_expense: false,
+        salary_record_id: null,
+        notes: null,
+        archived_at: null,
+        created_by: 'u1',
+        created_at: '2026-04-05T09:00:00Z',
+        updated_at: '2026-04-05T09:00:00Z',
+      },
+    ],
+    sales: [],
+  });
+  assert.equal(populatedSeries.hasAnyData, true);
+  assert.equal(populatedSeries.points[3].month, 'Apr');
+  assert.equal(populatedSeries.points[3].income, 25000);
+  assert.equal(populatedSeries.points[3].expense, -10000);
+  assert.equal(populatedSeries.totalBalance, 15000);
+
+  const income = buildIncomeBreakdown({
+    sales: [
+      {
+        id: 's1',
+        business_id: 'b1',
+        owner_id: 'u1',
+        invoice_number: 'INV-1',
+        fy_label: 'FY26-27',
+        customer_id: 'c1',
+        customer_name: 'Mehta Store',
+        customer_state_code: null,
+        customer_gstin: null,
+        sale_date: '2026-04-10',
+        status: 'confirmed',
+        payment_status: 'paid',
+        gst_applied: false,
+        tax_mode: 'none',
+        invoice_discount_type: 'none',
+        invoice_discount_value: 0,
+        subtotal: 25000,
+        discount_total: 0,
+        tax_total: 0,
+        cgst_total: 0,
+        sgst_total: 0,
+        igst_total: 0,
+        grand_total: 25000,
+        amount_paid: 25000,
+        credited_refund_total: 0,
+        notes: null,
+        confirmed_at: '2026-04-10T10:00:00Z',
+        cancelled_at: null,
+        created_by: 'u1',
+        created_at: '2026-04-10T10:00:00Z',
+        updated_at: '2026-04-10T10:00:00Z',
+      },
+    ],
+    saleItems: [],
+    startDate: '2026-04-01',
+    endDate: '2026-04-30',
+  });
+  assert.equal(income.total, 25000);
+  assert.equal(income.items.length, 1);
+
+  const emptyHealth = computeBusinessHealthScore({
+    products: [],
+    sales: [],
+    saleItems: [],
+    saleReturns: [],
+    saleReturnItems: [],
+    purchases: [],
+    purchaseReturns: [],
+    expenses: [],
+    salaryRecords: [],
+    startDate: '2026-04-01',
+    endDate: '2026-04-30',
+  });
+  assert.equal(emptyHealth.hasData, false);
+  assert.equal(emptyHealth.score, null);
+});

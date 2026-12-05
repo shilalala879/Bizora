@@ -8,9 +8,10 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from 'react';
-import {Link} from 'react-router-dom';
+import {Link, useLocation, useNavigate} from 'react-router-dom';
 import {
   AlertTriangle,
+  ArrowLeft,
   ArrowUp,
   BarChart3,
   Boxes,
@@ -35,6 +36,10 @@ import {useAuth} from '../contexts/AuthContext';
 import {useBusiness} from '../contexts/BusinessContext';
 import {useToast} from '../contexts/ToastContext';
 import {formatDateTimeIST, formatMoney} from '../lib/inventoryMath';
+import {
+  getBrowserHistoryIdx,
+  resolveIntelligenceBackTarget,
+} from '../lib/intelligenceNavigation';
 import type {
   BizoraContextSnapshot,
   IntelligenceChatMessage,
@@ -48,8 +53,10 @@ import {
   deriveConversationTitle,
   fetchIntelligenceOverview,
   loadIntelligenceConversations,
+  loadIntelligenceSessionState,
   normalizeClientIntelligenceError,
   saveIntelligenceConversations,
+  saveIntelligenceSessionState,
   streamIntelligenceChat,
   type IntelligenceModelInfo,
 } from '../lib/intelligenceService';
@@ -110,7 +117,7 @@ function renderInlineFormatting(text: string): ReactNode[] {
   return tokens.map((part, idx) => {
     if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
       return (
-        <strong key={idx} className="font-semibold text-slate-900 dark:text-white">
+        <strong key={idx} className="font-semibold text-[#0F1F1A] dark:text-white">
           {part.slice(2, -2)}
         </strong>
       );
@@ -119,7 +126,7 @@ function renderInlineFormatting(text: string): ReactNode[] {
       return (
         <code
           key={idx}
-          className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[0.85em] text-indigo-700 dark:bg-slate-800 dark:text-cyan-300"
+          className="rounded bg-[#0B3B2E]/10 px-1.5 py-0.5 font-mono text-[0.85em] text-[#0B3B2E] dark:bg-[rgba(132,224,26,0.14)] dark:text-[#84E01A]"
         >
           {part.slice(1, -1)}
         </code>
@@ -147,7 +154,7 @@ function SafeMarkdown({content}: {content: string}) {
       blocks.push(
         <h4
           key={`h3-${i}`}
-          className="mt-3 text-sm font-semibold text-slate-900 first:mt-0 dark:text-slate-100"
+          className="mt-3 text-sm font-semibold text-[#0F1F1A] first:mt-0 dark:text-white"
         >
           {renderInlineFormatting(trimmed.slice(4))}
         </h4>
@@ -160,7 +167,7 @@ function SafeMarkdown({content}: {content: string}) {
       blocks.push(
         <h3
           key={`h2-${i}`}
-          className="mt-4 font-display text-[15px] font-bold text-slate-900 first:mt-0 dark:text-white"
+          className="mt-4 font-display text-[15px] font-bold text-[#0F1F1A] first:mt-0 dark:text-white"
         >
           {renderInlineFormatting(trimmed.slice(3))}
         </h3>
@@ -173,7 +180,7 @@ function SafeMarkdown({content}: {content: string}) {
       blocks.push(
         <h2
           key={`h1-${i}`}
-          className="mt-4 font-display text-base font-bold text-slate-900 first:mt-0 dark:text-white"
+          className="mt-4 font-display text-base font-bold text-[#0F1F1A] first:mt-0 dark:text-white"
         >
           {renderInlineFormatting(trimmed.slice(2))}
         </h2>
@@ -191,7 +198,7 @@ function SafeMarkdown({content}: {content: string}) {
       blocks.push(
         <ul
           key={`ul-${i}`}
-          className="my-2 list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-slate-700 dark:text-slate-200"
+          className="my-2 list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-[#0F1F1A]/90 dark:text-[#CFE0D8]"
         >
           {items.map((item, idx) => (
             <li key={idx}>{renderInlineFormatting(item)}</li>
@@ -210,7 +217,7 @@ function SafeMarkdown({content}: {content: string}) {
       blocks.push(
         <ol
           key={`ol-${i}`}
-          className="my-2 list-decimal space-y-1.5 pl-5 text-sm leading-relaxed text-slate-700 dark:text-slate-200"
+          className="my-2 list-decimal space-y-1.5 pl-5 text-sm leading-relaxed text-[#0F1F1A]/90 dark:text-[#CFE0D8]"
         >
           {items.map((item, idx) => (
             <li key={idx}>{renderInlineFormatting(item)}</li>
@@ -232,7 +239,7 @@ function SafeMarkdown({content}: {content: string}) {
       i += 1;
     }
     blocks.push(
-      <p key={`p-${i}`} className="my-2 text-sm leading-relaxed text-slate-700 first:mt-0 dark:text-slate-200">
+      <p key={`p-${i}`} className="my-2 text-sm leading-relaxed text-[#0F1F1A]/90 first:mt-0 dark:text-[#CFE0D8]">
         {renderInlineFormatting(paraLines.join(' '))}
       </p>
     );
@@ -242,6 +249,8 @@ function SafeMarkdown({content}: {content: string}) {
 }
 
 export function IntelligencePage() {
+  const location = useLocation();
+  const navigate = useNavigate();
   const {user} = useAuth();
   const {selectedBusiness} = useBusiness();
   const {addToast} = useToast();
@@ -272,39 +281,94 @@ export function IntelligencePage() {
 
   const abortRef = useRef<AbortController | null>(null);
   const requestInFlightRef = useRef<boolean>(false);
+  const hydratedWorkspaceKeyRef = useRef<string | null>(null);
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
 
-  // Load business-scoped conversations when user or active business changes
+  const backTarget = useMemo(
+    () =>
+      resolveIntelligenceBackTarget({
+        locationState: location.state,
+        historyIdx: getBrowserHistoryIdx(),
+      }),
+    [location.state]
+  );
+
+  const handleBackNavigation = useCallback(() => {
+    if (backTarget.useHistoryBack) {
+      navigate(-1);
+      return;
+    }
+    navigate(backTarget.targetPath);
+  }, [backTarget, navigate]);
+
+  // Load business-scoped conversations and session context when user or active business changes
   useEffect(() => {
     abortRef.current?.abort();
     requestInFlightRef.current = false;
     setIsStreaming(false);
 
     if (!uid || !businessId) {
+      hydratedWorkspaceKeyRef.current = null;
       setConversations([]);
       setActiveConversationId(null);
       return;
     }
 
     const loaded = loadIntelligenceConversations(uid, businessId);
+    const savedSession = loadIntelligenceSessionState(uid, businessId);
+    const nextPeriod = savedSession?.period ?? 'this_month';
+    const nextDraft = savedSession?.draftInput ?? '';
+
     if (loaded.length > 0) {
+      const hasSavedActive =
+        savedSession?.activeConversationId &&
+        loaded.some((c) => c.id === savedSession.activeConversationId);
       setConversations(loaded);
-      setActiveConversationId(loaded[0].id);
+      setActiveConversationId(
+        hasSavedActive ? savedSession.activeConversationId : loaded[0].id
+      );
     } else {
       const fresh = createEmptyConversation(businessId);
       setConversations([fresh]);
       setActiveConversationId(fresh.id);
     }
+
+    setPeriod(nextPeriod);
+    setInput(nextDraft);
     setEditingConvId(null);
     setMobileHistoryOpen(false);
+    hydratedWorkspaceKeyRef.current = `${uid}:${businessId}`;
   }, [uid, businessId]);
 
   // Persist conversations per owner and business
   useEffect(() => {
-    if (!uid || !businessId || conversations.length === 0) return;
+    if (
+      !uid ||
+      !businessId ||
+      conversations.length === 0 ||
+      hydratedWorkspaceKeyRef.current !== `${uid}:${businessId}`
+    ) {
+      return;
+    }
     saveIntelligenceConversations(uid, businessId, conversations);
   }, [uid, businessId, conversations]);
+
+  // Persist selected conversation, analysis period, and composer draft per owner and business
+  useEffect(() => {
+    if (
+      !uid ||
+      !businessId ||
+      hydratedWorkspaceKeyRef.current !== `${uid}:${businessId}`
+    ) {
+      return;
+    }
+    saveIntelligenceSessionState(uid, businessId, {
+      activeConversationId,
+      period,
+      draftInput: input,
+    });
+  }, [uid, businessId, activeConversationId, period, input]);
 
   const loadSnapshot = useCallback(async () => {
     if (!businessId) return;
@@ -656,27 +720,46 @@ export function IntelligencePage() {
     }
   };
 
+  const renderBackControl = () => (
+    <div className="flex items-center justify-between gap-3">
+      <button
+        type="button"
+        onClick={handleBackNavigation}
+        aria-label={backTarget.label}
+        className="group inline-flex min-h-10 items-center gap-2 rounded-xl border border-[var(--glass-border)] bg-[var(--glass-bg)] px-3.5 py-2 text-xs font-semibold text-[#0F1F1A] shadow-2xs backdrop-blur-xs transition-all hover:-translate-x-0.5 hover:border-[#84E01A]/45 hover:bg-[var(--glass-hover-bg)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#84E01A] sm:min-h-9 sm:px-3 dark:text-white"
+      >
+        <ArrowLeft className="h-4 w-4 shrink-0 text-[var(--text-muted)] transition-transform group-hover:-translate-x-0.5 group-hover:text-[#0B3B2E] dark:group-hover:text-[#84E01A]" />
+        <span className="sm:hidden">Back</span>
+        <span className="hidden sm:inline">{backTarget.label}</span>
+      </button>
+    </div>
+  );
+
   if (!selectedBusiness) {
     return (
-      <div className="mx-auto max-w-xl rounded-xl border border-slate-200 bg-white p-8 text-center dark:border-slate-800 dark:bg-slate-900">
-        <h2 className="font-display text-lg font-bold text-slate-900 dark:text-slate-100">
-          Select a business to launch Bizora Intelligence
-        </h2>
-        <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
-          Your AI advisor analyzes data strictly for the active business workspace.
-        </p>
+      <div className="mx-auto flex max-w-7xl flex-col gap-4">
+        <IntelligencePageBackdrop />
+        {renderBackControl()}
+        <div className="bizora-intel-panel mx-auto w-full max-w-xl rounded-[24px] border border-[var(--intel-panel-border)] p-8 text-center">
+          <h2 className="font-display text-lg font-bold text-[#0F1F1A] dark:text-white">
+            Select a business to launch Bizora Intelligence
+          </h2>
+          <p className="mt-2 text-sm text-[var(--text-muted)]">
+            Your AI advisor analyzes data strictly for the active business workspace.
+          </p>
+        </div>
       </div>
     );
   }
 
   const renderHistorySidebar = () => (
     <div className="flex h-full flex-col">
-      <div className="border-b border-slate-200 p-3 dark:border-slate-800">
+      <div className="border-b border-[var(--intel-panel-border)] p-3">
         <button
           type="button"
           onClick={handleNewChat}
           disabled={isStreaming}
-          className="flex min-h-10 w-full items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-[#0f172a] via-indigo-700 to-blue-600 px-3 py-2 text-xs font-semibold text-white shadow-sm transition hover:brightness-110 disabled:opacity-50 dark:from-indigo-600 dark:via-blue-600 dark:to-cyan-600"
+          className="flex min-h-10 w-full items-center justify-center gap-2 rounded-lg bg-[var(--accent)] px-3 py-2 text-xs font-semibold text-[var(--accent-ink)] shadow-sm transition hover:bg-[var(--accent-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#84E01A] disabled:opacity-50"
         >
           <MessageSquarePlus className="h-4 w-4" />
           <span>New chat</span>
@@ -684,10 +767,10 @@ export function IntelligencePage() {
       </div>
 
       <div className="flex items-center justify-between px-3 pt-3 pb-1.5">
-        <span className="text-[11px] font-semibold tracking-wide text-slate-500 uppercase dark:text-slate-400">
+        <span className="text-[11px] font-semibold tracking-wide text-[var(--text-muted)] uppercase">
           Conversations
         </span>
-        <span className="font-mono text-[11px] text-slate-400 dark:text-slate-500">
+        <span className="font-mono text-[11px] text-[var(--text-muted)]">
           {conversations.length}
         </span>
       </div>
@@ -701,8 +784,8 @@ export function IntelligencePage() {
               key={conv.id}
               className={`group rounded-lg border transition-colors ${
                 isActive
-                  ? 'border-indigo-200 bg-indigo-50/70 dark:border-indigo-800/70 dark:bg-indigo-950/40'
-                  : 'border-transparent hover:bg-slate-100 dark:hover:bg-slate-800/70'
+                  ? 'border-[#84E01A]/45 bg-[#84E01A]/12'
+                  : 'border-transparent hover:bg-[var(--glass-hover-bg)]'
               }`}
             >
               {isEditing ? (
@@ -717,13 +800,13 @@ export function IntelligencePage() {
                     }}
                     autoFocus
                     aria-label="Rename conversation"
-                    className="min-w-0 flex-1 rounded border border-indigo-400 bg-white px-2 py-1 text-xs text-slate-900 outline-none dark:bg-slate-900 dark:text-slate-100"
+                    className="min-w-0 flex-1 rounded border border-[#84E01A] bg-white px-2 py-1 text-xs text-[#0F1F1A] outline-none dark:bg-[#082A20] dark:text-white"
                   />
                   <button
                     type="button"
                     onClick={() => handleCommitRename(conv.id)}
                     aria-label="Save title"
-                    className="rounded p-1 text-emerald-600 hover:bg-emerald-50 dark:text-emerald-400 dark:hover:bg-emerald-950/40"
+                    className="rounded p-1 text-[#0B3B2E] hover:bg-[#84E01A]/20 dark:text-[#84E01A] dark:hover:bg-[rgba(132,224,26,0.14)]"
                   >
                     <Check className="h-3.5 w-3.5" />
                   </button>
@@ -741,13 +824,13 @@ export function IntelligencePage() {
                     <p
                       className={`truncate text-xs font-medium ${
                         isActive
-                          ? 'text-indigo-800 dark:text-indigo-200'
-                          : 'text-slate-700 dark:text-slate-200'
+                          ? 'text-[#0B3B2E] dark:text-[#84E01A]'
+                          : 'text-[#0F1F1A] dark:text-white'
                       }`}
                     >
                       {conv.title}
                     </p>
-                    <p className="mt-0.5 truncate text-[10px] text-slate-400 dark:text-slate-500">
+                    <p className="mt-0.5 truncate text-[10px] text-[var(--text-muted)]">
                       {conv.messages.length}{' '}
                       {conv.messages.length === 1 ? 'message' : 'messages'}
                     </p>
@@ -760,7 +843,7 @@ export function IntelligencePage() {
                         setEditingTitle(conv.title);
                       }}
                       aria-label="Rename conversation"
-                      className="rounded p-1 text-slate-400 hover:bg-slate-200 hover:text-slate-700 dark:hover:bg-slate-700 dark:hover:text-slate-200"
+                      className="rounded p-1 text-[var(--text-muted)] hover:bg-[var(--glass-hover-bg)] hover:text-[#0F1F1A] dark:hover:text-white"
                     >
                       <Pencil className="h-3 w-3" />
                     </button>
@@ -769,7 +852,7 @@ export function IntelligencePage() {
                       onClick={() => handleDeleteConversation(conv.id)}
                       disabled={isStreaming}
                       aria-label="Delete conversation"
-                      className="rounded p-1 text-slate-400 hover:bg-rose-100 hover:text-rose-600 disabled:opacity-40 dark:hover:bg-rose-950/40 dark:hover:text-rose-400"
+                      className="rounded p-1 text-[var(--text-muted)] hover:bg-[#EF4444]/15 hover:text-[#EF4444] disabled:opacity-40"
                     >
                       <Trash2 className="h-3 w-3" />
                     </button>
@@ -781,11 +864,11 @@ export function IntelligencePage() {
         })}
       </div>
 
-      <div className="border-t border-slate-200 p-3 text-[11px] text-slate-500 dark:border-slate-800 dark:text-slate-400">
+      <div className="border-t border-[var(--intel-panel-border)] p-3 text-[11px] text-[var(--text-muted)]">
         <div className="flex items-start gap-2">
-          <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-cyan-600 dark:text-cyan-400" />
+          <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#0B3B2E] dark:text-[#84E01A]" />
           <p className="leading-snug">
-            Scoped strictly to <span className="font-semibold">{selectedBusiness.name}</span>.
+            Scoped strictly to <span className="font-semibold text-[#0F1F1A] dark:text-white">{selectedBusiness.name}</span>.
             Phase 1 read-only access.
           </p>
         </div>
@@ -801,29 +884,33 @@ export function IntelligencePage() {
 
   return (
     <div className="mx-auto flex max-w-7xl flex-col gap-4">
+      <IntelligencePageBackdrop />
+      {renderBackControl()}
+
       {/* Top Intelligence Header */}
-      <section className="relative overflow-hidden rounded-2xl border border-slate-200 bg-gradient-to-br from-[#0b132b] via-[#14213d] to-[#1e1b4b] p-5 text-white shadow-sm dark:border-slate-800">
-        <div className="pointer-events-none absolute -top-20 -right-20 h-64 w-64 rounded-full bg-cyan-500/15 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-24 left-1/3 h-56 w-56 rounded-full bg-violet-500/15 blur-3xl" />
+      <section className="bizora-intel-hero relative overflow-hidden rounded-[24px] border border-white/10 p-5 text-white">
+        <div aria-hidden="true" className="bizora-intel-grid pointer-events-none absolute inset-0" />
+        <div aria-hidden="true" className="bizora-intel-streak pointer-events-none absolute inset-0" />
+        <div aria-hidden="true" className="bizora-intel-glow-drift pointer-events-none absolute inset-0" />
 
         <div className="relative flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-lg border border-cyan-400/30 bg-cyan-400/10 px-2.5 py-1 text-[11px] font-semibold text-cyan-200">
-                <Sparkles className="h-3.5 w-3.5" />
+              <span className="inline-flex items-center gap-1.5 rounded-lg border border-[rgba(132,224,26,0.45)] bg-[rgba(132,224,26,0.12)] px-2.5 py-1 text-[11px] font-semibold text-[#84E01A]">
+                <Sparkles className="h-3.5 w-3.5 text-[#84E01A]" />
                 <span>Bizora Intelligence</span>
               </span>
-              <span className="inline-flex items-center rounded-lg border border-violet-300/25 bg-violet-400/10 px-2 py-1 text-[11px] font-medium text-violet-200">
+              <span className="inline-flex items-center rounded-lg border border-[rgba(255,255,255,0.14)] bg-[rgba(255,255,255,0.06)] px-2 py-1 text-[11px] font-medium text-[#D6E6DF]">
                 Phase 1 · Read-Only
               </span>
-              <span className="inline-flex items-center rounded-lg border border-white/15 bg-white/10 px-2.5 py-1 text-[11px] font-medium text-slate-100">
+              <span className="inline-flex items-center rounded-lg border border-[rgba(255,255,255,0.14)] bg-[rgba(255,255,255,0.06)] px-2.5 py-1 text-[11px] font-medium text-[#D6E6DF]">
                 {selectedBusiness.name} · {selectedBusiness.currency}
               </span>
             </div>
-            <h1 className="mt-2.5 font-display text-xl font-bold tracking-tight text-white sm:text-2xl">
+            <h1 className="mt-2.5 font-display text-xl font-bold tracking-tight text-[#FFFFFF] sm:text-2xl">
               Your Business. Understood. Your Growth. Guided.
             </h1>
-            <p className="mt-1 text-xs text-slate-300 sm:text-sm">
+            <p className="mt-1 text-xs text-[#CFE0D8] sm:text-sm">
               Ask questions about your verified Overview, Sales &amp; P&amp;L, Expenses, and Inventory
               for {selectedBusiness.name}.
             </p>
@@ -833,7 +920,7 @@ export function IntelligencePage() {
             <div
               role="group"
               aria-label="Analysis period"
-              className="flex flex-wrap items-center gap-1 rounded-xl border border-white/15 bg-white/10 p-1 backdrop-blur-sm"
+              className="flex flex-wrap items-center gap-1 rounded-xl border border-[rgba(255,255,255,0.12)] bg-[rgba(255,255,255,0.05)] p-1 backdrop-blur-sm"
             >
               {PERIOD_OPTIONS.map((opt) => {
                 const active = period === opt.value;
@@ -843,10 +930,10 @@ export function IntelligencePage() {
                     type="button"
                     onClick={() => setPeriod(opt.value)}
                     disabled={isStreaming}
-                    className={`min-h-8 rounded-lg px-2.5 py-1 text-xs font-medium whitespace-nowrap transition-colors ${
+                    className={`min-h-8 rounded-lg px-2.5 py-1 text-xs whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#84E01A] ${
                       active
-                        ? 'bg-cyan-400 text-slate-950 font-semibold'
-                        : 'text-slate-200 hover:bg-white/10'
+                        ? 'bg-[#84E01A] font-semibold text-[#0B3B2E]'
+                        : 'font-medium text-[#CFE0D8] hover:bg-[rgba(132,224,26,0.10)] hover:text-white'
                     }`}
                   >
                     {opt.label}
@@ -860,16 +947,16 @@ export function IntelligencePage() {
               onClick={() => void loadSnapshot()}
               disabled={overviewLoading}
               aria-label="Refresh business snapshot"
-              className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-medium text-white hover:bg-white/15 disabled:opacity-50"
+              className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-[rgba(255,255,255,0.12)] bg-[rgba(255,255,255,0.05)] px-3 py-1.5 text-xs font-medium text-white transition-colors hover:border-[rgba(132,224,26,0.35)] hover:bg-[rgba(132,224,26,0.10)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#84E01A] disabled:opacity-50"
             >
-              <RefreshCw className={`h-3.5 w-3.5 ${overviewLoading ? 'animate-spin' : ''}`} />
+              <RefreshCw className={`h-3.5 w-3.5 ${overviewLoading ? 'animate-spin text-[#84E01A]' : ''}`} />
               <span className="hidden sm:inline">Refresh</span>
             </button>
 
             <button
               type="button"
               onClick={() => setMobileHistoryOpen(true)}
-              className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-medium text-white hover:bg-white/15 lg:hidden"
+              className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-[rgba(255,255,255,0.12)] bg-[rgba(255,255,255,0.05)] px-3 py-1.5 text-xs font-medium text-white transition-colors hover:border-[rgba(132,224,26,0.35)] hover:bg-[rgba(132,224,26,0.10)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#84E01A] lg:hidden"
             >
               <History className="h-3.5 w-3.5" />
               <span>History</span>
@@ -878,7 +965,7 @@ export function IntelligencePage() {
         </div>
 
         {/* Live Business Snapshot Strip */}
-        <div className="relative mt-4 grid grid-cols-2 gap-2.5 border-t border-white/15 pt-4 lg:grid-cols-4">
+        <div className="relative mt-4 grid grid-cols-2 gap-2.5 border-t border-white/10 pt-4 lg:grid-cols-4">
           <SnapshotMiniCard
             label="Net Revenue"
             value={
@@ -944,13 +1031,13 @@ export function IntelligencePage() {
       {!aiConfigured && (
         <div
           role="status"
-          className="flex flex-wrap items-start justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs text-amber-950 dark:border-amber-800/70 dark:bg-amber-950/40 dark:text-amber-200"
+          className="flex flex-wrap items-start justify-between gap-3 rounded-xl border border-[#F59E0B]/40 bg-[#F59E0B]/10 px-4 py-3 text-xs text-[#0F1F1A] dark:text-amber-200"
         >
           <div className="flex items-start gap-2.5">
-            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#F59E0B]" />
             <div>
               <p className="font-semibold">Gemini API key is not configured on the server</p>
-              <p className="mt-0.5 text-amber-800 dark:text-amber-300">
+              <p className="mt-0.5 text-[#6B7C75] dark:text-[#CFE0D8]">
                 Add your server Gemini API key in <strong>Settings &gt; Secrets</strong> and restart
                 the server to enable live AI responses.
               </p>
@@ -962,15 +1049,15 @@ export function IntelligencePage() {
       {aiConfigured && modelInfo?.primaryAvailable === false && modelInfo.statusMessage && (
         <div
           role="status"
-          className="flex flex-wrap items-start justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs text-amber-950 dark:border-amber-800/70 dark:bg-amber-950/40 dark:text-amber-200"
+          className="flex flex-wrap items-start justify-between gap-3 rounded-xl border border-[#F59E0B]/40 bg-[#F59E0B]/10 px-4 py-3 text-xs text-[#0F1F1A] dark:text-amber-200"
         >
           <div className="flex items-start gap-2.5">
-            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#F59E0B]" />
             <div>
               <p className="font-semibold">
                 Model availability notice ({modelInfo.primaryModel})
               </p>
-              <p className="mt-0.5 text-amber-800 dark:text-amber-300">
+              <p className="mt-0.5 text-[#6B7C75] dark:text-[#CFE0D8]">
                 {modelInfo.statusMessage}
                 {modelInfo.fallbackModel
                   ? ` Configured compatible fallback: ${modelInfo.fallbackModel}.`
@@ -982,15 +1069,15 @@ export function IntelligencePage() {
       )}
 
       {overviewError && (
-        <div className="flex items-center justify-between gap-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-800 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-200">
+        <div className="flex items-center justify-between gap-3 rounded-xl border border-[#EF4444]/40 bg-[#EF4444]/10 px-4 py-3 text-xs text-[#EF4444] dark:text-red-200">
           <div className="flex items-center gap-2">
-            <AlertTriangle className="h-4 w-4 shrink-0" />
+            <AlertTriangle className="h-4 w-4 shrink-0 text-[#EF4444]" />
             <span>{overviewError}</span>
           </div>
           <button
             type="button"
             onClick={() => void loadSnapshot()}
-            className="rounded-lg border border-rose-300 px-2.5 py-1 font-semibold hover:bg-rose-100 dark:border-rose-800 dark:hover:bg-rose-900/50"
+            className="rounded-lg border border-[#EF4444]/40 px-2.5 py-1 font-semibold hover:bg-[#EF4444]/15"
           >
             Retry
           </button>
@@ -998,9 +1085,9 @@ export function IntelligencePage() {
       )}
 
       {/* Workspace Container: History Sidebar + Conversational Workspace */}
-      <div className="flex min-h-[620px] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+      <div className="bizora-intel-panel relative flex min-h-[620px] overflow-hidden rounded-[24px] border border-[var(--intel-panel-border)]">
         {/* Desktop Conversations Sidebar */}
-        <aside className="hidden w-72 shrink-0 border-r border-slate-200 bg-slate-50/70 lg:block dark:border-slate-800 dark:bg-slate-950/40">
+        <aside className="hidden w-72 shrink-0 border-r border-[var(--intel-panel-border)] bg-[var(--intel-sidebar-bg)] lg:block">
           {renderHistorySidebar()}
         </aside>
 
@@ -1008,19 +1095,19 @@ export function IntelligencePage() {
         {mobileHistoryOpen && (
           <div className="fixed inset-0 z-50 flex lg:hidden" role="dialog" aria-modal="true">
             <div
-              className="fixed inset-0 bg-slate-950/50"
+              className="fixed inset-0 bg-[#082A20]/70 backdrop-blur-xs"
               onClick={() => setMobileHistoryOpen(false)}
             />
-            <aside className="relative z-10 flex w-72 max-w-[85vw] flex-col border-r border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
-              <div className="flex items-center justify-between border-b border-slate-200 px-3 py-2.5 dark:border-slate-800">
-                <span className="text-xs font-semibold text-slate-700 dark:text-slate-200">
+            <aside className="relative z-10 flex w-72 max-w-[85vw] flex-col border-r border-[var(--intel-panel-border)] bg-white dark:bg-[#082A20]">
+              <div className="flex items-center justify-between border-b border-[var(--intel-panel-border)] px-3 py-2.5">
+                <span className="text-xs font-semibold text-[#0F1F1A] dark:text-white">
                   Chat history
                 </span>
                 <button
                   type="button"
                   onClick={() => setMobileHistoryOpen(false)}
                   aria-label="Close chat history"
-                  className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
+                  className="rounded-lg p-1.5 text-[var(--text-muted)] hover:bg-[var(--glass-hover-bg)] hover:text-[#0F1F1A] dark:hover:text-white"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -1031,14 +1118,14 @@ export function IntelligencePage() {
         )}
 
         {/* Main Chat Pane */}
-        <div className="flex min-w-0 flex-1 flex-col">
+        <div className="relative flex min-w-0 flex-1 flex-col">
           {/* Chat Top Sub-bar */}
-          <div className="flex items-center justify-between gap-3 border-b border-slate-200 px-4 py-2.5 dark:border-slate-800">
+          <div className="relative z-10 flex items-center justify-between gap-3 border-b border-[var(--intel-panel-border)] px-4 py-2.5">
             <div className="min-w-0">
-              <p className="truncate text-xs font-semibold text-slate-900 dark:text-slate-100">
+              <p className="truncate text-xs font-semibold text-[#0F1F1A] dark:text-white">
                 {activeConversation?.title || 'New conversation'}
               </p>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400">
+              <p className="text-[11px] text-[var(--text-muted)]">
                 Period: {snapshot?.periodWindow.label ?? PERIOD_OPTIONS.find((p) => p.value === period)?.label}
               </p>
             </div>
@@ -1047,7 +1134,7 @@ export function IntelligencePage() {
                 type="button"
                 onClick={handleClearCurrentChat}
                 disabled={isStreaming}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-100 disabled:opacity-40 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--glass-border)] bg-[var(--glass-bg)] px-2.5 py-1.5 text-xs font-medium text-[#0F1F1A] transition-colors hover:border-[#84E01A]/40 hover:bg-[var(--glass-hover-bg)] disabled:opacity-40 dark:text-[#CFE0D8] dark:hover:text-white"
               >
                 <Eraser className="h-3.5 w-3.5" />
                 <span>Clear chat</span>
@@ -1056,47 +1143,47 @@ export function IntelligencePage() {
           </div>
 
           {/* Message Feed or Welcome Screen */}
-          <div className="flex-1 overflow-y-auto px-4 py-5 sm:px-6">
+          <div className="relative z-10 flex-1 overflow-y-auto px-4 py-5 sm:px-6">
             {!activeConversation || activeConversation.messages.length === 0 ? (
               <div className="mx-auto max-w-3xl space-y-6 py-4">
                 <div className="text-center">
-                  <div className="mx-auto inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-600 via-blue-600 to-cyan-500 text-white shadow-sm">
+                  <div className="mx-auto inline-flex h-12 w-12 items-center justify-center rounded-2xl border border-[#84E01A]/45 bg-[#0B3B2E] text-[#84E01A] shadow-sm">
                     <Sparkles className="h-6 w-6" />
                   </div>
-                  <h2 className="mt-3 font-display text-lg font-bold text-slate-900 dark:text-white">
+                  <h2 className="mt-3 font-display text-lg font-bold text-[#0F1F1A] dark:text-white">
                     Ask Bizora Intelligence about {selectedBusiness.name}
                   </h2>
-                  <p className="mx-auto mt-1 max-w-xl text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+                  <p className="mx-auto mt-1 max-w-xl text-xs leading-relaxed text-[var(--text-muted)]">
                     Phase 1 connects read-only to your verified Business Overview, Sales &amp;
                     Profit/Loss, Expenses, and Inventory records. Numbers are never invented.
                   </p>
                 </div>
 
                 {hasEmptyData && (
-                  <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs dark:border-slate-800 dark:bg-slate-950/60">
-                    <p className="font-semibold text-slate-800 dark:text-slate-200">
+                  <div className="rounded-2xl border border-[var(--intel-chip-border)] bg-[var(--intel-ai-bubble-bg)] p-4 text-xs">
+                    <p className="font-semibold text-[#0F1F1A] dark:text-white">
                       Limited records in {snapshot?.periodWindow.label}
                     </p>
-                    <p className="mt-1 text-slate-600 dark:text-slate-400">
+                    <p className="mt-1 text-[var(--text-muted)]">
                       Your business has no confirmed sales, expenses, or active inventory items in
                       this window yet. Add records first for deeper financial insights:
                     </p>
                     <div className="mt-3 flex flex-wrap gap-2">
                       <Link
                         to="/products"
-                        className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 font-medium text-indigo-600 hover:bg-indigo-50 dark:border-slate-700 dark:bg-slate-900 dark:text-indigo-400"
+                        className="rounded-lg border border-[var(--glass-border)] bg-[var(--intel-chip-bg)] px-2.5 py-1 font-semibold text-[#0B3B2E] transition-colors hover:border-[#84E01A] hover:bg-[var(--glass-hover-bg)] dark:text-[#84E01A]"
                       >
                         Add Products →
                       </Link>
                       <Link
                         to="/sales/new"
-                        className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 font-medium text-indigo-600 hover:bg-indigo-50 dark:border-slate-700 dark:bg-slate-900 dark:text-indigo-400"
+                        className="rounded-lg border border-[var(--glass-border)] bg-[var(--intel-chip-bg)] px-2.5 py-1 font-semibold text-[#0B3B2E] transition-colors hover:border-[#84E01A] hover:bg-[var(--glass-hover-bg)] dark:text-[#84E01A]"
                       >
                         Create Sale →
                       </Link>
                       <Link
                         to="/expenses"
-                        className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 font-medium text-indigo-600 hover:bg-indigo-50 dark:border-slate-700 dark:bg-slate-900 dark:text-indigo-400"
+                        className="rounded-lg border border-[var(--glass-border)] bg-[var(--intel-chip-bg)] px-2.5 py-1 font-semibold text-[#0B3B2E] transition-colors hover:border-[#84E01A] hover:bg-[var(--glass-hover-bg)] dark:text-[#84E01A]"
                       >
                         Record Expense →
                       </Link>
@@ -1120,16 +1207,16 @@ export function IntelligencePage() {
                         type="button"
                         onClick={() => void sendPrompt(starter.prompt)}
                         disabled={isStreaming}
-                        className="group flex flex-col items-start rounded-xl border border-slate-200 bg-white p-4 text-left transition hover:border-indigo-400 hover:bg-indigo-50/40 disabled:opacity-50 dark:border-slate-800 dark:bg-slate-950/40 dark:hover:border-cyan-500/60 dark:hover:bg-slate-800/60"
+                        className="group flex flex-col items-start rounded-2xl border border-[var(--intel-chip-border)] bg-[var(--intel-chip-bg)] p-4 text-left transition-all hover:-translate-y-0.5 hover:border-[#84E01A]/65 hover:bg-[var(--glass-hover-bg)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#84E01A] disabled:opacity-50"
                       >
-                        <div className="flex items-center gap-2 text-xs font-semibold text-indigo-600 dark:text-cyan-400">
+                        <div className="flex items-center gap-2 text-xs font-semibold text-[#0B3B2E] dark:text-[#84E01A]">
                           <Icon className="h-4 w-4" />
                           <span>{starter.category}</span>
                         </div>
-                        <p className="mt-1.5 text-sm font-semibold text-slate-900 dark:text-slate-100">
+                        <p className="mt-1.5 text-sm font-semibold text-[#0F1F1A] dark:text-white">
                           {starter.title}
                         </p>
-                        <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+                        <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-[var(--text-muted)]">
                           {starter.prompt}
                         </p>
                       </button>
@@ -1147,9 +1234,9 @@ export function IntelligencePage() {
                   if (isUser) {
                     return (
                       <div key={msg.id} className="flex justify-end">
-                        <div className="max-w-[85%] rounded-2xl rounded-br-sm bg-gradient-to-br from-[#0f172a] to-indigo-800 px-4 py-3 text-sm text-white shadow-sm dark:from-indigo-600 dark:to-blue-700">
-                          <p className="whitespace-pre-wrap leading-relaxed">{msg.content}</p>
-                          <p className="mt-1.5 text-right text-[10px] text-indigo-200/80">
+                        <div className="max-w-[85%] rounded-2xl rounded-br-sm bg-[#84E01A] px-4 py-3 text-sm text-[#0B3B2E] shadow-sm">
+                          <p className="whitespace-pre-wrap leading-relaxed font-medium">{msg.content}</p>
+                          <p className="mt-1.5 text-right text-[10px] font-medium text-[#0B3B2E]/75">
                             {formatDateTimeIST(msg.createdAt)}
                           </p>
                         </div>
@@ -1159,38 +1246,38 @@ export function IntelligencePage() {
 
                   return (
                     <div key={msg.id} className="flex items-start gap-3">
-                      <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 via-blue-600 to-cyan-500 text-white shadow-sm">
+                      <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-[#84E01A]/45 bg-[#0B3B2E] text-[#84E01A] shadow-sm">
                         <Sparkles className="h-4 w-4" />
                       </div>
-                      <div className="min-w-0 flex-1 rounded-2xl rounded-tl-sm border border-slate-200 bg-slate-50/70 px-4 py-3.5 dark:border-slate-800 dark:bg-slate-950/60">
+                      <div className="min-w-0 flex-1 rounded-2xl rounded-tl-sm border border-[var(--intel-ai-bubble-border)] border-l-[3px] border-l-[#84E01A] bg-[var(--intel-ai-bubble-bg)] px-4 py-3.5 shadow-2xs backdrop-blur-xs">
                         <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                           <div className="flex flex-wrap items-center gap-1.5">
-                            <span className="text-xs font-semibold text-slate-900 dark:text-slate-100">
+                            <span className="text-xs font-semibold text-[#0F1F1A] dark:text-white">
                               Bizora Intelligence
                             </span>
                             {msg.modulesUsed?.map((mod) => (
                               <span
                                 key={mod}
-                                className="rounded border border-indigo-200 bg-indigo-50 px-1.5 py-0.5 text-[10px] font-medium text-indigo-700 dark:border-indigo-800/60 dark:bg-indigo-950/50 dark:text-cyan-300"
+                                className="rounded border border-[#84E01A]/40 bg-[#84E01A]/12 px-1.5 py-0.5 text-[10px] font-semibold text-[#0B3B2E] dark:text-[#84E01A]"
                               >
                                 {MODULE_LABELS[mod]}
                               </span>
                             ))}
                           </div>
-                          <span className="text-[10px] text-slate-400 dark:text-slate-500">
+                          <span className="text-[10px] text-[var(--text-muted)]">
                             {formatDateTimeIST(msg.createdAt)}
                           </span>
                         </div>
 
                         {msg.fallbackUsed && msg.modelUsed && (
-                          <div className="mb-2.5 rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-[11px] text-amber-900 dark:border-amber-800/60 dark:bg-amber-950/40 dark:text-amber-200">
+                          <div className="mb-2.5 rounded-lg border border-[#F59E0B]/40 bg-[#F59E0B]/12 px-2.5 py-1.5 text-[11px] text-[#0F1F1A] dark:text-amber-200">
                             {msg.fallbackReason ??
                               `Primary model was temporarily unavailable; answered using compatible model (${msg.modelUsed}).`}
                           </div>
                         )}
 
                         {msg.error ? (
-                          <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2.5 text-xs text-rose-800 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-200">
+                          <div className="rounded-lg border border-[#EF4444]/40 bg-[#EF4444]/10 px-3 py-2.5 text-xs text-[#EF4444] dark:text-red-200">
                             <p className="font-medium leading-relaxed">{msg.error}</p>
                             {isLastMessage && (
                               <div className="mt-2.5 flex flex-wrap items-center gap-2">
@@ -1199,7 +1286,7 @@ export function IntelligencePage() {
                                     type="button"
                                     onClick={handleRegenerateLast}
                                     disabled={isStreaming}
-                                    className="inline-flex items-center gap-1 rounded-md border border-rose-300 bg-white px-2.5 py-1 font-semibold text-rose-700 hover:bg-rose-100 disabled:opacity-50 dark:border-rose-800 dark:bg-rose-950/60 dark:text-rose-200 dark:hover:bg-rose-900/50"
+                                    className="inline-flex items-center gap-1 rounded-md border border-[#EF4444]/45 bg-white px-2.5 py-1 font-semibold text-[#EF4444] hover:bg-[#EF4444]/10 disabled:opacity-50 dark:bg-[#082A20]/80 dark:text-red-200"
                                   >
                                     <RotateCcw className="h-3 w-3" />
                                     <span>Retry</span>
@@ -1215,7 +1302,7 @@ export function IntelligencePage() {
                                         )
                                       }
                                       disabled={isStreaming}
-                                      className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 py-1 font-medium text-slate-700 hover:bg-slate-100 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                                      className="inline-flex items-center gap-1 rounded-md border border-[var(--glass-border)] bg-[var(--glass-bg)] px-2.5 py-1 font-medium text-[#0F1F1A] hover:border-[#84E01A]/45 hover:bg-[var(--glass-hover-bg)] disabled:opacity-50 dark:text-white"
                                     >
                                       <Pencil className="h-3 w-3" />
                                       <span>Edit &amp; resend</span>
@@ -1225,29 +1312,29 @@ export function IntelligencePage() {
                             )}
                           </div>
                         ) : showTyping ? (
-                          <div className="flex items-center gap-2 py-2 text-xs text-slate-500 dark:text-slate-400">
-                            <Loader2 className="h-4 w-4 animate-spin text-indigo-600 dark:text-cyan-400" />
+                          <div className="flex items-center gap-2 py-2 text-xs text-[var(--text-muted)]">
+                            <Loader2 className="h-4 w-4 animate-spin text-[#0B3B2E] dark:text-[#84E01A]" />
                             <span>{streamingStatus}</span>
                           </div>
                         ) : (
                           <div>
                             <SafeMarkdown content={msg.content} />
                             {isStreaming && isLastMessage && (
-                              <span className="ml-1 inline-block h-4 w-1.5 animate-pulse rounded-sm bg-cyan-500 align-middle" />
+                              <span className="ml-1 inline-block h-4 w-1.5 animate-pulse rounded-sm bg-[#84E01A] align-middle" />
                             )}
                           </div>
                         )}
 
                         {!msg.error && msg.content && !(isStreaming && isLastMessage) && (
-                          <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-slate-200/80 pt-2.5 dark:border-slate-800">
+                          <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-[var(--intel-panel-border)] pt-2.5">
                             <button
                               type="button"
                               onClick={() => void handleCopyMessage(msg)}
-                              className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium text-slate-500 hover:bg-slate-200/70 hover:text-slate-800 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+                              className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium text-[var(--text-muted)] hover:bg-[var(--glass-hover-bg)] hover:text-[#0F1F1A] dark:hover:text-white"
                             >
                               {copiedMessageId === msg.id ? (
                                 <>
-                                  <Check className="h-3 w-3 text-emerald-500" />
+                                  <Check className="h-3 w-3 text-[#0B3B2E] dark:text-[#84E01A]" />
                                   <span>Copied</span>
                                 </>
                               ) : (
@@ -1262,7 +1349,7 @@ export function IntelligencePage() {
                                 type="button"
                                 onClick={handleRegenerateLast}
                                 disabled={isStreaming}
-                                className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium text-slate-500 hover:bg-slate-200/70 hover:text-slate-800 disabled:opacity-40 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+                                className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium text-[var(--text-muted)] hover:bg-[var(--glass-hover-bg)] hover:text-[#0F1F1A] disabled:opacity-40 dark:hover:text-white"
                               >
                                 <RotateCcw className="h-3 w-3" />
                                 <span>Regenerate</span>
@@ -1282,7 +1369,7 @@ export function IntelligencePage() {
                                   key={q}
                                   type="button"
                                   onClick={() => void sendPrompt(q)}
-                                  className="rounded-lg border border-indigo-200 bg-white px-2.5 py-1.5 text-left text-[11px] font-medium text-indigo-700 transition hover:border-indigo-400 hover:bg-indigo-50 dark:border-slate-700 dark:bg-slate-900 dark:text-cyan-300 dark:hover:border-cyan-500/60 dark:hover:bg-slate-800"
+                                  className="rounded-lg border border-[var(--intel-chip-border)] bg-[var(--intel-chip-bg)] px-2.5 py-1.5 text-left text-[11px] font-medium text-[#0F1F1A] transition hover:border-[#84E01A] hover:bg-[var(--glass-hover-bg)] hover:text-[#0B3B2E] dark:text-[#CFE0D8] dark:hover:text-white"
                                 >
                                   {q}
                                 </button>
@@ -1299,7 +1386,7 @@ export function IntelligencePage() {
           </div>
 
           {/* Prompt Composer */}
-          <div className="border-t border-slate-200 bg-slate-50/70 p-3 sm:px-6 sm:py-4 dark:border-slate-800 dark:bg-slate-950/50">
+          <div className="relative z-10 border-t border-[var(--intel-panel-border)] bg-[var(--intel-composer-bg)] p-3 backdrop-blur-xs sm:px-6 sm:py-4">
             <form
               onSubmit={(e) => {
                 e.preventDefault();
@@ -1309,7 +1396,7 @@ export function IntelligencePage() {
               }}
               className="mx-auto max-w-3xl"
             >
-              <div className="flex items-end gap-2 rounded-xl border border-slate-200 bg-white p-2 shadow-xs focus-within:border-indigo-500 focus-within:ring-2 focus-within:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-900 dark:focus-within:border-cyan-500">
+              <div className="flex items-end gap-2 rounded-xl border border-[var(--glass-border)] bg-[var(--intel-input-bg)] p-2 shadow-xs focus-within:border-[#84E01A] focus-within:ring-2 focus-within:ring-[#84E01A]/25">
                 <textarea
                   ref={textareaRef}
                   rows={1}
@@ -1319,14 +1406,14 @@ export function IntelligencePage() {
                   disabled={isStreaming}
                   placeholder={`Ask about ${selectedBusiness.name}'s sales, expenses, profit, or stock…`}
                   aria-label="Ask Bizora Intelligence"
-                  className="max-h-40 min-h-[38px] flex-1 resize-none bg-transparent px-2 py-1.5 text-sm text-slate-900 placeholder-slate-400 outline-none disabled:opacity-60 dark:text-slate-100 dark:placeholder-slate-500"
+                  className="max-h-40 min-h-[38px] flex-1 resize-none bg-transparent px-2 py-1.5 text-sm text-[#0F1F1A] placeholder-[#6B7C75] outline-none disabled:opacity-60 dark:text-white dark:placeholder-[#9FB8AE]"
                 />
                 {isStreaming ? (
                   <button
                     type="button"
                     onClick={() => abortRef.current?.abort()}
                     aria-label="Stop generating"
-                    className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg bg-rose-600 px-3 text-xs font-semibold text-white hover:bg-rose-700"
+                    className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg bg-[#EF4444] px-3 text-xs font-semibold text-white hover:bg-[#DC2626]"
                   >
                     <Square className="h-3.5 w-3.5 fill-current" />
                     <span>Stop</span>
@@ -1336,13 +1423,13 @@ export function IntelligencePage() {
                     type="submit"
                     disabled={!input.trim()}
                     aria-label="Send question"
-                    className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gradient-to-r from-[#0f172a] via-indigo-700 to-blue-600 text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40 dark:from-indigo-600 dark:to-cyan-600"
+                    className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--accent)] text-[var(--accent-ink)] transition hover:bg-[var(--accent-hover)] disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     <ArrowUp className="h-4 w-4" />
                   </button>
                 )}
               </div>
-              <p className="mt-2 text-center text-[11px] text-slate-400 dark:text-slate-500">
+              <p className="mt-2 text-center text-[11px] text-[var(--text-muted)]">
                 Phase 1 read-only advisory grounded in verified Bizora records ({selectedBusiness.currency}).
                 Press Enter to send, Shift+Enter for new line.
               </p>
@@ -1354,14 +1441,27 @@ export function IntelligencePage() {
   );
 }
 
+function IntelligencePageBackdrop() {
+  return (
+    <div
+      aria-hidden="true"
+      className="bizora-intel-backdrop no-print pointer-events-none fixed inset-0 -z-10 overflow-hidden select-none"
+    >
+      <div className="bizora-intel-grid absolute inset-0 hidden dark:block" />
+      <div className="bizora-intel-streak absolute inset-0 hidden dark:block" />
+      <div className="bizora-intel-glow-drift absolute inset-0 hidden dark:block" />
+    </div>
+  );
+}
+
 function SnapshotMiniCard({label, value, sub}: {label: string; value: string; sub: string}) {
   return (
-    <div className="rounded-xl border border-white/15 bg-white/10 px-3.5 py-2.5 backdrop-blur-sm">
-      <p className="text-[11px] font-medium text-slate-300">{label}</p>
+    <div className="rounded-2xl border border-[rgba(255,255,255,0.10)] bg-[rgba(255,255,255,0.05)] px-3.5 py-2.5 backdrop-blur-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[rgba(132,224,26,0.35)]">
+      <p className="text-[11px] font-medium text-[#9FB8AE]">{label}</p>
       <p className="mt-0.5 font-mono text-base font-semibold tracking-tight text-white tabular-nums sm:text-lg">
         {value}
       </p>
-      <p className="mt-0.5 truncate text-[11px] text-cyan-200/80">{sub}</p>
+      <p className="mt-0.5 truncate text-[11px] text-[#9FB8AE]">{sub}</p>
     </div>
   );
 }

@@ -181,12 +181,12 @@ export function CategoriesPage() {
 
   return (
     <div className="mx-auto max-w-5xl space-y-6">
-      <div className="flex flex-col gap-3 border-b border-slate-200 pb-5 sm:flex-row sm:items-end sm:justify-between dark:border-slate-800">
+      <div className="flex flex-col gap-3 border-b border-[var(--border)] pb-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+          <h1 className="text-2xl font-bold tracking-tight text-[var(--text)]">
             Categories
           </h1>
-          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+          <p className="mt-1 text-sm text-[var(--text-muted)]">
             Organize {selectedBusiness.name} products, services, and expense buckets.
           </p>
         </div>
@@ -194,9 +194,9 @@ export function CategoriesPage() {
         <button
           type="button"
           onClick={openStarterSuggestions}
-          className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+          className="bizora-btn-secondary inline-flex min-h-10 items-center gap-2 px-3.5 py-2 text-xs font-medium"
         >
-          <Sparkles className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+          <Sparkles className="h-4 w-4 text-[#0B3B2E] dark:text-[var(--accent)]" />
           <span>Suggested for {selectedBusiness.business_type}</span>
         </button>
       </div>
@@ -206,7 +206,7 @@ export function CategoriesPage() {
         <div
           role="tablist"
           aria-label="Category types"
-          className="flex flex-wrap gap-1 rounded-xl border border-slate-200 bg-white p-1 dark:border-slate-800 dark:bg-slate-900"
+          className="bizora-card flex flex-wrap gap-1 p-1.5"
         >
           {CATEGORY_TABS.map((tab) => {
             const active = activeType === tab.type;
@@ -221,10 +221,10 @@ export function CategoriesPage() {
                   setStarterOpen(false);
                   setEditingId(null);
                 }}
-                className={`min-h-9 rounded-lg px-3.5 py-1.5 text-xs font-medium transition-colors ${
+                className={`min-h-9 rounded-xl px-3.5 py-1.5 text-xs font-semibold transition-colors ${
                   active
-                    ? 'bg-indigo-600 text-white'
-                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-slate-100'
+                    ? 'bg-[var(--accent)] text-[var(--accent-ink)] shadow-sm'
+                    : 'text-[var(--text-soft)] hover:bg-[var(--accent-soft)] hover:text-[var(--text)]'
                 }`}
               >
                 {tab.label} ({activeCountsByType[tab.type]})
@@ -233,12 +233,12 @@ export function CategoriesPage() {
           })}
         </div>
 
-        <label className="flex cursor-pointer items-center gap-2 text-xs font-medium text-slate-600 dark:text-slate-400">
+        <label className="flex cursor-pointer items-center gap-2 text-xs font-medium text-[var(--text-muted)]">
           <input
             type="checkbox"
             checked={showArchived}
             onChange={(e) => setShowArchived(e.target.checked)}
-            className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-600"
+            className="h-4 w-4 rounded border-[var(--border-strong)]"
           />
           <span>Show archived</span>
         </label>
@@ -246,13 +246,13 @@ export function CategoriesPage() {
 
       {/* Optional Editable Starter Suggestions Panel */}
       {starterOpen && (
-        <section className="rounded-xl border border-indigo-200 bg-indigo-50/40 p-5 dark:border-indigo-900/60 dark:bg-indigo-950/20">
+        <section className="rounded-2xl border border-[var(--accent-border)] bg-[var(--accent-soft)] p-5">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+              <h2 className="text-sm font-semibold text-[var(--text)]">
                 Editable starter {activeType} suggestions for {selectedBusiness.business_type}
               </h2>
-              <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
+              <p className="mt-0.5 text-xs text-[var(--text-muted)]">
                 Rename or remove any suggestion before saving. Nothing is added automatically without confirmation.
               </p>
             </div>
@@ -260,14 +260,14 @@ export function CategoriesPage() {
               type="button"
               onClick={() => setStarterOpen(false)}
               aria-label="Close suggestions"
-              className="rounded-lg p-1 text-slate-500 hover:bg-slate-200/60 dark:text-slate-400 dark:hover:bg-slate-800"
+              className="rounded-lg p-1 text-[var(--text-muted)] transition-colors hover:bg-[var(--surface)] hover:text-[var(--text)]"
             >
               <X className="h-4 w-4" />
             </button>
           </div>
 
           {starterDraft.length === 0 ? (
-            <p className="mt-3 text-xs text-slate-600 dark:text-slate-400">
+            <p className="mt-3 text-xs text-[var(--text-muted)]">
               All starter suggestions for this type are already in your workspace.
             </p>
           ) : (
@@ -284,7 +284,7 @@ export function CategoriesPage() {
                           prev.map((v, i) => (i === idx ? e.target.value : v))
                         )
                       }
-                      className="min-h-9 flex-1 rounded-lg border border-slate-200 bg-white px-3 text-xs text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+                      className="bizora-input min-h-9 flex-1 px-3 text-xs"
                     />
                     <button
                       type="button"
@@ -292,7 +292,7 @@ export function CategoriesPage() {
                         setStarterDraft((prev) => prev.filter((_, i) => i !== idx))
                       }
                       aria-label={`Remove ${item}`}
-                      className="inline-flex min-h-9 min-w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 hover:text-rose-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400"
+                      className="bizora-btn-secondary inline-flex min-h-9 min-w-9 items-center justify-center text-[var(--text-muted)] hover:text-[var(--negative)]"
                     >
                       <X className="h-3.5 w-3.5" />
                     </button>
@@ -303,7 +303,7 @@ export function CategoriesPage() {
                 <button
                   type="button"
                   onClick={() => setStarterOpen(false)}
-                  className="min-h-9 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                  className="bizora-btn-secondary min-h-9 px-3 py-1.5 text-xs font-medium"
                 >
                   Cancel
                 </button>
@@ -311,7 +311,7 @@ export function CategoriesPage() {
                   type="button"
                   disabled={seeding}
                   onClick={() => void handleSeedStarter()}
-                  className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
+                  className="bizora-btn-primary inline-flex min-h-9 items-center gap-1.5 px-3.5 py-1.5 text-xs"
                 >
                   {seeding && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                   <span>Add selected ({starterDraft.filter((s) => s.trim()).length})</span>
@@ -323,13 +323,13 @@ export function CategoriesPage() {
       )}
 
       {/* Create Form + Category List */}
-      <section className="rounded-xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
-        <div className="flex flex-col gap-4 border-b border-slate-200 pb-5 sm:flex-row sm:items-center sm:justify-between dark:border-slate-800">
+      <section className="bizora-panel p-6">
+        <div className="flex flex-col gap-4 border-b border-[var(--border)] pb-5 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+            <h2 className="text-base font-semibold text-[var(--text)]">
               {activeTabMeta.label}
             </h2>
-            <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+            <p className="mt-0.5 text-xs text-[var(--text-muted)]">
               {activeTabMeta.description}
             </p>
           </div>
@@ -343,12 +343,12 @@ export function CategoriesPage() {
               onChange={(e) => setNewName(e.target.value)}
               placeholder={`New ${activeType} category…`}
               aria-label={`New ${activeType} category name`}
-              className="min-h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 sm:w-64 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+              className="bizora-input min-h-10 w-full px-3 text-sm sm:w-64"
             />
             <button
               type="submit"
               disabled={creating || !newName.trim()}
-              className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
+              className="bizora-btn-primary inline-flex min-h-10 shrink-0 items-center gap-1.5 px-4 py-2 text-xs"
             >
               {creating ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Plus className="h-3.5 w-3.5" />}
               <span>Add</span>
@@ -357,22 +357,22 @@ export function CategoriesPage() {
         </div>
 
         {loading ? (
-          <div className="py-10 text-center text-sm text-slate-500 dark:text-slate-400">
+          <div className="py-10 text-center text-sm text-[var(--text-muted)]">
             Loading categories…
           </div>
         ) : filteredCategories.length === 0 ? (
-          <div className="mt-6 flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 bg-slate-50/70 px-6 py-12 text-center dark:border-slate-800 dark:bg-slate-950/40">
-            <FolderKanban className="h-8 w-8 text-slate-400" />
-            <p className="mt-3 text-sm font-medium text-slate-800 dark:text-slate-200">
+          <div className="bizora-empty-state mt-6 flex flex-col items-center justify-center px-6 py-12 text-center">
+            <FolderKanban className="h-8 w-8 text-[var(--text-faint)]" />
+            <p className="mt-3 text-sm font-medium text-[var(--text)]">
               No {activeType} categories yet
             </p>
-            <p className="mt-1 max-w-md text-xs text-slate-500 dark:text-slate-400">
+            <p className="mt-1 max-w-md text-xs text-[var(--text-muted)]">
               Add your own category above or review editable starter suggestions tailored for{' '}
               {selectedBusiness.business_type}.
             </p>
           </div>
         ) : (
-          <ul className="mt-4 divide-y divide-slate-200 dark:divide-slate-800">
+          <ul className="mt-4 divide-y divide-[var(--divider-row)]">
             {filteredCategories.map((cat) => {
               const isEditing = editingId === cat.id;
               const isArchived = cat.archived_at !== null;
@@ -398,14 +398,14 @@ export function CategoriesPage() {
                             }
                           }}
                           autoFocus
-                          className="min-h-9 w-full max-w-xs rounded-lg border border-indigo-400 bg-white px-3 text-sm text-slate-900 dark:border-indigo-500 dark:bg-slate-950 dark:text-slate-100"
+                          className="bizora-input min-h-9 w-full max-w-xs px-3 text-sm"
                         />
                         <button
                           type="button"
                           disabled={savingRename}
                           onClick={() => void handleSaveRename(cat)}
                           aria-label="Save name"
-                          className="inline-flex min-h-9 min-w-9 items-center justify-center rounded-lg bg-indigo-600 text-white hover:bg-indigo-700"
+                          className="bizora-btn-primary inline-flex min-h-9 min-w-9 items-center justify-center"
                         >
                           <Check className="h-4 w-4" />
                         </button>
@@ -413,7 +413,7 @@ export function CategoriesPage() {
                           type="button"
                           onClick={() => setEditingId(null)}
                           aria-label="Cancel rename"
-                          className="inline-flex min-h-9 min-w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+                          className="bizora-btn-secondary inline-flex min-h-9 min-w-9 items-center justify-center"
                         >
                           <X className="h-4 w-4" />
                         </button>
@@ -423,14 +423,14 @@ export function CategoriesPage() {
                         <span
                           className={`text-sm font-medium ${
                             isArchived
-                              ? 'text-slate-400 line-through dark:text-slate-500'
-                              : 'text-slate-900 dark:text-slate-100'
+                              ? 'text-[var(--text-faint)] line-through'
+                              : 'text-[var(--text)]'
                           }`}
                         >
                           {cat.name}
                         </span>
                         {isArchived && (
-                          <span className="text-xs text-slate-400 dark:text-slate-500">
+                          <span className="text-xs text-[var(--text-faint)]">
                             Archived
                           </span>
                         )}
@@ -446,7 +446,7 @@ export function CategoriesPage() {
                           setEditingId(cat.id);
                           setEditingName(cat.name);
                         }}
-                        className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                        className="bizora-btn-secondary inline-flex min-h-9 items-center gap-1.5 px-3 py-1.5 text-xs font-medium"
                       >
                         <Edit2 className="h-3.5 w-3.5" />
                         <span>Rename</span>
@@ -454,10 +454,10 @@ export function CategoriesPage() {
                       <button
                         type="button"
                         onClick={() => setArchiveTarget(cat)}
-                        className={`inline-flex min-h-9 items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium ${
+                        className={`inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] px-3 py-1.5 text-xs font-medium transition-colors ${
                           isArchived
-                            ? 'border-slate-200 bg-white text-emerald-700 hover:bg-emerald-50 dark:border-slate-700 dark:bg-slate-800 dark:text-emerald-400 dark:hover:bg-emerald-950/40'
-                            : 'border-slate-200 bg-white text-rose-600 hover:bg-rose-50 dark:border-slate-700 dark:bg-slate-800 dark:text-rose-400 dark:hover:bg-rose-950/40'
+                            ? 'text-[var(--positive)] hover:bg-[var(--accent-soft)]'
+                            : 'text-[var(--negative)] hover:bg-rose-500/10'
                         }`}
                       >
                         {isArchived ? (

@@ -70,10 +70,10 @@ export function SalesPage() {
     <div className="space-y-6">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+          <h1 className="text-2xl font-bold tracking-tight text-[var(--text)]">
             Sales & Invoices
           </h1>
-          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+          <p className="mt-1 text-sm text-[var(--text-muted)]">
             Create draft sales, issue sequential invoices, collect payments, and handle returns.
           </p>
         </div>
@@ -81,14 +81,14 @@ export function SalesPage() {
         <div className="flex flex-wrap gap-2">
           <Link
             to="/purchases"
-            className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+            className="bizora-btn-secondary inline-flex min-h-10 items-center justify-center gap-2 px-4 py-2 text-sm font-medium"
           >
             <ShoppingBag className="h-4 w-4" />
             Purchases
           </Link>
           <Link
             to="/sales/new"
-            className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-indigo-700"
+            className="bizora-btn-primary inline-flex min-h-10 items-center justify-center gap-2 px-4 py-2 text-sm"
           >
             <Plus className="h-4 w-4" />
             New Sale
@@ -98,38 +98,38 @@ export function SalesPage() {
 
       {/* KPI Row */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-4">
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
-          <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Confirmed Sales</p>
-          <p className="mt-1 font-mono text-2xl font-bold tabular-nums text-slate-900 dark:text-slate-100">
+        <div className="bizora-card p-4">
+          <p className="text-xs font-medium text-[var(--text-muted)]">Confirmed Sales</p>
+          <p className="mt-1 font-mono text-2xl font-bold tabular-nums text-[var(--text)]">
             {summary.confirmedCount}
           </p>
         </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
-          <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+        <div className="bizora-card p-4">
+          <p className="text-xs font-medium text-[var(--text-muted)]">
             Invoiced Total (Incl. Tax)
           </p>
-          <p className="mt-1 font-mono text-2xl font-bold tabular-nums text-slate-900 dark:text-slate-100">
+          <p className="mt-1 font-mono text-2xl font-bold tabular-nums text-[var(--text)]">
             {formatMoney(summary.invoicedTotal, sym)}
           </p>
         </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
-          <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Balance Due</p>
-          <p className="mt-1 font-mono text-2xl font-bold tabular-nums text-amber-600 dark:text-amber-400">
+        <div className="bizora-card p-4">
+          <p className="text-xs font-medium text-[var(--text-muted)]">Balance Due</p>
+          <p className="mt-1 font-mono text-2xl font-bold tabular-nums text-amber-700 dark:text-[#FFD266]">
             {formatMoney(summary.dueTotal, sym)}
           </p>
         </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
-          <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Drafts</p>
-          <p className="mt-1 font-mono text-2xl font-bold tabular-nums text-slate-700 dark:text-slate-300">
+        <div className="bizora-card p-4">
+          <p className="text-xs font-medium text-[var(--text-muted)]">Drafts</p>
+          <p className="mt-1 font-mono text-2xl font-bold tabular-nums text-[var(--text-soft)]">
             {summary.drafts}
           </p>
         </div>
       </div>
 
       {/* Filter Bar */}
-      <div className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 sm:flex-row sm:items-center dark:border-slate-800 dark:bg-slate-900">
+      <div className="bizora-panel flex flex-col gap-3 p-4 sm:flex-row sm:items-center">
         <div className="relative flex-1">
-          <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[var(--text-faint)]" />
           <input
             type="text"
             value={search}
@@ -138,7 +138,7 @@ export function SalesPage() {
               setPage(1);
             }}
             placeholder="Search by invoice #, customer name, or YYYY-MM-DD…"
-            className="min-h-10 w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pr-3 pl-9 text-sm text-slate-900 focus:border-indigo-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+            className="bizora-input min-h-10 w-full py-2 pr-3 pl-9 text-sm"
           />
         </div>
         <div className="flex flex-wrap gap-2">
@@ -148,7 +148,7 @@ export function SalesPage() {
               setStatusFilter(e.target.value as SaleStatus | 'all');
               setPage(1);
             }}
-            className="min-h-10 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200"
+            className="bizora-input min-h-10 px-3 py-2 text-sm"
           >
             <option value="all">All Statuses</option>
             <option value="draft">Draft</option>
@@ -161,7 +161,7 @@ export function SalesPage() {
               setPaymentFilter(e.target.value as PaymentStatus | 'all');
               setPage(1);
             }}
-            className="min-h-10 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200"
+            className="bizora-input min-h-10 px-3 py-2 text-sm"
           >
             <option value="all">All Payment States</option>
             <option value="unpaid">Unpaid</option>
@@ -173,22 +173,22 @@ export function SalesPage() {
 
       {/* Table / Empty state */}
       {paged.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-slate-200 bg-white px-6 py-14 text-center dark:border-slate-800 dark:bg-slate-900">
-          <ReceiptText className="mx-auto h-10 w-10 text-slate-300 dark:text-slate-600" />
-          <h3 className="mt-3 text-base font-semibold text-slate-900 dark:text-slate-100">
+        <div className="bizora-empty-state px-6 py-14 text-center">
+          <ReceiptText className="mx-auto h-10 w-10 text-[var(--text-faint)]" />
+          <h3 className="mt-3 text-base font-semibold text-[var(--text)]">
             No sales found
           </h3>
-          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+          <p className="mt-1 text-sm text-[var(--text-muted)]">
             {search || statusFilter !== 'all' || paymentFilter !== 'all'
               ? 'Try clearing or adjusting your filters.'
               : 'Create your first sale or invoice to record revenue and deduct inventory.'}
           </p>
         </div>
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
-          <div className="hidden overflow-x-auto md:block">
+        <div className="bizora-panel overflow-hidden">
+          <div className="bizora-thin-scroll hidden overflow-x-auto md:block">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-slate-100 bg-slate-50/80 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-400">
+              <thead className="border-b border-[var(--border)] bg-[var(--surface-subtle)] text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
                 <tr>
                   <th className="px-4 py-3">Invoice #</th>
                   <th className="px-4 py-3">Date</th>
@@ -199,7 +199,7 @@ export function SalesPage() {
                   <th className="px-4 py-3 text-right">Balance</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+              <tbody className="divide-y divide-[var(--divider-row)]">
                 {paged.map((s) => {
                   const due =
                     s.status === 'confirmed'
@@ -212,24 +212,24 @@ export function SalesPage() {
                   return (
                     <tr
                       key={s.id}
-                      className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40"
+                      className="transition-colors hover:bg-[var(--accent-soft)]"
                     >
                       <td className="px-4 py-3.5 font-mono text-xs">
                         <Link
                           to={`/sales/${s.id}`}
-                          className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
+                          className="font-semibold text-[#0B3B2E] hover:underline dark:text-[var(--accent)]"
                         >
                           {s.invoice_number ?? 'DRAFT'}
                         </Link>
                       </td>
-                      <td className="px-4 py-3.5 text-xs text-slate-600 dark:text-slate-300">
+                      <td className="px-4 py-3.5 text-xs text-[var(--text-soft)]">
                         {s.sale_date}
                       </td>
-                      <td className="px-4 py-3.5 font-medium text-slate-900 dark:text-slate-100">
+                      <td className="px-4 py-3.5 font-medium text-[var(--text)]">
                         {s.customer_id ? (
                           <Link
                             to={`/customers/${s.customer_id}`}
-                            className="hover:text-indigo-600 hover:underline dark:hover:text-indigo-400"
+                            className="hover:text-[#0B3B2E] hover:underline dark:hover:text-[var(--accent)]"
                           >
                             {s.customer_name}
                           </Link>
@@ -239,24 +239,24 @@ export function SalesPage() {
                       </td>
                       <td className="px-4 py-3.5">
                         <span
-                          className={`inline-flex rounded-md px-2 py-0.5 text-[11px] font-semibold uppercase ${
+                          className={`inline-flex rounded-md border px-2 py-0.5 text-[11px] font-semibold uppercase ${
                             s.status === 'confirmed'
-                              ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
+                              ? 'border-[var(--accent-border)] bg-[var(--accent-soft)] text-[#0B3B2E] dark:text-[var(--accent)]'
                               : s.status === 'cancelled'
-                                ? 'bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300'
-                                : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'
+                                ? 'border-rose-500/35 bg-rose-500/15 text-[var(--negative)]'
+                                : 'border-[var(--border)] bg-[var(--surface-subtle)] text-[var(--text-muted)]'
                           }`}
                         >
                           {s.status}
                         </span>
                       </td>
-                      <td className="px-4 py-3.5 text-xs uppercase text-slate-600 dark:text-slate-300">
+                      <td className="px-4 py-3.5 text-xs uppercase text-[var(--text-soft)]">
                         {s.payment_status}
                       </td>
-                      <td className="px-4 py-3.5 text-right font-mono font-semibold tabular-nums text-slate-900 dark:text-slate-100">
+                      <td className="px-4 py-3.5 text-right font-mono font-semibold tabular-nums text-[var(--text)]">
                         {formatMoney(s.grand_total, sym)}
                       </td>
-                      <td className="px-4 py-3.5 text-right font-mono tabular-nums text-amber-600 dark:text-amber-400">
+                      <td className="px-4 py-3.5 text-right font-mono tabular-nums text-amber-700 dark:text-[#FFD266]">
                         {formatMoney(due, sym)}
                       </td>
                     </tr>
@@ -266,7 +266,7 @@ export function SalesPage() {
             </table>
           </div>
 
-          <div className="divide-y divide-slate-100 md:hidden dark:divide-slate-800">
+          <div className="divide-y divide-[var(--divider-row)] md:hidden">
             {paged.map((s) => {
               const due =
                 s.status === 'confirmed'
@@ -277,22 +277,22 @@ export function SalesPage() {
                     )
                   : 0;
               return (
-                <Link key={s.id} to={`/sales/${s.id}`} className="block space-y-1.5 p-4">
+                <Link key={s.id} to={`/sales/${s.id}`} className="block space-y-1.5 p-4 transition-colors hover:bg-[var(--accent-soft)]">
                   <div className="flex items-center justify-between">
-                    <span className="font-mono text-xs font-semibold text-indigo-600 dark:text-indigo-400">
+                    <span className="font-mono text-xs font-semibold text-[#0B3B2E] dark:text-[var(--accent)]">
                       {s.invoice_number ?? 'DRAFT'}
                     </span>
-                    <span className="text-[11px] uppercase text-slate-500">{s.status}</span>
+                    <span className="text-[11px] uppercase text-[var(--text-muted)]">{s.status}</span>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="font-medium text-slate-900 dark:text-slate-100">
+                    <span className="font-medium text-[var(--text)]">
                       {s.customer_name}
                     </span>
-                    <span className="font-mono font-semibold tabular-nums text-slate-900 dark:text-slate-100">
+                    <span className="font-mono font-semibold tabular-nums text-[var(--text)]">
                       {formatMoney(s.grand_total, sym)}
                     </span>
                   </div>
-                  <div className="flex items-center justify-between text-xs text-slate-500">
+                  <div className="flex items-center justify-between text-xs text-[var(--text-muted)]">
                     <span>{s.sale_date}</span>
                     <span>Due: {formatMoney(due, sym)}</span>
                   </div>
@@ -302,7 +302,7 @@ export function SalesPage() {
           </div>
 
           {totalPages > 1 && (
-            <div className="flex items-center justify-between border-t border-slate-100 px-4 py-3 text-xs text-slate-500 dark:border-slate-800">
+            <div className="flex items-center justify-between border-t border-[var(--border)] px-4 py-3 text-xs text-[var(--text-muted)]">
               <span>
                 Page {currentPage} of {totalPages} ({filtered.length} sales)
               </span>
@@ -311,7 +311,7 @@ export function SalesPage() {
                   type="button"
                   disabled={currentPage <= 1}
                   onClick={() => setPage((p) => Math.max(1, p - 1))}
-                  className="rounded-lg border border-slate-200 p-1.5 disabled:opacity-40 dark:border-slate-700"
+                  className="bizora-btn-secondary rounded-lg p-1.5"
                 >
                   <ChevronLeft className="h-4 w-4" />
                 </button>
@@ -319,7 +319,7 @@ export function SalesPage() {
                   type="button"
                   disabled={currentPage >= totalPages}
                   onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                  className="rounded-lg border border-slate-200 p-1.5 disabled:opacity-40 dark:border-slate-700"
+                  className="bizora-btn-secondary rounded-lg p-1.5"
                 >
                   <ChevronRight className="h-4 w-4" />
                 </button>

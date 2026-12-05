@@ -163,12 +163,12 @@ export function PartyFormModal({
       className="fixed inset-0 z-50 flex items-center justify-center p-4"
     >
       <div
-        className="fixed inset-0 bg-slate-950/50 backdrop-blur-[2px]"
+        className="bizora-modal-backdrop fixed inset-0"
         onClick={() => !saving && onClose()}
       />
-      <div className="relative z-10 w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-6 shadow-xl dark:border-slate-800 dark:bg-slate-900">
-        <div className="flex items-center justify-between gap-4 border-b border-slate-100 pb-4 dark:border-slate-800">
-          <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">
+      <div className="bizora-modal bizora-thin-scroll relative z-10 max-h-[92vh] w-full max-w-lg overflow-y-auto p-6">
+        <div className="flex items-center justify-between gap-4 border-b border-[var(--border)] pb-4">
+          <h2 className="text-lg font-semibold text-[var(--text)]">
             {editingParty ? `Edit ${label}` : `Add ${label}`}
           </h2>
           <button
@@ -176,7 +176,7 @@ export function PartyFormModal({
             onClick={onClose}
             disabled={saving}
             aria-label="Close"
-            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+            className="rounded-lg p-1.5 text-[var(--text-muted)] transition-colors hover:bg-[var(--accent-soft)] hover:text-[var(--text)]"
           >
             <X className="h-4 w-4" />
           </button>
@@ -184,14 +184,14 @@ export function PartyFormModal({
 
         <form onSubmit={handleSubmit} className="mt-4 space-y-4">
           {error && (
-            <div className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-300">
+            <div className="rounded-xl border border-rose-500/35 bg-rose-500/12 px-3.5 py-2.5 text-xs font-medium text-rose-700 dark:text-[#FF5C7A]">
               {error}
             </div>
           )}
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <div>
-              <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
+              <label className="mb-1 block text-xs font-medium text-[var(--text-soft)]">
                 {label} Code *
               </label>
               <input
@@ -200,11 +200,11 @@ export function PartyFormModal({
                 onChange={(e) => setCode(e.target.value.toUpperCase())}
                 maxLength={40}
                 required
-                className="min-h-10 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 font-mono text-sm text-slate-900 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                className="bizora-input min-h-10 w-full px-3 py-2 font-mono text-sm"
               />
             </div>
             <div className="sm:col-span-2">
-              <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
+              <label className="mb-1 block text-xs font-medium text-[var(--text-soft)]">
                 Full / Business Name *
               </label>
               <input
@@ -214,14 +214,14 @@ export function PartyFormModal({
                 maxLength={120}
                 required
                 placeholder={`Enter ${partyType} name`}
-                className="min-h-10 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                className="bizora-input min-h-10 w-full px-3 py-2 text-sm"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
+              <label className="mb-1 block text-xs font-medium text-[var(--text-soft)]">
                 Phone
               </label>
               <input
@@ -230,11 +230,11 @@ export function PartyFormModal({
                 onChange={(e) => setPhone(e.target.value)}
                 maxLength={32}
                 placeholder="+91 98765 43210"
-                className="min-h-10 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                className="bizora-input min-h-10 w-full px-3 py-2 text-sm"
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
+              <label className="mb-1 block text-xs font-medium text-[var(--text-soft)]">
                 Email
               </label>
               <input
@@ -243,20 +243,20 @@ export function PartyFormModal({
                 onChange={(e) => setEmail(e.target.value)}
                 maxLength={254}
                 placeholder="billing@example.com"
-                className="min-h-10 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                className="bizora-input min-h-10 w-full px-3 py-2 text-sm"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
+              <label className="mb-1 block text-xs font-medium text-[var(--text-soft)]">
                 State (for GST split)
               </label>
               <select
                 value={stateCode}
                 onChange={(e) => setStateCode(e.target.value)}
-                className="min-h-10 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                className="bizora-input min-h-10 w-full px-3 py-2 text-sm"
               >
                 <option value="">Not specified</option>
                 {INDIAN_STATES.map((s) => (
@@ -267,7 +267,7 @@ export function PartyFormModal({
               </select>
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
+              <label className="mb-1 block text-xs font-medium text-[var(--text-soft)]">
                 GSTIN (optional)
               </label>
               <input
@@ -276,13 +276,13 @@ export function PartyFormModal({
                 onChange={(e) => handleGstinChange(e.target.value)}
                 maxLength={15}
                 placeholder="27AAPFU0939F1ZV"
-                className="min-h-10 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 font-mono text-sm uppercase text-slate-900 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                className="bizora-input min-h-10 w-full px-3 py-2 font-mono text-sm uppercase"
               />
             </div>
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
+            <label className="mb-1 block text-xs font-medium text-[var(--text-soft)]">
               Billing / Street Address
             </label>
             <textarea
@@ -291,23 +291,23 @@ export function PartyFormModal({
               onChange={(e) => setAddress(e.target.value)}
               maxLength={300}
               placeholder="Street, city, postal code"
-              className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+              className="bizora-input w-full px-3 py-2 text-sm"
             />
           </div>
 
-          <div className="flex items-center justify-end gap-3 border-t border-slate-100 pt-4 dark:border-slate-800">
+          <div className="flex items-center justify-end gap-3 border-t border-[var(--border)] pt-4">
             <button
               type="button"
               onClick={onClose}
               disabled={saving}
-              className="min-h-10 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+              className="bizora-btn-secondary min-h-10 px-4 py-2 text-sm font-medium"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="min-h-10 rounded-xl bg-indigo-600 px-5 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-60"
+              className="bizora-btn-primary min-h-10 px-5 py-2 text-sm"
             >
               {saving ? 'Saving…' : editingParty ? `Update ${label}` : `Create ${label}`}
             </button>

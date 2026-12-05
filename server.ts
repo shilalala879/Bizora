@@ -77,12 +77,16 @@ export async function createApp() {
 
     try {
       const modelHealth = await getCachedModelHealth();
+      const startupVerification =
+        req.query.probe === 'true'
+          ? await runStartupGeminiVerification()
+          : getStartupGeminiVerificationStatus();
       res.json({
         ok: true,
         emailConfigured: isEmailProviderConfigured(),
         aiConfigured: isGeminiConfigured(),
         modelHealth,
-        startupVerification: getStartupGeminiVerificationStatus(),
+        startupVerification,
       });
     } catch (err) {
       const errInfo = sanitizeUserErrorMessage(err);
@@ -328,7 +332,6 @@ if (isEntrypoint) {
     .then((app) => {
       app.listen(PORT, '0.0.0.0', () => {
         console.log(`Bizora server listening on http://0.0.0.0:${PORT}`);
-        void runStartupGeminiVerification();
       });
     })
     .catch((err) => {

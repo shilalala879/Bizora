@@ -136,14 +136,14 @@ export function PurchaseFormPage() {
 
   if (purchaseId && existingPurchase && existingPurchase.status !== 'draft') {
     return (
-      <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center dark:border-slate-800 dark:bg-slate-900">
-        <p className="text-sm font-medium text-slate-800 dark:text-slate-200">
+      <div className="bizora-panel p-8 text-center">
+        <p className="text-sm font-medium text-[var(--text)]">
           Only draft purchases can be edited. Use the purchase detail page to receive stock or
           record payments.
         </p>
         <Link
           to={`/purchases/${existingPurchase.id}`}
-          className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-indigo-600 hover:underline dark:text-indigo-400"
+          className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-[#0B3B2E] hover:underline dark:text-[var(--accent)]"
         >
           View Purchase
         </Link>
@@ -267,15 +267,15 @@ export function PurchaseFormPage() {
         <button
           type="button"
           onClick={() => navigate('/purchases')}
-          className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300"
+          className="bizora-btn-secondary inline-flex h-10 w-10 items-center justify-center"
         >
           <ArrowLeft className="h-4 w-4" />
         </button>
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+          <h1 className="text-2xl font-bold tracking-tight text-[var(--text)]">
             {purchaseId ? 'Edit Draft Purchase' : 'New Purchase Order'}
           </h1>
-          <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">
+          <p className="mt-0.5 text-sm text-[var(--text-muted)]">
             Draft & Ordered purchases do not affect stock until goods are received. Purchases are
             recorded as inventory asset (not expenses).
           </p>
@@ -283,21 +283,21 @@ export function PurchaseFormPage() {
       </div>
 
       {error && (
-        <div className="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-300">
+        <div className="rounded-2xl border border-rose-500/35 bg-rose-500/10 px-4 py-3 text-sm font-medium text-[var(--negative)]">
           {error}
         </div>
       )}
 
-      <div className="grid grid-cols-1 gap-4 rounded-2xl border border-slate-200 bg-white p-5 sm:grid-cols-4 dark:border-slate-800 dark:bg-slate-900">
+      <div className="bizora-panel grid grid-cols-1 gap-4 p-5 sm:grid-cols-4">
         <div className="sm:col-span-2">
           <div className="mb-1 flex items-center justify-between">
-            <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
+            <label className="text-xs font-medium text-[var(--text-soft)]">
               Supplier *
             </label>
             <button
               type="button"
               onClick={() => setQuickSupplierOpen(true)}
-              className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-[#0B3B2E] hover:underline dark:text-[var(--accent)]"
             >
               <UserPlus className="h-3.5 w-3.5" />
               Quick-Add Supplier
@@ -306,7 +306,7 @@ export function PurchaseFormPage() {
           <select
             value={supplierId}
             onChange={(e) => setSupplierId(e.target.value)}
-            className="min-h-10 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+            className="bizora-input min-h-10 w-full px-3 py-2 text-sm"
           >
             <option value="">Select supplier…</option>
             {activeSuppliers.map((s) => (
@@ -318,7 +318,7 @@ export function PurchaseFormPage() {
         </div>
 
         <div>
-          <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
+          <label className="mb-1 block text-xs font-medium text-[var(--text-soft)]">
             Supplier Bill / Invoice #
           </label>
           <input
@@ -327,26 +327,26 @@ export function PurchaseFormPage() {
             onChange={(e) => setSupplierInvoiceNo(e.target.value)}
             maxLength={64}
             placeholder="Optional vendor bill #"
-            className="min-h-10 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 font-mono text-sm text-slate-900 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+            className="bizora-input min-h-10 w-full px-3 py-2 font-mono text-sm"
           />
         </div>
 
         <div>
-          <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
+          <label className="mb-1 block text-xs font-medium text-[var(--text-soft)]">
             Purchase Date *
           </label>
           <input
             type="date"
             value={purchaseDate}
             onChange={(e) => setPurchaseDate(e.target.value)}
-            className="min-h-10 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+            className="bizora-input min-h-10 w-full px-3 py-2 text-sm"
           />
         </div>
       </div>
 
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+      <div className="bizora-panel p-5">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+          <h2 className="text-sm font-semibold text-[var(--text)]">
             Purchase Lines
           </h2>
           <select
@@ -354,7 +354,7 @@ export function PurchaseFormPage() {
             onChange={(e) => {
               if (e.target.value) addProductLine(e.target.value);
             }}
-            className="min-h-10 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-800 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200"
+            className="bizora-input min-h-10 px-3 py-2 text-sm"
           >
             <option value="">+ Add Product…</option>
             {activeProducts.map((p) => (
@@ -366,14 +366,14 @@ export function PurchaseFormPage() {
         </div>
 
         {lines.length === 0 ? (
-          <div className="mt-4 rounded-xl border border-dashed border-slate-200 py-10 text-center text-sm text-slate-500 dark:border-slate-800">
-            <Plus className="mx-auto mb-1.5 h-6 w-6 text-slate-400" />
+          <div className="bizora-empty-state mt-4 rounded-xl py-10 text-center text-sm text-[var(--text-muted)]">
+            <Plus className="mx-auto mb-1.5 h-6 w-6 text-[var(--text-faint)]" />
             Select a product above to add purchase line items.
           </div>
         ) : (
-          <div className="mt-4 overflow-x-auto">
+          <div className="bizora-thin-scroll mt-4 overflow-x-auto">
             <table className="w-full min-w-[780px] text-left text-xs">
-              <thead className="border-b border-slate-100 bg-slate-50/70 uppercase text-slate-500 dark:border-slate-800 dark:bg-slate-950/60">
+              <thead className="border-b border-[var(--border)] bg-[var(--surface-subtle)] uppercase text-[var(--text-muted)]">
                 <tr>
                   <th className="px-3 py-2.5">Product</th>
                   <th className="w-24 px-2 py-2.5 text-right">Order Qty</th>
@@ -384,7 +384,7 @@ export function PurchaseFormPage() {
                   <th className="w-10 px-2 py-2.5" />
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+              <tbody className="divide-y divide-[var(--divider-row)]">
                 {lines.map((line, idx) => {
                   const computed = totals.lines[idx];
                   return (
@@ -394,7 +394,7 @@ export function PurchaseFormPage() {
                           type="text"
                           value={line.description}
                           onChange={(e) => updateLine(line.key, {description: e.target.value})}
-                          className="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                          className="bizora-input w-full rounded-lg px-2.5 py-1.5 text-xs font-medium"
                         />
                         <div className="mt-1.5 flex gap-2">
                           <input
@@ -404,7 +404,7 @@ export function PurchaseFormPage() {
                               updateLine(line.key, {batch_no: e.target.value || null})
                             }
                             placeholder="Batch # (opt)"
-                            className="w-28 rounded border border-slate-200 px-2 py-1 text-[11px] dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200"
+                            className="bizora-input w-28 rounded px-2 py-1 text-[11px]"
                           />
                           <input
                             type="date"
@@ -413,7 +413,7 @@ export function PurchaseFormPage() {
                               updateLine(line.key, {expiry_date: e.target.value || null})
                             }
                             title="Expiry date (optional)"
-                            className="rounded border border-slate-200 px-2 py-1 text-[11px] dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200"
+                            className="bizora-input rounded px-2 py-1 text-[11px]"
                           />
                         </div>
                       </td>
@@ -426,7 +426,7 @@ export function PurchaseFormPage() {
                           onChange={(e) =>
                             updateLine(line.key, {quantity: Number(e.target.value) || 0})
                           }
-                          className="w-full rounded-lg border border-slate-200 px-2 py-1.5 text-right font-mono tabular-nums dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                          className="bizora-input w-full rounded-lg px-2 py-1.5 text-right font-mono tabular-nums"
                         />
                       </td>
                       <td className="px-2 py-3">
@@ -438,7 +438,7 @@ export function PurchaseFormPage() {
                           onChange={(e) =>
                             updateLine(line.key, {unit_cost: Number(e.target.value) || 0})
                           }
-                          className="w-full rounded-lg border border-slate-200 px-2 py-1.5 text-right font-mono tabular-nums dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                          className="bizora-input w-full rounded-lg px-2 py-1.5 text-right font-mono tabular-nums"
                         />
                       </td>
                       <td className="px-2 py-3">
@@ -450,7 +450,7 @@ export function PurchaseFormPage() {
                                 discount_type: e.target.value as DiscountType,
                               })
                             }
-                            className="rounded-lg border border-slate-200 px-1.5 py-1.5 text-xs dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                            className="bizora-input rounded-lg px-1.5 py-1.5 text-xs"
                           >
                             <option value="none">None</option>
                             <option value="percent">%</option>
@@ -467,7 +467,7 @@ export function PurchaseFormPage() {
                                   discount_value: Number(e.target.value) || 0,
                                 })
                               }
-                              className="w-16 rounded-lg border border-slate-200 px-2 py-1.5 text-right font-mono tabular-nums dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                              className="bizora-input w-16 rounded-lg px-2 py-1.5 text-right font-mono tabular-nums"
                             />
                           )}
                         </div>
@@ -484,9 +484,9 @@ export function PurchaseFormPage() {
                               onChange={(e) =>
                                 updateLine(line.key, {tax_rate: Number(e.target.value) || 0})
                               }
-                              className="w-full rounded-lg border border-slate-200 px-2 py-1.5 text-right font-mono tabular-nums dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                              className="bizora-input w-full rounded-lg px-2 py-1.5 text-right font-mono tabular-nums"
                             />
-                            <label className="flex items-center gap-1 text-[10px] text-slate-500">
+                            <label className="flex items-center gap-1 text-[10px] text-[var(--text-muted)]">
                               <input
                                 type="checkbox"
                                 checked={line.tax_inclusive}
@@ -499,14 +499,14 @@ export function PurchaseFormPage() {
                           </div>
                         </td>
                       )}
-                      <td className="px-3 py-3 text-right font-mono font-semibold tabular-nums text-slate-900 dark:text-slate-100">
+                      <td className="px-3 py-3 text-right font-mono font-semibold tabular-nums text-[var(--text)]">
                         {formatMoney(computed?.line_total ?? 0, sym)}
                       </td>
                       <td className="px-2 py-3 text-right">
                         <button
                           type="button"
                           onClick={() => removeLine(line.key)}
-                          className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/40"
+                          className="rounded-lg p-1.5 text-[var(--text-faint)] transition-colors hover:bg-rose-500/15 hover:text-[var(--negative)]"
                         >
                           <Trash2 className="h-4 w-4" />
                         </button>
@@ -521,16 +521,16 @@ export function PurchaseFormPage() {
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+        <div className="bizora-panel space-y-4 p-5">
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
+            <label className="mb-1 block text-xs font-medium text-[var(--text-soft)]">
               Bill-Level Discount
             </label>
             <div className="flex gap-2">
               <select
                 value={invoiceDiscountType}
                 onChange={(e) => setInvoiceDiscountType(e.target.value as DiscountType)}
-                className="min-h-10 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                className="bizora-input min-h-10 px-3 py-2 text-sm"
               >
                 <option value="none">No discount</option>
                 <option value="percent">Percentage (%)</option>
@@ -543,14 +543,14 @@ export function PurchaseFormPage() {
                   min="0"
                   value={invoiceDiscountValue}
                   onChange={(e) => setInvoiceDiscountValue(e.target.value)}
-                  className="min-h-10 w-36 rounded-xl border border-slate-200 bg-white px-3 py-2 font-mono text-sm tabular-nums dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                  className="bizora-input min-h-10 w-36 px-3 py-2 font-mono text-sm tabular-nums"
                 />
               )}
             </div>
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
+            <label className="mb-1 block text-xs font-medium text-[var(--text-soft)]">
               Purchase Notes
             </label>
             <textarea
@@ -559,28 +559,28 @@ export function PurchaseFormPage() {
               onChange={(e) => setNotes(e.target.value)}
               maxLength={500}
               placeholder="Delivery instructions or supplier notes"
-              className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+              className="bizora-input w-full px-3 py-2 text-sm"
             />
           </div>
         </div>
 
-        <div className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+        <div className="bizora-panel flex flex-col justify-between p-5">
           <div className="space-y-2 text-sm">
-            <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+            <h2 className="text-sm font-semibold text-[var(--text)]">
               Purchase Summary
             </h2>
-            <div className="flex justify-between text-slate-600 dark:text-slate-400">
+            <div className="flex justify-between text-[var(--text-muted)]">
               <span>Subtotal (Excl. Tax)</span>
               <span className="font-mono tabular-nums">{formatMoney(totals.subtotal, sym)}</span>
             </div>
-            <div className="flex justify-between text-slate-600 dark:text-slate-400">
+            <div className="flex justify-between text-[var(--text-muted)]">
               <span>Discounts</span>
-              <span className="font-mono tabular-nums text-emerald-600 dark:text-emerald-400">
+              <span className="font-mono tabular-nums text-[var(--positive)]">
                 -{formatMoney(totals.discount_total, sym)}
               </span>
             </div>
             {gstRegistered && totals.tax_total > 0 && (
-              <div className="flex justify-between text-slate-600 dark:text-slate-400">
+              <div className="flex justify-between text-[var(--text-muted)]">
                 <span>
                   {totals.tax_mode === 'intra_state'
                     ? 'CGST + SGST'
@@ -591,18 +591,18 @@ export function PurchaseFormPage() {
                 <span className="font-mono tabular-nums">{formatMoney(totals.tax_total, sym)}</span>
               </div>
             )}
-            <div className="flex justify-between border-t border-slate-100 pt-3 text-lg font-bold text-slate-900 dark:border-slate-800 dark:text-slate-100">
+            <div className="flex justify-between border-t border-[var(--border)] pt-3 text-lg font-bold text-[var(--text)]">
               <span>Grand Total</span>
               <span className="font-mono tabular-nums">{formatMoney(totals.grand_total, sym)}</span>
             </div>
           </div>
 
-          <div className="mt-6 flex flex-wrap justify-end gap-3 border-t border-slate-100 pt-4 dark:border-slate-800">
+          <div className="mt-6 flex flex-wrap justify-end gap-3 border-t border-[var(--border)] pt-4">
             <button
               type="button"
               disabled={saving}
               onClick={handleSaveDraft}
-              className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-60 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+              className="bizora-btn-secondary inline-flex min-h-10 items-center gap-2 px-4 py-2 text-sm font-medium"
             >
               <Save className="h-4 w-4" />
               Save Draft
@@ -611,7 +611,7 @@ export function PurchaseFormPage() {
               type="button"
               disabled={saving}
               onClick={handleSaveAndOrder}
-              className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-60"
+              className="bizora-btn-primary inline-flex min-h-10 items-center gap-2 px-5 py-2 text-sm"
             >
               <ClipboardCheck className="h-4 w-4" />
               Place Purchase Order

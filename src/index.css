@@ -3,8 +3,213 @@
 
 @theme {
   --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", "DM Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-forest-deep: #0B3B2E;
+  --color-forest-dark: #0A2E24;
+  --color-forest-mid: #1F4D40;
+  --color-lime-accent: #84E01A;
+  --color-lime-hover: #9AF02B;
+}
+
+:root {
+  --bizora-forest-start: #0F4A39;
+  --bizora-forest-end: #082A20;
+  --bizora-forest-deep: #0B3B2E;
+  --bizora-forest-dark: #0A2E24;
+  --bizora-forest-card: #1F4D40;
+  --bizora-lime: #84E01A;
+  --bizora-lime-hover: #9AF02B;
+  --bizora-lime-tint: rgba(132, 224, 26, 0.16);
+
+  /* Unified Bizora Design Tokens (Light Theme) */
+  --bg-from: #F4F6F5;
+  --bg-via: #F4F6F5;
+  --bg-to: #EFF3F1;
+  --surface: #FFFFFF;
+  --surface-strong: #FFFFFF;
+  --surface-subtle: #F8FAF9;
+  --surface-input: #F8FAF9;
+  --border: #E6EAE8;
+  --border-strong: #D5DDD9;
+  --divider-row: #E6EAE8;
+  --accent: #84E01A;
+  --accent-hover: #9AF02B;
+  --accent-ink: #0B3B2E;
+  --accent-soft: rgba(132, 224, 26, 0.16);
+  --accent-border: rgba(132, 224, 26, 0.55);
+  --text: #0F1F1A;
+  --text-soft: #31453E;
+  --text-muted: #5F7169;
+  --text-faint: #6B7C75;
+  --positive: #15803D;
+  --negative: #BE123C;
+  --warning: #B45309;
+  --info: #0F766E;
+
+  --glass-bg: var(--surface);
+  --glass-border: var(--border);
+  --glass-hover-bg: var(--accent-soft);
+  --glass-hover-border: var(--accent-border);
+
+  /* Intelligence workspace surface tokens (Light Theme) */
+  --intel-panel-bg: var(--surface-strong);
+  --intel-panel-border: var(--border);
+  --intel-sidebar-bg: #F8FAF9;
+  --intel-card-bg: var(--surface);
+  --intel-card-border: var(--border);
+  --intel-ai-bubble-bg: #F8FAF9;
+  --intel-ai-bubble-border: var(--border);
+  --intel-chip-bg: #FFFFFF;
+  --intel-chip-border: var(--border);
+  --intel-composer-bg: #F8FAF9;
+  --intel-input-bg: #FFFFFF;
+
+  /* Product Stock & Ledger surface tokens (Light Theme) */
+  --stock-card-bg: var(--surface);
+  --stock-card-border: var(--border);
+  --stock-card-hover-border: var(--accent-border);
+  --stock-panel-bg: var(--surface);
+  --stock-panel-border: var(--border);
+  --stock-divider: var(--border);
+  --stock-input-bg: var(--surface-input);
+  --stock-input-border: var(--border-strong);
+  --stock-placeholder: var(--text-faint);
+  --stock-thead-bg: #F8FAF9;
+  --stock-row-hover: rgba(132, 224, 26, 0.08);
+  --stock-row-divider: var(--border);
+  --stock-in-text: var(--positive);
+  --stock-out-text: var(--negative);
+  --stock-badge-in-bg: rgba(132, 224, 26, 0.20);
+  --stock-badge-in-border: rgba(132, 224, 26, 0.48);
+  --stock-badge-in-text: #0B3B2E;
+  --stock-badge-out-bg: rgba(255, 92, 122, 0.14);
+  --stock-badge-out-border: rgba(255, 92, 122, 0.35);
+  --stock-badge-out-text: #BE123C;
+  --stock-badge-adj-bg: rgba(245, 179, 1, 0.16);
+  --stock-badge-adj-border: rgba(245, 179, 1, 0.42);
+  --stock-badge-adj-text: #92400E;
+  --stock-badge-open-bg: #F4F6F5;
+  --stock-badge-open-border: #E6EAE8;
+  --stock-badge-open-text: #0F1F1A;
+
+  --bizora-bg-base: #F4F6F5;
+  --bizora-bg-gradient: linear-gradient(180deg, var(--bg-from) 0%, var(--bg-via) 45%, var(--bg-to) 100%);
+  --bizora-surface: var(--surface);
+  --bizora-surface-card: var(--surface);
+  --bizora-surface-subtle: var(--surface-subtle);
+  --bizora-chrome-bg: rgba(255, 255, 255, 0.90);
+  --bizora-border: var(--border);
+  --bizora-text-primary: var(--text);
+  --bizora-text-secondary: var(--text-muted);
+  --bizora-shadow-soft: 0 8px 30px rgba(0, 0, 0, 0.05);
+  --bizora-shadow-hover: 0 14px 34px rgba(11, 59, 46, 0.09);
+
+  --bizora-orb-cyan: rgba(132, 224, 26, 0.08);
+  --bizora-orb-blue: rgba(31, 77, 64, 0.06);
+  --bizora-orb-violet: rgba(132, 224, 26, 0.06);
+  --bizora-grid-stroke: rgba(11, 59, 46, 0.045);
+  --bizora-dot-fill: rgba(11, 59, 46, 0.12);
+  --bizora-hero-bg: linear-gradient(180deg, #0F4A39 0%, #082A20 100%);
+  --bizora-chart-aura-bg: #FFFFFF;
+  --bizora-stock-low-glow: 0 0 0 1px rgba(245, 179, 1, 0.35), 0 8px 24px -10px rgba(245, 179, 1, 0.22);
+  --bizora-stock-out-glow: 0 0 0 1px rgba(255, 92, 122, 0.35), 0 8px 24px -10px rgba(255, 92, 122, 0.22);
+}
+
+.dark {
+  /* Unified Bizora Design Tokens (Deep Forest Green + Lime Theme) */
+  --bg-from: #0F4A39;
+  --bg-via: #0B3B2E;
+  --bg-to: #082A20;
+  --surface: rgba(255, 255, 255, 0.05);
+  --surface-strong: rgba(8, 42, 32, 0.78);
+  --surface-subtle: rgba(255, 255, 255, 0.04);
+  --surface-input: rgba(0, 0, 0, 0.28);
+  --border: rgba(255, 255, 255, 0.10);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --divider-row: rgba(255, 255, 255, 0.06);
+  --accent: #84E01A;
+  --accent-hover: #9AF02B;
+  --accent-ink: #0B3B2E;
+  --accent-soft: rgba(132, 224, 26, 0.14);
+  --accent-border: rgba(132, 224, 26, 0.40);
+  --text: #FFFFFF;
+  --text-soft: #CFE0D8;
+  --text-muted: #9FB8AE;
+  --text-faint: #7E9A8E;
+  --positive: #84E01A;
+  --negative: #FF5C7A;
+  --warning: #F5B301;
+  --info: #5EEAD4;
+
+  --glass-bg: var(--surface);
+  --glass-border: var(--border);
+  --glass-hover-bg: var(--accent-soft);
+  --glass-hover-border: var(--accent-border);
+
+  /* Intelligence workspace surface tokens (Dark Theme) */
+  --intel-panel-bg: rgba(8, 42, 32, 0.72);
+  --intel-panel-border: rgba(255, 255, 255, 0.08);
+  --intel-sidebar-bg: rgba(8, 42, 32, 0.42);
+  --intel-card-bg: var(--surface);
+  --intel-card-border: var(--border);
+  --intel-ai-bubble-bg: rgba(255, 255, 255, 0.06);
+  --intel-ai-bubble-border: var(--border);
+  --intel-chip-bg: var(--surface);
+  --intel-chip-border: rgba(255, 255, 255, 0.12);
+  --intel-composer-bg: rgba(8, 42, 32, 0.76);
+  --intel-input-bg: var(--surface-input);
+
+  /* Product Stock & Ledger surface tokens (Dark Theme) */
+  --stock-card-bg: var(--surface);
+  --stock-card-border: var(--border);
+  --stock-card-hover-border: rgba(132, 224, 26, 0.35);
+  --stock-panel-bg: rgba(8, 42, 32, 0.72);
+  --stock-panel-border: rgba(255, 255, 255, 0.08);
+  --stock-divider: rgba(255, 255, 255, 0.08);
+  --stock-input-bg: rgba(0, 0, 0, 0.25);
+  --stock-input-border: rgba(255, 255, 255, 0.12);
+  --stock-placeholder: var(--text-faint);
+  --stock-thead-bg: rgba(255, 255, 255, 0.04);
+  --stock-row-hover: rgba(132, 224, 26, 0.06);
+  --stock-row-divider: var(--divider-row);
+  --stock-in-text: var(--positive);
+  --stock-out-text: var(--negative);
+  --stock-badge-in-bg: rgba(132, 224, 26, 0.14);
+  --stock-badge-in-border: rgba(132, 224, 26, 0.28);
+  --stock-badge-in-text: #84E01A;
+  --stock-badge-out-bg: rgba(255, 92, 122, 0.14);
+  --stock-badge-out-border: rgba(255, 92, 122, 0.28);
+  --stock-badge-out-text: #FF5C7A;
+  --stock-badge-adj-bg: rgba(245, 179, 1, 0.14);
+  --stock-badge-adj-border: rgba(245, 179, 1, 0.32);
+  --stock-badge-adj-text: #F5B301;
+  --stock-badge-open-bg: rgba(255, 255, 255, 0.06);
+  --stock-badge-open-border: rgba(255, 255, 255, 0.12);
+  --stock-badge-open-text: #CFE0D8;
+
+  --bizora-bg-base: #082A20;
+  --bizora-bg-gradient: linear-gradient(180deg, var(--bg-from) 0%, var(--bg-via) 45%, var(--bg-to) 100%);
+  --bizora-surface: var(--surface-strong);
+  --bizora-surface-card: var(--surface);
+  --bizora-surface-subtle: rgba(255, 255, 255, 0.04);
+  --bizora-chrome-bg: rgba(8, 42, 32, 0.70);
+  --bizora-border: var(--border);
+  --bizora-text-primary: var(--text);
+  --bizora-text-secondary: var(--text-muted);
+  --bizora-shadow-soft: 0 12px 32px rgba(0, 0, 0, 0.28);
+  --bizora-shadow-hover: 0 18px 38px rgba(0, 0, 0, 0.36);
+
+  --bizora-orb-cyan: rgba(132, 224, 26, 0.12);
+  --bizora-orb-blue: rgba(31, 77, 64, 0.55);
+  --bizora-orb-violet: rgba(16, 185, 129, 0.10);
+  --bizora-grid-stroke: rgba(255, 255, 255, 0.035);
+  --bizora-dot-fill: rgba(132, 224, 26, 0.12);
+  --bizora-hero-bg: linear-gradient(180deg, #0F4A39 0%, #082A20 100%);
+  --bizora-chart-aura-bg: var(--surface);
+  --bizora-stock-low-glow: 0 0 0 1px rgba(245, 179, 1, 0.35), 0 8px 24px -10px rgba(245, 179, 1, 0.26);
+  --bizora-stock-out-glow: 0 0 0 1px rgba(255, 92, 122, 0.35), 0 8px 24px -10px rgba(255, 92, 122, 0.30);
 }
 
 @layer base {
@@ -12,6 +217,14 @@
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    background-color: var(--bizora-bg-base);
+    color: var(--text);
+    scroll-behavior: smooth;
+    color-scheme: light;
+  }
+
+  html.dark {
+    color-scheme: dark;
   }
 
   h1,
@@ -25,6 +238,435 @@
   .tabular-nums {
     font-variant-numeric: tabular-nums;
   }
+
+  :where(a, button, input, select, textarea):focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  input[type="checkbox"],
+  input[type="radio"] {
+    accent-color: var(--accent);
+  }
+
+  .dark select option {
+    background-color: #0B3B2E;
+    color: #FFFFFF;
+  }
+
+  .dark select option:hover,
+  .dark select option:focus,
+  .dark select option:checked {
+    background-color: #84E01A;
+    color: #0B3B2E;
+  }
+
+  .dark input[type="date"]::-webkit-calendar-picker-indicator {
+    filter: invert(1);
+    opacity: 0.7;
+  }
+}
+
+.bizora-canvas {
+  background-color: var(--bizora-bg-base);
+  background-image: var(--bizora-bg-gradient);
+  background-attachment: fixed;
+}
+
+.bizora-shell-chrome {
+  background-color: var(--bizora-chrome-bg);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+.bizora-surface-card {
+  background-color: var(--surface);
+  box-shadow: var(--bizora-shadow-soft);
+}
+
+.dark .bizora-surface-card {
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+.bizora-card {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: var(--bizora-shadow-soft);
+  transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1), border-color 200ms ease, box-shadow 200ms ease;
+}
+
+.dark .bizora-card {
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+.bizora-card-hover {
+  transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 200ms cubic-bezier(0.16, 1, 0.3, 1), border-color 200ms ease;
+}
+
+.bizora-card-hover:hover,
+.bizora-card-interactive:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent-border);
+  box-shadow: var(--bizora-shadow-hover);
+}
+
+.bizora-panel {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  box-shadow: var(--bizora-shadow-soft);
+}
+
+.dark .bizora-panel {
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+.bizora-panel-strong {
+  background-color: var(--surface-strong);
+  border: 1px solid var(--border-strong);
+  border-radius: 24px;
+  box-shadow: var(--bizora-shadow-soft);
+}
+
+.dark .bizora-panel-strong {
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+}
+
+.bizora-modal-backdrop {
+  background-color: rgba(4, 20, 15, 0.65);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+
+.bizora-modal {
+  background-color: var(--surface-strong);
+  border: 1px solid var(--border-strong);
+  border-radius: 24px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.24);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+}
+
+.dark .bizora-modal {
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+}
+
+.bizora-input {
+  background-color: var(--surface-input);
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  color: var(--text);
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.bizora-input::placeholder {
+  color: var(--text-faint);
+}
+
+.bizora-input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
+.bizora-btn-primary {
+  background-color: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+  border-radius: 12px;
+  transition: background-color 150ms ease, transform 150ms ease, opacity 150ms ease;
+}
+
+.bizora-btn-primary:hover:not(:disabled) {
+  background-color: var(--accent-hover);
+}
+
+.bizora-btn-primary:disabled {
+  opacity: 0.4;
+}
+
+.bizora-btn-secondary {
+  background-color: var(--surface);
+  border: 1px solid var(--border-strong);
+  color: var(--text);
+  border-radius: 12px;
+  transition: background-color 150ms ease, border-color 150ms ease, opacity 150ms ease;
+}
+
+.bizora-btn-secondary:hover:not(:disabled) {
+  background-color: var(--accent-soft);
+  border-color: var(--accent-border);
+}
+
+.bizora-btn-secondary:disabled {
+  opacity: 0.45;
+}
+
+.bizora-empty-state {
+  background-color: var(--surface);
+  border: 1px dashed var(--border-strong);
+  border-radius: 20px;
+}
+
+.bizora-thin-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(15, 31, 26, 0.22) transparent;
+}
+
+.dark .bizora-thin-scroll {
+  scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
+}
+
+.bizora-thin-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.bizora-thin-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.bizora-thin-scroll::-webkit-scrollbar-thumb {
+  background-color: rgba(15, 31, 26, 0.22);
+  border-radius: 999px;
+}
+
+.dark .bizora-thin-scroll::-webkit-scrollbar-thumb {
+  background-color: rgba(255, 255, 255, 0.18);
+}
+
+.bizora-hero-surface {
+  background: linear-gradient(180deg, #0F4A39 0%, #0B3B2E 52%, #082A20 100%);
+  box-shadow: 0 24px 60px rgba(8, 42, 32, 0.24), 0 0 80px rgba(132, 224, 26, 0.08);
+}
+
+.bizora-hero-grid {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+.bizora-hero-streak {
+  background: linear-gradient(
+    125deg,
+    transparent 24%,
+    rgba(132, 224, 26, 0.09) 46%,
+    rgba(255, 255, 255, 0.06) 52%,
+    transparent 70%
+  );
+}
+
+.bizora-balance-card {
+  background: linear-gradient(145deg, #1F4D40 0%, #0B3B2E 58%, #082A20 100%);
+  box-shadow: 0 12px 30px rgba(11, 59, 46, 0.22);
+}
+
+.bizora-welcome-aura {
+  background-color: var(--surface);
+  box-shadow: var(--bizora-shadow-soft);
+}
+
+.bizora-chart-aura {
+  background: var(--surface);
+  box-shadow: var(--bizora-shadow-soft);
+}
+
+.bizora-stock-glow-low {
+  box-shadow: var(--bizora-stock-low-glow);
+}
+
+.bizora-stock-glow-out {
+  box-shadow: var(--bizora-stock-out-glow);
+}
+
+.bizora-orb-a {
+  background: radial-gradient(circle, var(--bizora-orb-cyan) 0%, transparent 70%);
+}
+
+.bizora-orb-b {
+  background: radial-gradient(circle, var(--bizora-orb-violet) 0%, transparent 70%);
+}
+
+.bizora-orb-c {
+  background: radial-gradient(circle, var(--bizora-orb-blue) 0%, transparent 72%);
+}
+
+/* Unified Forest Green & Lime App Backdrop + Route Glows */
+@keyframes bizoraGlowDrift {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate3d(-18px, 12px, 0) scale(1.05);
+    opacity: 1;
+  }
+}
+
+.bizora-app-backdrop {
+  background: linear-gradient(180deg, var(--bg-from) 0%, var(--bg-via) 45%, var(--bg-to) 100%);
+}
+
+.dark .bizora-app-backdrop--dashboard {
+  background:
+    radial-gradient(600px circle at 85% 0%, rgba(132, 224, 26, 0.12), transparent 60%),
+    radial-gradient(700px circle at 0% 100%, rgba(31, 77, 64, 0.55), transparent 65%),
+    linear-gradient(180deg, var(--bg-from) 0%, var(--bg-via) 45%, var(--bg-to) 100%);
+}
+
+.dark .bizora-app-backdrop--inventory {
+  background:
+    radial-gradient(600px circle at 88% 4%, rgba(132, 224, 26, 0.10), transparent 58%),
+    radial-gradient(720px circle at 4% 96%, rgba(31, 77, 64, 0.62), transparent 65%),
+    linear-gradient(180deg, var(--bg-from) 0%, var(--bg-via) 45%, var(--bg-to) 100%);
+}
+
+.dark .bizora-app-backdrop--transactions {
+  background:
+    radial-gradient(640px circle at 52% -4%, rgba(132, 224, 26, 0.11), transparent 60%),
+    radial-gradient(700px circle at 0% 100%, rgba(31, 77, 64, 0.55), transparent 65%),
+    linear-gradient(180deg, var(--bg-from) 0%, var(--bg-via) 45%, var(--bg-to) 100%);
+}
+
+.dark .bizora-app-backdrop--finance,
+.dark .bizora-app-backdrop--settings,
+.dark .bizora-app-backdrop--auth {
+  background:
+    radial-gradient(600px circle at 82% 2%, rgba(132, 224, 26, 0.11), transparent 60%),
+    radial-gradient(700px circle at 0% 100%, rgba(31, 77, 64, 0.55), transparent 65%),
+    linear-gradient(180deg, var(--bg-from) 0%, var(--bg-via) 45%, var(--bg-to) 100%);
+}
+
+.bizora-app-grid {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 48px 48px;
+  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.45) 65%, transparent 100%);
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.45) 65%, transparent 100%);
+}
+
+/* Bizora Intelligence Forest Green & Lime Theme Surfaces */
+.bizora-intel-backdrop {
+  background: linear-gradient(180deg, var(--bg-from) 0%, var(--bg-via) 45%, var(--bg-to) 100%);
+}
+
+.dark .bizora-intel-backdrop {
+  background:
+    radial-gradient(600px circle at 85% 0%, rgba(132, 224, 26, 0.14), transparent 60%),
+    radial-gradient(700px circle at 0% 100%, rgba(31, 77, 64, 0.55), transparent 65%),
+    linear-gradient(180deg, var(--bg-from) 0%, var(--bg-via) 45%, var(--bg-to) 100%);
+}
+
+.bizora-intel-hero {
+  background:
+    radial-gradient(600px circle at 85% 0%, rgba(132, 224, 26, 0.14), transparent 60%),
+    radial-gradient(700px circle at 0% 100%, rgba(31, 77, 64, 0.55), transparent 65%),
+    linear-gradient(180deg, #0F4A39 0%, #0B3B2E 45%, #082A20 100%);
+  box-shadow: 0 20px 50px rgba(8, 42, 32, 0.22);
+}
+
+.bizora-intel-grid {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: 48px 48px;
+  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.45) 65%, transparent 100%);
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.45) 65%, transparent 100%);
+}
+
+.bizora-intel-streak {
+  background: linear-gradient(
+    125deg,
+    transparent 30%,
+    rgba(255, 255, 255, 0.06) 49%,
+    transparent 68%
+  );
+  filter: blur(28px);
+}
+
+.bizora-intel-glow-drift {
+  background: radial-gradient(600px circle at 85% 0%, rgba(132, 224, 26, 0.14), transparent 60%);
+  animation: bizoraGlowDrift 24s ease-in-out infinite alternate;
+}
+
+.bizora-intel-panel {
+  background-color: var(--intel-panel-bg);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  box-shadow: var(--bizora-shadow-soft);
+}
+
+/* Bizora Product Stock & Ledger Forest Green & Lime Surfaces */
+.bizora-stock-backdrop {
+  background: linear-gradient(180deg, var(--bg-from) 0%, var(--bg-via) 45%, var(--bg-to) 100%);
+}
+
+.dark .bizora-stock-backdrop {
+  background:
+    radial-gradient(600px circle at 85% 0%, rgba(132, 224, 26, 0.12), transparent 60%),
+    radial-gradient(700px circle at 0% 100%, rgba(31, 77, 64, 0.55), transparent 65%),
+    linear-gradient(180deg, var(--bg-from) 0%, var(--bg-via) 45%, var(--bg-to) 100%);
+}
+
+.bizora-stock-glow-drift {
+  background: radial-gradient(600px circle at 85% 0%, rgba(132, 224, 26, 0.12), transparent 60%);
+  animation: bizoraGlowDrift 24s ease-in-out infinite alternate;
+}
+
+.bizora-stock-card {
+  background-color: var(--stock-card-bg);
+  border: 1px solid var(--stock-card-border);
+  border-radius: 16px;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1), border-color 200ms ease, box-shadow 200ms ease;
+}
+
+.bizora-stock-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--stock-card-hover-border);
+}
+
+.bizora-stock-panel {
+  background-color: var(--stock-panel-bg);
+  border: 1px solid var(--stock-panel-border);
+  border-radius: 20px;
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  box-shadow: var(--bizora-shadow-soft);
+}
+
+.bizora-stock-select {
+  color-scheme: light;
+}
+
+.dark .bizora-stock-select {
+  color-scheme: dark;
+}
+
+.bizora-stock-select option {
+  background-color: #FFFFFF;
+  color: #0F1F1A;
+}
+
+.dark .bizora-stock-select option {
+  background-color: #0B3B2E;
+  color: #FFFFFF;
+}
+
+.dark .bizora-stock-select option:hover,
+.dark .bizora-stock-select option:focus,
+.dark .bizora-stock-select option:checked {
+  background-color: #84E01A;
+  color: #0B3B2E;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -47,7 +689,8 @@
   html,
   body {
     background: #ffffff !important;
-    color: #0f172a !important;
+    background-image: none !important;
+    color: #0F1F1A !important;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
@@ -56,4 +699,3 @@
     display: none !important;
   }
 }
-

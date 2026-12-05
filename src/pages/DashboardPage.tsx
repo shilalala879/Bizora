@@ -3,46 +3,67 @@ import {Link} from 'react-router-dom';
 import {
   AlertTriangle,
   ArrowRight,
-  BarChart3,
   Boxes,
-  Calendar,
-  FileSpreadsheet,
-  PieChart,
   Plus,
   Receipt,
   RefreshCw,
-  ShoppingBag,
-  ShoppingCart,
-  Sparkles,
   TrendingUp,
-  UserCheck,
   Wallet,
 } from 'lucide-react';
 import {useBusiness} from '../contexts/BusinessContext';
 import {useInventory} from '../contexts/InventoryContext';
 import {usePhase3} from '../contexts/Phase3Context';
 import {usePhase4} from '../contexts/Phase4Context';
-import {MONTHS, MODULE_CATALOG} from '../lib/businessConfig';
-import {DATE_PRESETS, getDateRangeForPreset} from '../lib/dateRange';
+import {MONTHS} from '../lib/businessConfig';
+import {getDateRangeForPreset} from '../lib/dateRange';
 import {computeDashboardSalesKpis} from '../lib/financeMath';
-import {
-  buildRevenueExpenseSeries,
-  computeGstSummaryReport,
-  computeProfitAndLossReport,
-} from '../lib/phase4Math';
+import {computeProfitAndLossReport} from '../lib/phase4Math';
 import {
   computeTotalInventoryValuation,
   formatMoney,
   formatQuantity,
   getStockStatus,
 } from '../lib/inventoryMath';
+import {
+  DONUT_PALETTE,
+  buildIncomeBreakdown,
+  buildMonthlyCashflowSeries,
+  computeBusinessHealthScore,
+  computeOverallCashBalance,
+  computePercentDelta,
+  computePreviousMonthWindow,
+  type DonutCategoryItem,
+} from '../lib/dashboardMetrics';
 import {DashboardSkeleton} from '../components/Skeleton';
 import {StockStatusBadge} from '../components/StockStatusBadge';
+import {BalanceCard} from '../components/dashboard/BalanceCard';
+import {MetricCard} from '../components/dashboard/MetricCard';
+import {CashflowChart} from '../components/dashboard/CashflowChart';
+import {DonutStatCard, type StatisticRangeKey} from '../components/dashboard/DonutStatCard';
+import {QuickActions} from '../components/dashboard/QuickActions';
+import {InsightCard} from '../components/dashboard/InsightCard';
+import {HealthScore} from '../components/dashboard/HealthScore';
+import {
+  TransactionsTable,
+  type DashboardTransactionRow,
+} from '../components/dashboard/TransactionsTable';
 import type {DateRangePreset} from '../types/database';
+
+function formatTimeIST(iso: string | null | undefined): string {
+  if (!iso) return '—';
+  const parsed = new Date(iso);
+  if (!Number.isFinite(parsed.getTime())) return '—';
+  return parsed.toLocaleTimeString('en-IN', {
+    timeZone: 'Asia/Kolkata',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: true,
+  });
+}
 
 export function DashboardPage() {
   const {selectedBusiness, selectedSettings, loading, error, refreshBusinesses} = useBusiness();
-  const {products, services} = useInventory();
+  const {products} = useInventory();
   const {
     sales,
     saleItems,
@@ -52,21 +73,27 @@ export function DashboardPage() {
     purchaseReturns,
     payments,
   } = usePhase3();
-  const {expenses, employees, salaryRecords} = usePhase4();
+  const {expenses, salaryRecords} = usePhase4();
 
-  const [preset, setPreset] = useState<DateRangePreset>('this_month');
-  const [customStart, setCustomStart] = useState<string>(() => {
-    const now = new Date();
-    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-01`;
-  });
-  const [customEnd, setCustomEnd] = useState<string>(() => {
-    const now = new Date();
-    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-  });
+  const currentYear = new Date().getFullYear();
+  const [cashflowYear, setCashflowYear] = useState<number>(currentYear);
+  const [statRange, setStatRange] = useState<StatisticRangeKey>('this_month');
+  const [txPreset, setTxPreset] = useState<DateRangePreset>('this_month');
 
-  const dateRange = useMemo(
-    () => getDateRangeForPreset(preset, customStart, customEnd),
-    [preset, customStart, customEnd]
+  const thisMonthRange = useMemo(() => getDateRangeForPreset('this_month'), []);
+  const prevMonthRange = useMemo(() => computePreviousMonthWindow(), []);
+  const statDateRange = useMemo(() => getDateRangeForPreset(statRange), [statRange]);
+  const txRange = useMemo(() => getDateRangeForPreset(txPreset), [txPreset]);
+
+  const cashflowSeries = useMemo(
+    () =>
+      buildMonthlyCashflowSeries({
+        year: cashflowYear,
+        payments,
+        expenses,
+        sales,
+      }),
+    [cashflowYear, payments, expenses, sales]
   );
 
   if (loading) {
@@ -75,18 +102,18 @@ export function DashboardPage() {
 
   if (error) {
     return (
-      <div className="mx-auto max-w-xl rounded-xl border border-rose-200 bg-white p-6 dark:border-rose-900/60 dark:bg-slate-900">
+      <div className="bizora-card mx-auto max-w-xl border border-rose-500/35 p-6">
         <div className="flex items-start gap-3">
-          <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-rose-600 dark:text-rose-400" />
+          <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-[var(--negative)]" />
           <div>
-            <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+            <h2 className="font-display text-base font-semibold text-[var(--text)]">
               Could not load workspace data
             </h2>
-            <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{error}</p>
+            <p className="mt-1 text-sm text-[var(--text-muted)]">{error}</p>
             <button
               type="button"
               onClick={() => void refreshBusinesses()}
-              className="mt-4 inline-flex min-h-10 items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
+              className="bizora-btn-primary mt-4 inline-flex min-h-10 items-center gap-2 px-4 py-2 text-xs"
             >
               <RefreshCw className="h-3.5 w-3.5" />
               <span>Retry</span>
@@ -99,16 +126,16 @@ export function DashboardPage() {
 
   if (!selectedBusiness) {
     return (
-      <div className="mx-auto max-w-xl rounded-xl border border-slate-200 bg-white p-8 text-center dark:border-slate-800 dark:bg-slate-900">
-        <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">
+      <div className="bizora-card mx-auto max-w-xl p-8 text-center">
+        <h2 className="font-display text-lg font-semibold text-[var(--text)]">
           No active business selected
         </h2>
-        <p className="mt-1.5 text-sm text-slate-600 dark:text-slate-400">
+        <p className="mt-1.5 text-sm text-[var(--text-muted)]">
           Create a business workspace to view your financial overview.
         </p>
         <Link
           to="/onboarding?mode=new"
-          className="mt-5 inline-flex min-h-10 items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700"
+          className="bizora-btn-primary mt-5 inline-flex min-h-10 items-center gap-2 px-4 py-2 text-sm"
         >
           <span>Create business</span>
           <ArrowRight className="h-4 w-4" />
@@ -123,10 +150,6 @@ export function DashboardPage() {
   const modules = selectedSettings?.enabled_modules;
 
   const activeProducts = products.filter((p) => p.archived_at === null);
-  const activeServicesCount = services.filter((s) => s.archived_at === null).length;
-  const activeEmployeesCount = employees.filter(
-    (e) => e.archived_at === null && e.status === 'active'
-  ).length;
   const inventoryValue = computeTotalInventoryValuation(activeProducts);
   const lowOrOutProducts = activeProducts
     .filter((p) => {
@@ -134,81 +157,126 @@ export function DashboardPage() {
       return st === 'low' || st === 'out';
     })
     .sort((a, b) => a.current_stock - b.current_stock);
+  const outOfStockCount = lowOrOutProducts.filter((p) => getStockStatus(p) === 'out').length;
+  const lowStockCount = lowOrOutProducts.length - outOfStockCount;
 
-  const activeModuleLabels = modules
-    ? MODULE_CATALOG.filter((m) => Boolean(modules[m.key])).map((m) => m.label)
-    : [];
+  const confirmedSalesCount = sales.filter((s) => s.status === 'confirmed').length;
+  const overallCashBalance = computeOverallCashBalance({payments, expenses});
 
-  const kpis = computeDashboardSalesKpis({
+  const currentMonthKpis = computeDashboardSalesKpis({
     sales,
     saleReturns,
     payments,
     purchases,
     purchaseReturns,
-    startDate: dateRange.startDate,
-    endDate: dateRange.endDate,
+    startDate: thisMonthRange.startDate,
+    endDate: thisMonthRange.endDate,
   });
 
-  const pnl = computeProfitAndLossReport({
+  const currentMonthPnl = computeProfitAndLossReport({
     sales,
     saleItems,
     saleReturns,
     saleReturnItems,
     expenses,
     salaryRecords,
-    startDate: dateRange.startDate,
-    endDate: dateRange.endDate,
+    startDate: thisMonthRange.startDate,
+    endDate: thisMonthRange.endDate,
   });
 
-  const gstSummary = computeGstSummaryReport({
+  const prevMonthPnl = computeProfitAndLossReport({
     sales,
+    saleItems,
     saleReturns,
+    saleReturnItems,
+    expenses,
+    salaryRecords,
+    startDate: prevMonthRange.startDate,
+    endDate: prevMonthRange.endDate,
+  });
+
+  const revDelta = computePercentDelta(currentMonthPnl.netRevenue, prevMonthPnl.netRevenue);
+  const expDelta = computePercentDelta(
+    currentMonthPnl.operatingExpenses,
+    prevMonthPnl.operatingExpenses
+  );
+  const profitDelta = computePercentDelta(currentMonthPnl.netProfit, prevMonthPnl.netProfit);
+
+  // Statistic Donut Breakdown (Income & Expense)
+  const statPnl = computeProfitAndLossReport({
+    sales,
+    saleItems,
+    saleReturns,
+    saleReturnItems,
+    expenses,
+    salaryRecords,
+    startDate: statDateRange.startDate,
+    endDate: statDateRange.endDate,
+  });
+
+  const incomeBreakdown = buildIncomeBreakdown({
+    sales,
+    saleItems,
+    startDate: statDateRange.startDate,
+    endDate: statDateRange.endDate,
+  });
+
+  const expenseDonutItems: DonutCategoryItem[] = (() => {
+    const raw = statPnl.expenseBreakdown;
+    if (raw.length === 0) return [];
+    const top = raw.slice(0, 5).map((item, idx) => ({
+      name: item.categoryName,
+      amount: item.amount,
+      percent: item.sharePercent,
+      color: DONUT_PALETTE[idx % DONUT_PALETTE.length],
+    }));
+    const rest = raw.slice(5);
+    if (rest.length > 0) {
+      const restAmt = rest.reduce((acc, i) => acc + i.amount, 0);
+      const restPct = Number(rest.reduce((acc, i) => acc + i.sharePercent, 0).toFixed(1));
+      top.push({
+        name: 'Other expenses',
+        amount: restAmt,
+        percent: restPct,
+        color: DONUT_PALETTE[5],
+      });
+    }
+    return top;
+  })();
+
+  const healthAssessment = computeBusinessHealthScore({
+    products,
+    sales,
+    saleItems,
+    saleReturns,
+    saleReturnItems,
     purchases,
     purchaseReturns,
     expenses,
-    startDate: dateRange.startDate,
-    endDate: dateRange.endDate,
+    salaryRecords,
+    startDate: thisMonthRange.startDate,
+    endDate: thisMonthRange.endDate,
   });
 
-  const revExpSeries = buildRevenueExpenseSeries({
-    sales,
-    saleReturns,
-    expenses,
-    startDate: dateRange.startDate,
-    endDate: dateRange.endDate,
-  });
-
-  const maxChartValue = revExpSeries.reduce(
-    (max, pt) => Math.max(max, pt.revenue, pt.expenses),
-    0
-  );
-
-  type RecentRow = {
-    id: string;
-    date: string;
-    reference: string;
-    party: string;
-    type: string;
-    amount: number;
-    to: string | null;
-    sortKey: string;
-  };
-
-  const recentTransactions: RecentRow[] = [
+  // Recent transactions normalized for TransactionsTable
+  const recentTransactions: (DashboardTransactionRow & {sortKey: string})[] = [
     ...sales
       .filter(
         (s) =>
           s.status !== 'draft' &&
-          s.sale_date >= dateRange.startDate &&
-          s.sale_date <= dateRange.endDate
+          s.sale_date >= txRange.startDate &&
+          s.sale_date <= txRange.endDate
       )
       .map((s) => ({
         id: `sale-${s.id}`,
+        name: s.customer_name || s.invoice_number || 'Sale Invoice',
+        categoryType: 'sale' as const,
+        typeLabel: s.invoice_number ? `Sale · ${s.invoice_number}` : 'Sale Invoice',
         date: s.sale_date,
-        reference: s.invoice_number ?? 'Sale',
-        party: s.customer_name,
-        type: s.status === 'cancelled' ? 'Sale (Cancelled)' : 'Sale Invoice',
+        time: formatTimeIST(s.created_at),
         amount: s.grand_total,
+        isOutflow: false,
+        status: s.status === 'cancelled' ? 'cancelled' : s.payment_status,
         to: `/sales/${s.id}`,
         sortKey: s.created_at,
       })),
@@ -216,36 +284,40 @@ export function DashboardPage() {
       .filter(
         (p) =>
           p.status !== 'draft' &&
-          p.purchase_date >= dateRange.startDate &&
-          p.purchase_date <= dateRange.endDate
+          p.purchase_date >= txRange.startDate &&
+          p.purchase_date <= txRange.endDate
       )
       .map((p) => ({
         id: `purchase-${p.id}`,
+        name: p.supplier_name || p.purchase_number || 'Purchase Order',
+        categoryType: 'purchase' as const,
+        typeLabel: p.purchase_number ? `Purchase · ${p.purchase_number}` : 'Purchase Order',
         date: p.purchase_date,
-        reference: p.purchase_number ?? 'PO',
-        party: p.supplier_name,
-        type: `Purchase (${p.status.replace('_', ' ')})`,
+        time: formatTimeIST(p.created_at),
         amount: p.grand_total,
+        isOutflow: true,
+        status: p.payment_status,
         to: `/purchases/${p.id}`,
         sortKey: p.created_at,
       })),
     ...payments
-      .filter(
-        (pay) => pay.payment_date >= dateRange.startDate && pay.payment_date <= dateRange.endDate
-      )
+      .filter((pay) => pay.payment_date >= txRange.startDate && pay.payment_date <= txRange.endDate)
       .map((pay) => ({
         id: `pay-${pay.id}`,
-        date: pay.payment_date,
-        reference: pay.reference_no || pay.method.toUpperCase(),
-        party: pay.party_name,
-        type: pay.is_refund
+        name: pay.party_name || pay.reference_no || 'Payment',
+        categoryType: 'payment' as const,
+        typeLabel: pay.is_refund
           ? pay.party_type === 'customer'
             ? 'Customer Refund'
             : 'Supplier Refund'
           : pay.direction === 'received'
-            ? 'Customer Receipt'
-            : 'Supplier Payment',
+            ? `Receipt · ${pay.method.toUpperCase()}`
+            : `Payout · ${pay.method.toUpperCase()}`,
+        date: pay.payment_date,
+        time: formatTimeIST(pay.created_at),
         amount: pay.amount,
+        isOutflow: pay.direction !== 'received',
+        status: pay.direction === 'received' ? 'received' : 'paid',
         to: pay.sale_id
           ? `/sales/${pay.sale_id}`
           : pay.purchase_id
@@ -253,673 +325,232 @@ export function DashboardPage() {
             : null,
         sortKey: pay.created_at,
       })),
-    ...saleReturns
-      .filter((r) => r.return_date >= dateRange.startDate && r.return_date <= dateRange.endDate)
-      .map((r) => ({
-        id: `sr-${r.id}`,
-        date: r.return_date,
-        reference: r.return_number,
-        party: r.customer_name,
-        type: 'Sale Return',
-        amount: r.refund_total,
-        to: `/sales/${r.sale_id}`,
-        sortKey: r.created_at,
-      })),
-    ...purchaseReturns
-      .filter((r) => r.return_date >= dateRange.startDate && r.return_date <= dateRange.endDate)
-      .map((r) => ({
-        id: `pr-${r.id}`,
-        date: r.return_date,
-        reference: r.return_number,
-        party: r.supplier_name,
-        type: 'Purchase Return',
-        amount: r.refund_total,
-        to: `/purchases/${r.purchase_id}`,
-        sortKey: r.created_at,
-      })),
     ...expenses
       .filter(
         (exp) =>
           exp.archived_at === null &&
-          exp.expense_date >= dateRange.startDate &&
-          exp.expense_date <= dateRange.endDate
+          exp.expense_date >= txRange.startDate &&
+          exp.expense_date <= txRange.endDate
       )
       .map((exp) => ({
         id: `exp-${exp.id}`,
+        name: exp.vendor_name || (exp.is_salary_expense ? 'Payroll disbursement' : exp.description),
+        categoryType: 'expense' as const,
+        typeLabel: exp.is_salary_expense ? 'Salary Paid' : exp.category_name,
         date: exp.expense_date,
-        reference: exp.reference_no || exp.category_name,
-        party: exp.vendor_name || (exp.is_salary_expense ? 'Payroll disbursement' : exp.description),
-        type: exp.is_salary_expense ? 'Salary Paid' : 'Expense',
+        time: formatTimeIST(exp.created_at),
         amount: exp.total_amount,
+        isOutflow: true,
+        status: exp.payment_status,
         to: exp.is_salary_expense ? '/staff' : '/expenses',
         sortKey: exp.created_at,
       })),
   ]
     .sort((a, b) => b.date.localeCompare(a.date) || b.sortKey.localeCompare(a.sortKey))
-    .slice(0, 12);
+    .slice(0, 15);
 
   return (
-    <div className="mx-auto max-w-7xl space-y-6">
-      {/* Header & Date Filter Bar */}
-      <div className="flex flex-col gap-4 border-b border-slate-200 pb-5 lg:flex-row lg:items-end lg:justify-between dark:border-slate-800">
+    <div className="mx-auto max-w-[1440px] space-y-5">
+      {/* Row 1: Hero Balance Card + 3 Live KPI Cards */}
+      <section aria-label="Key metrics" className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <BalanceCard
+          businessName={selectedBusiness.name}
+          cashBalance={overallCashBalance}
+          inventoryValuation={inventoryValue}
+          currencySymbol={symbol}
+          financialYearLabel={`FY starts ${fyMonthName}`}
+          invoiceCount={confirmedSalesCount}
+        />
+
+        <Link to="/sales" className="block">
+          <MetricCard
+            title="Total Revenue"
+            value={formatMoney(currentMonthPnl.netRevenue, symbol)}
+            changePercent={revDelta}
+            comparisonText={
+              prevMonthPnl.netRevenue > 0
+                ? `Last month ${formatMoney(prevMonthPnl.netRevenue, symbol)}`
+                : `This month · ${currentMonthKpis.salesCount} ${currentMonthKpis.salesCount === 1 ? 'invoice' : 'invoices'}`
+            }
+            icon={TrendingUp}
+          />
+        </Link>
+
+        <Link to="/expenses" className="block">
+          <MetricCard
+            title="Total Expenses"
+            value={formatMoney(currentMonthPnl.operatingExpenses, symbol)}
+            changePercent={expDelta}
+            invertTrendColor
+            comparisonText={
+              prevMonthPnl.operatingExpenses > 0
+                ? `Last month ${formatMoney(prevMonthPnl.operatingExpenses, symbol)}`
+                : `This month · ${currentMonthPnl.expenseEntriesCount} ${currentMonthPnl.expenseEntriesCount === 1 ? 'entry' : 'entries'}`
+            }
+            icon={Receipt}
+          />
+        </Link>
+
+        <Link to="/reports" className="block">
+          <MetricCard
+            title="Net Profit"
+            value={formatMoney(currentMonthPnl.netProfit, symbol)}
+            changePercent={profitDelta}
+            comparisonText={
+              prevMonthPnl.netProfit !== 0
+                ? `Last month ${formatMoney(prevMonthPnl.netProfit, symbol)}`
+                : currentMonthPnl.netMarginPercent !== null
+                  ? `${currentMonthPnl.netMarginPercent}% net margin this month`
+                  : 'This month net result'
+            }
+            icon={Wallet}
+          />
+        </Link>
+      </section>
+
+      {/* Row 2: 12-Month Bidirectional Cashflow Chart + Income/Expense Donut */}
+      <section aria-label="Cashflow and category statistics" className="grid grid-cols-1 gap-5 lg:grid-cols-3">
+        <div className="lg:col-span-2">
+          <CashflowChart
+            selectedYear={cashflowYear}
+            onYearChange={setCashflowYear}
+            availableYears={[currentYear, currentYear - 1]}
+            points={cashflowSeries.points}
+            totalBalance={cashflowSeries.totalBalance}
+            hasAnyData={cashflowSeries.hasAnyData}
+            currencySymbol={symbol}
+          />
+        </div>
+
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
-            {selectedBusiness.name}
-          </h1>
-          <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
-            <span>{selectedBusiness.business_type}</span>
-            <span aria-hidden="true">·</span>
-            <span>{selectedBusiness.country}</span>
-            <span aria-hidden="true">·</span>
-            <span className="font-mono">{selectedBusiness.currency}</span>
-            <span aria-hidden="true">·</span>
-            <span>FY starts {fyMonthName}</span>
-            {selectedBusiness.gst_registered && (
-              <>
-                <span aria-hidden="true">·</span>
-                <span className="font-mono">
-                  {selectedBusiness.gstin ? `GSTIN ${selectedBusiness.gstin}` : 'GST registered'}
-                </span>
-              </>
-            )}
-          </div>
-          <div className="mt-3">
-            <Link
-              to="/intelligence"
-              className="inline-flex min-h-9 items-center gap-2 rounded-lg bg-gradient-to-r from-[#0f172a] via-indigo-700 to-blue-600 px-3.5 py-1.5 text-xs font-semibold text-white shadow-xs transition hover:brightness-110 dark:from-indigo-600 dark:to-cyan-600"
-            >
-              <Sparkles className="h-3.5 w-3.5" />
-              <span>Ask Bizora Intelligence</span>
-            </Link>
-          </div>
-        </div>
-
-        <div className="flex flex-col items-start gap-2.5 sm:items-end">
-          <div
-            role="group"
-            aria-label="Date range filter"
-            className="flex flex-wrap items-center gap-1 rounded-xl border border-slate-200 bg-white p-1 dark:border-slate-800 dark:bg-slate-900"
-          >
-            {DATE_PRESETS.map((item) => {
-              const active = preset === item.value;
-              return (
-                <button
-                  key={item.value}
-                  type="button"
-                  onClick={() => setPreset(item.value)}
-                  className={`min-h-8 rounded-lg px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors ${
-                    active
-                      ? 'bg-indigo-600 text-white'
-                      : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-slate-100'
-                  }`}
-                >
-                  {item.label}
-                </button>
-              );
-            })}
-          </div>
-
-          {preset === 'custom' && (
-            <div className="flex flex-wrap items-center gap-2 text-xs">
-              <label className="flex items-center gap-1.5 text-slate-600 dark:text-slate-400">
-                <span>From</span>
-                <input
-                  type="date"
-                  value={customStart}
-                  onChange={(e) => setCustomStart(e.target.value)}
-                  className="min-h-9 rounded-lg border border-slate-200 bg-white px-2.5 py-1 font-mono text-xs text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
-                />
-              </label>
-              <label className="flex items-center gap-1.5 text-slate-600 dark:text-slate-400">
-                <span>To</span>
-                <input
-                  type="date"
-                  value={customEnd}
-                  min={customStart}
-                  onChange={(e) => setCustomEnd(e.target.value)}
-                  className="min-h-9 rounded-lg border border-slate-200 bg-white px-2.5 py-1 font-mono text-xs text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
-                />
-              </label>
-            </div>
-          )}
-
-          <p className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
-            <Calendar className="h-3.5 w-3.5" />
-            <span className="tabular-nums">
-              Showing range: {dateRange.label} ({dateRange.startDate} to {dateRange.endDate})
-            </span>
-          </p>
-        </div>
-      </div>
-
-      {/* Primary KPI Grid */}
-      <section aria-label="Key metrics">
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5">
-          <Link to="/sales" className="block transition-colors hover:border-indigo-300">
-            <MetricCard
-              title="Revenue (Excl. Tax)"
-              value={formatMoney(kpis.revenueExclTax, symbol)}
-              emptyMessage={
-                kpis.salesCount === 0
-                  ? 'No confirmed sales in selected period'
-                  : `Net of returns across ${kpis.salesCount} ${kpis.salesCount === 1 ? 'invoice' : 'invoices'}`
-              }
-              icon={TrendingUp}
-              ctaLabel="Open Sales →"
-            />
-          </Link>
-          <Link to="/sales" className="block transition-colors hover:border-indigo-300">
-            <MetricCard
-              title="Cash Collected"
-              value={formatMoney(kpis.cashReceived, symbol)}
-              emptyMessage="Net customer receipts in selected period"
-              icon={Wallet}
-              ctaLabel="Distinct from invoiced revenue →"
-            />
-          </Link>
-          <Link to="/customers" className="block transition-colors hover:border-indigo-300">
-            <MetricCard
-              title="Customer Receivables"
-              value={formatMoney(kpis.outstandingReceivables, symbol)}
-              emptyMessage={
-                kpis.outstandingReceivables === 0
-                  ? 'All confirmed invoices settled'
-                  : 'Open unpaid balance from customers'
-              }
-              icon={FileSpreadsheet}
-              ctaLabel="View Customers →"
-            />
-          </Link>
-          <Link to="/purchases" className="block transition-colors hover:border-indigo-300">
-            <MetricCard
-              title="Supplier Payables"
-              value={formatMoney(kpis.pendingPayables, symbol)}
-              emptyMessage={
-                kpis.pendingPayables === 0
-                  ? 'No pending supplier bills'
-                  : 'Open balance owed to suppliers'
-              }
-              icon={ShoppingCart}
-              ctaLabel="Open Purchases →"
-            />
-          </Link>
-          <Link to="/reports" className="block transition-colors hover:border-indigo-300">
-            <MetricCard
-              title="Net Profit (Period)"
-              value={formatMoney(pnl.netProfit, symbol)}
-              emptyMessage={
-                pnl.netMarginPercent !== null
-                  ? `${pnl.netMarginPercent}% net margin · Expenses ${formatMoney(pnl.operatingExpenses, symbol)}`
-                  : `Operating expenses ${formatMoney(pnl.operatingExpenses, symbol)}`
-              }
-              icon={Receipt}
-              ctaLabel="Open P&L & Reports →"
-            />
-          </Link>
+          <DonutStatCard
+            range={statRange}
+            onRangeChange={setStatRange}
+            incomeTotal={incomeBreakdown.total}
+            incomeItems={incomeBreakdown.items}
+            expenseTotal={statPnl.operatingExpenses}
+            expenseItems={expenseDonutItems}
+            currencySymbol={symbol}
+          />
         </div>
       </section>
 
-      {/* Module-specific KPI row driven strictly by business_settings.enabled_modules */}
-      {(modules?.inventory ||
-        modules?.gst_reports ||
-        modules?.services ||
-        modules?.expenses ||
-        modules?.staff) && (
-        <section aria-label="Module metrics" className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {modules?.inventory && (
-            <>
-              <Link to="/inventory" className="block transition-colors hover:border-indigo-300">
-                <MetricCard
-                  title="Inventory value (WAC)"
-                  value={formatMoney(inventoryValue, symbol)}
-                  emptyMessage={
-                    activeProducts.length === 0
-                      ? 'No active products added yet'
-                      : `${activeProducts.length} active ${activeProducts.length === 1 ? 'SKU' : 'SKUs'} valued at WAC`
-                  }
-                  icon={Boxes}
-                  ctaLabel="View Inventory →"
-                />
-              </Link>
-              <Link to="/inventory" className="block transition-colors hover:border-indigo-300">
-                <MetricCard
-                  title="Low stock alerts"
-                  value={String(lowOrOutProducts.length)}
-                  emptyMessage={
-                    activeProducts.length === 0
-                      ? 'Add products to monitor stock thresholds'
-                      : lowOrOutProducts.length === 0
-                        ? 'All SKUs above threshold'
-                        : `${lowOrOutProducts.length} ${lowOrOutProducts.length === 1 ? 'item needs' : 'items need'} restocking`
-                  }
-                  icon={AlertTriangle}
-                  ctaLabel="Review Low Stock →"
-                />
-              </Link>
-            </>
-          )}
-          {modules?.expenses && (
-            <Link to="/expenses" className="block transition-colors hover:border-indigo-300">
-              <MetricCard
-                title="Operating Expenses"
-                value={formatMoney(pnl.operatingExpenses, symbol)}
-                emptyMessage={
-                  pnl.expenseEntriesCount === 0
-                    ? 'No expenses logged in selected period'
-                    : `${pnl.expenseEntriesCount} ${pnl.expenseEntriesCount === 1 ? 'entry' : 'entries'} · Payroll ${formatMoney(pnl.salaryExpenses, symbol)}`
-                }
-                icon={Receipt}
-                ctaLabel="Manage Expenses →"
-              />
-            </Link>
-          )}
-          {modules?.staff && (
-            <Link to="/staff" className="block transition-colors hover:border-indigo-300">
-              <MetricCard
-                title="Active Team"
-                value={String(activeEmployeesCount)}
-                emptyMessage={
-                  pnl.pendingDraftPayroll > 0
-                    ? `Draft payroll pending: ${formatMoney(pnl.pendingDraftPayroll, symbol)}`
-                    : activeEmployeesCount === 0
-                      ? 'Add staff members to track attendance & payroll'
-                      : 'Active employees on roster'
-                }
-                icon={UserCheck}
-                ctaLabel="Open Staff & Payroll →"
-              />
-            </Link>
-          )}
-          {modules?.services && (
-            <Link to="/services" className="block transition-colors hover:border-indigo-300">
-              <MetricCard
-                title="Active services"
-                value={String(activeServicesCount)}
-                emptyMessage={
-                  activeServicesCount === 0
-                    ? 'No services configured yet'
-                    : 'Services catalog ready for invoicing'
-                }
-                icon={ShoppingBag}
-                ctaLabel="Manage Services →"
-              />
-            </Link>
-          )}
-          {modules?.gst_reports && (
-            <Link to="/gst-reports" className="block transition-colors hover:border-indigo-300">
-              <MetricCard
-                title="Net GST Position"
-                value={formatMoney(gstSummary.netGstPosition, symbol)}
-                emptyMessage={
-                  selectedBusiness.gst_registered
-                    ? `Output ${formatMoney(gstSummary.netOutputGst, symbol)} · Input ${formatMoney(gstSummary.netInputGst, symbol)}`
-                    : 'GST registration disabled in settings'
-                }
-                icon={FileSpreadsheet}
-                ctaLabel="Open GST Summary →"
-              />
-            </Link>
-          )}
-        </section>
-      )}
+      {/* Quick Action Centre */}
+      <QuickActions />
 
-      {/* Low Stock Items Section (Live Phase 2) */}
-      {modules?.inventory && (
-        <section
-          aria-label="Low stock items"
-          className="rounded-xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900"
-        >
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
-                Low stock & out-of-stock items
-              </h2>
-              <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-                Live stock balances compared against each SKU&apos;s threshold.
-              </p>
-            </div>
-            <Link
-              to="/inventory"
-              className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
-            >
-              <span>Open Inventory</span>
-              <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
-          </div>
-
-          {lowOrOutProducts.length === 0 ? (
-            <p className="mt-4 text-xs text-slate-500 dark:text-slate-400">
-              {activeProducts.length === 0
-                ? 'No products created yet. Add products to start tracking stock alerts.'
-                : 'Every active product is currently above its low-stock threshold.'}
-            </p>
-          ) : (
-            <div className="mt-4 divide-y divide-slate-200 dark:divide-slate-800">
-              {lowOrOutProducts.slice(0, 5).map((p) => {
-                const st = getStockStatus(p);
-                return (
-                  <div key={p.id} className="flex items-center justify-between gap-3 py-2.5 text-xs">
-                    <div className="min-w-0">
-                      <Link
-                        to={`/products/${p.id}`}
-                        className="font-medium text-slate-900 hover:text-indigo-600 dark:text-slate-100 dark:hover:text-indigo-400"
-                      >
-                        {p.name}
-                      </Link>
-                      <p className="font-mono text-[11px] text-slate-500 dark:text-slate-400">
-                        {p.product_code} · Threshold {formatQuantity(p.low_stock_threshold)} {p.unit}
-                      </p>
-                    </div>
-                    <div className="flex shrink-0 items-center gap-2.5">
-                      <span
-                        className={`font-mono font-semibold tabular-nums ${
-                          st === 'out'
-                            ? 'text-rose-600 dark:text-rose-400'
-                            : 'text-amber-600 dark:text-amber-400'
-                        }`}
-                      >
-                        {formatQuantity(p.current_stock)} {p.unit}
-                      </span>
-                      <StockStatusBadge status={st} />
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </section>
-      )}
-
-      {/* Charts Grid */}
-      <section aria-label="Performance charts" className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <div className="rounded-xl border border-slate-200 bg-white p-6 lg:col-span-2 dark:border-slate-800 dark:bg-slate-900">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
-                Revenue vs operating expenses
-              </h2>
-              <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-                Period: {dateRange.label} · Gross Profit {formatMoney(pnl.grossProfit, symbol)}
-              </p>
-            </div>
-            <div className="flex items-center gap-4 text-xs">
-              <span className="inline-flex items-center gap-1.5 text-slate-600 dark:text-slate-300">
-                <span className="h-2.5 w-2.5 rounded-sm bg-indigo-600" />
-                Revenue ({formatMoney(pnl.netRevenue, symbol)})
-              </span>
-              <span className="inline-flex items-center gap-1.5 text-slate-600 dark:text-slate-300">
-                <span className="h-2.5 w-2.5 rounded-sm bg-rose-500" />
-                Expenses ({formatMoney(pnl.operatingExpenses, symbol)})
-              </span>
+      {/* Bento Intelligence & Operations Row */}
+      <section aria-label="Operational alerts and intelligence" className="grid grid-cols-1 gap-5 lg:grid-cols-3">
+        {/* Low Stock Card */}
+        <div className="bizora-card bizora-card-hover flex flex-col justify-between p-5">
+          <div>
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] text-[#0B3B2E] dark:text-[var(--accent)]">
+                  <Boxes className="h-4 w-4" />
+                </span>
+                <div>
+                  <h3 className="font-display text-sm font-semibold text-[var(--text)]">
+                    Low Stock Alerts
+                  </h3>
+                  <p className="text-[11px] text-[var(--text-muted)]">
+                    {modules?.inventory === false
+                      ? 'Inventory module disabled'
+                      : `${lowOrOutProducts.length} ${lowOrOutProducts.length === 1 ? 'item needs' : 'items need'} attention`}
+                  </p>
+                </div>
+              </div>
               <Link
-                to="/reports"
-                className="font-medium text-indigo-600 hover:underline dark:text-indigo-400"
+                to="/inventory"
+                className="text-xs font-semibold text-[#0B3B2E] hover:underline dark:text-[var(--accent)]"
               >
-                Full P&amp;L →
+                Inventory →
               </Link>
             </div>
-          </div>
 
-          {revExpSeries.length === 0 ? (
-            <div className="mt-6 flex h-60 flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 bg-slate-50/70 px-6 text-center dark:border-slate-800 dark:bg-slate-950/40">
-              <BarChart3 className="h-8 w-8 text-slate-400" />
-              <p className="mt-3 text-sm font-medium text-slate-800 dark:text-slate-200">
-                No revenue or operating expenses in {dateRange.label}
-              </p>
-              <p className="mt-1 max-w-md text-xs text-slate-500 dark:text-slate-400">
-                Confirm a sale or log an operating expense to compare period revenue against expenses.
-              </p>
-              <div className="mt-4 flex flex-wrap justify-center gap-2">
+            {activeProducts.length === 0 ? (
+              <div className="bizora-empty-state mt-4 p-4 text-center">
+                <p className="text-xs font-medium text-[var(--text)]">
+                  No products tracked yet
+                </p>
+                <p className="mt-1 text-[11px] text-[var(--text-muted)]">
+                  Add SKUs with low-stock thresholds to monitor live inventory health.
+                </p>
                 <Link
-                  to="/sales/new"
-                  className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700"
+                  to="/products"
+                  className="bizora-btn-primary mt-3 inline-flex min-h-8 items-center gap-1 px-3 py-1 text-xs"
                 >
                   <Plus className="h-3.5 w-3.5" />
-                  <span>New Sale</span>
-                </Link>
-                <Link
-                  to="/expenses"
-                  className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
-                >
-                  <Plus className="h-3.5 w-3.5" />
-                  <span>Record Expense</span>
+                  <span>Add Product</span>
                 </Link>
               </div>
-            </div>
-          ) : (
-            <div className="mt-6">
-              <div className="flex h-56 items-end gap-2 overflow-x-auto border-b border-slate-200 pb-2 dark:border-slate-800">
-                {revExpSeries.slice(-14).map((pt) => {
-                  const revPct =
-                    maxChartValue > 0 ? Math.max(pt.revenue > 0 ? 4 : 0, (pt.revenue / maxChartValue) * 100) : 0;
-                  const expPct =
-                    maxChartValue > 0 ? Math.max(pt.expenses > 0 ? 4 : 0, (pt.expenses / maxChartValue) * 100) : 0;
+            ) : lowOrOutProducts.length === 0 ? (
+              <div className="mt-4 rounded-xl border border-[var(--accent-border)] bg-[var(--accent-soft)] p-4 text-xs text-[#0B3B2E] dark:text-[var(--accent)]">
+                All {activeProducts.length} active {activeProducts.length === 1 ? 'SKU is' : 'SKUs are'} stocked above threshold.
+              </div>
+            ) : (
+              <ul className="mt-4 divide-y divide-[var(--divider-row)]">
+                {lowOrOutProducts.slice(0, 4).map((p) => {
+                  const st = getStockStatus(p);
                   return (
-                    <div
-                      key={pt.key}
-                      className="flex min-w-10 flex-1 flex-col items-center gap-1.5"
-                      title={`${pt.key}: Revenue ${formatMoney(pt.revenue, symbol)} · Expenses ${formatMoney(pt.expenses, symbol)}`}
-                    >
-                      <div className="flex h-44 w-full items-end justify-center gap-1 px-1">
-                        <div
-                          className="w-3 rounded-t bg-indigo-600 transition-all dark:bg-indigo-500"
-                          style={{height: `${revPct}%`}}
-                        />
-                        <div
-                          className="w-3 rounded-t bg-rose-500 transition-all dark:bg-rose-400"
-                          style={{height: `${expPct}%`}}
-                        />
+                    <li key={p.id} className="flex items-center justify-between gap-2 py-2.5 text-xs">
+                      <div className="min-w-0">
+                        <Link
+                          to={`/products/${p.id}`}
+                          className="block truncate font-semibold text-[var(--text)] hover:text-[#0B3B2E] hover:underline dark:hover:text-[var(--accent)]"
+                        >
+                          {p.name}
+                        </Link>
+                        <p className="font-mono text-[11px] text-[var(--text-muted)]">
+                          {p.product_code} · Min {formatQuantity(p.low_stock_threshold)} {p.unit}
+                        </p>
                       </div>
-                      <span className="font-mono text-[10px] text-slate-500 tabular-nums dark:text-slate-400">
-                        {pt.label}
-                      </span>
-                    </div>
+                      <div className="flex shrink-0 items-center gap-2">
+                        <span
+                          className={`font-mono font-semibold tabular-nums ${
+                            st === 'out' ? 'text-[var(--negative)]' : 'text-[var(--warning)]'
+                          }`}
+                        >
+                          {formatQuantity(p.current_stock)} {p.unit}
+                        </span>
+                        <StockStatusBadge status={st} />
+                      </div>
+                    </li>
                   );
                 })}
-              </div>
-            </div>
-          )}
-        </div>
-
-        <div className="rounded-xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
-          <div className="flex items-start justify-between gap-2">
-            <div>
-              <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
-                Expense breakdown
-              </h2>
-              <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-                Pre-tax by category · {dateRange.label}
-              </p>
-            </div>
-            <Link
-              to="/expenses"
-              className="text-xs font-medium text-indigo-600 hover:underline dark:text-indigo-400"
-            >
-              Manage →
-            </Link>
+              </ul>
+            )}
           </div>
 
-          {pnl.expenseBreakdown.length === 0 ? (
-            <div className="mt-6 flex h-56 flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 bg-slate-50/70 px-6 text-center dark:border-slate-800 dark:bg-slate-950/40">
-              <PieChart className="h-8 w-8 text-slate-400" />
-              <p className="mt-3 text-sm font-medium text-slate-800 dark:text-slate-200">
-                No operating expenses recorded
-              </p>
-              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                Record business expenses or disburse payroll to see category allocation here.
-              </p>
-              <Link
-                to="/expenses"
-                className="mt-4 inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
-              >
-                <Plus className="h-3.5 w-3.5" />
-                <span>Add Expense</span>
-              </Link>
-            </div>
-          ) : (
-            <div className="mt-5 space-y-3.5">
-              {pnl.expenseBreakdown.slice(0, 6).map((item) => (
-                <div key={item.categoryName} className="space-y-1">
-                  <div className="flex items-center justify-between gap-2 text-xs">
-                    <span className="truncate font-medium text-slate-800 dark:text-slate-200">
-                      {item.categoryName}
-                    </span>
-                    <span className="shrink-0 font-mono tabular-nums text-slate-700 dark:text-slate-300">
-                      {formatMoney(item.amount, symbol)}{' '}
-                      <span className="text-slate-400">({item.sharePercent}%)</span>
-                    </span>
-                  </div>
-                  <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
-                    <div
-                      className="h-full rounded-full bg-indigo-600 dark:bg-indigo-500"
-                      style={{width: `${Math.min(100, Math.max(2, item.sharePercent))}%`}}
-                    />
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-      </section>
-
-      {/* Recent Transactions & Enabled Modules */}
-      <section className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <div className="rounded-xl border border-slate-200 bg-white p-6 lg:col-span-2 dark:border-slate-800 dark:bg-slate-900">
-          <div className="flex items-center justify-between gap-3">
-            <div>
-              <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
-                Recent transactions
-              </h2>
-              <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-                Scoped to {selectedBusiness.name} · {dateRange.label}
-              </p>
-            </div>
-            <span className="text-xs text-slate-500 dark:text-slate-400">
-              {recentTransactions.length}{' '}
-              {recentTransactions.length === 1 ? 'entry' : 'entries'}
+          <div className="mt-3 flex items-center justify-between border-t border-[var(--border)] pt-3 text-[11px] text-[var(--text-muted)]">
+            <span>{activeProducts.length} active SKUs</span>
+            <span className="font-mono tabular-nums">
+              WAC {formatMoney(inventoryValue, symbol)}
             </span>
           </div>
-
-          <div className="mt-4 overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead>
-                <tr className="border-b border-slate-200 text-slate-500 dark:border-slate-800 dark:text-slate-400">
-                  <th className="py-2.5 pr-4 font-medium">Date</th>
-                  <th className="py-2.5 pr-4 font-medium">Reference</th>
-                  <th className="py-2.5 pr-4 font-medium">Party</th>
-                  <th className="py-2.5 pr-4 font-medium">Type</th>
-                  <th className="py-2.5 text-right font-medium">Amount</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                {recentTransactions.length === 0 ? (
-                  <tr>
-                    <td colSpan={5} className="py-10 text-center">
-                      <p className="text-sm font-medium text-slate-800 dark:text-slate-200">
-                        No transactions in {dateRange.label}
-                      </p>
-                      <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                        Confirm a sale invoice, place a purchase order, or record a payment to see
-                        activity here.
-                      </p>
-                    </td>
-                  </tr>
-                ) : (
-                  recentTransactions.map((tx) => (
-                    <tr key={tx.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
-                      <td className="py-2.5 pr-4 font-mono text-slate-500 tabular-nums">
-                        {tx.date}
-                      </td>
-                      <td className="py-2.5 pr-4 font-mono font-semibold text-slate-900 dark:text-slate-100">
-                        {tx.to ? (
-                          <Link
-                            to={tx.to}
-                            className="text-indigo-600 hover:underline dark:text-indigo-400"
-                          >
-                            {tx.reference}
-                          </Link>
-                        ) : (
-                          tx.reference
-                        )}
-                      </td>
-                      <td className="py-2.5 pr-4 text-slate-700 dark:text-slate-300">{tx.party}</td>
-                      <td className="py-2.5 pr-4 text-slate-600 dark:text-slate-400">{tx.type}</td>
-                      <td className="py-2.5 text-right font-mono font-semibold tabular-nums text-slate-900 dark:text-slate-100">
-                        {formatMoney(tx.amount, symbol)}
-                      </td>
-                    </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </div>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
-          <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
-            Workspace configuration
-          </h2>
-          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-            Active modules saved in business settings ({selectedSettings?.setup_mode ?? 'manual'}{' '}
-            setup).
-          </p>
+        <InsightCard
+          businessName={selectedBusiness.name}
+          currencySymbol={symbol}
+          netRevenue={currentMonthPnl.netRevenue}
+          operatingExpenses={currentMonthPnl.operatingExpenses}
+          lowStockCount={lowStockCount}
+          outOfStockCount={outOfStockCount}
+          outstandingReceivables={currentMonthKpis.outstandingReceivables}
+          confirmedSalesCount={currentMonthKpis.salesCount}
+        />
 
-          <ul className="mt-4 divide-y divide-slate-200 text-sm dark:divide-slate-800">
-            {activeModuleLabels.map((label) => (
-              <li
-                key={label}
-                className="flex items-center justify-between py-2.5 text-slate-700 dark:text-slate-300"
-              >
-                <span>{label}</span>
-                <span className="text-xs text-slate-400 dark:text-slate-500">Enabled</span>
-              </li>
-            ))}
-          </ul>
-
-          <div className="mt-5 flex flex-col gap-2">
-            <Link
-              to="/settings"
-              className="inline-flex min-h-10 items-center justify-center rounded-lg border border-slate-200 bg-white px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
-            >
-              Customize modules & settings
-            </Link>
-            <Link
-              to="/onboarding?mode=new"
-              className="inline-flex min-h-10 items-center justify-center rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 dark:bg-indigo-600 dark:hover:bg-indigo-700"
-            >
-              Add another business
-            </Link>
-          </div>
-        </div>
+        <HealthScore assessment={healthAssessment} />
       </section>
-    </div>
-  );
-}
 
-function MetricCard({
-  title,
-  value,
-  emptyMessage,
-  icon: Icon,
-  ctaLabel,
-}: {
-  title: string;
-  value: string;
-  emptyMessage: string;
-  icon: typeof TrendingUp;
-  ctaLabel: string;
-}) {
-  return (
-    <div className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
-      <div className="flex items-center justify-between gap-2">
-        <p className="text-xs font-medium text-slate-500 dark:text-slate-400">{title}</p>
-        <Icon className="h-4 w-4 text-slate-400 dark:text-slate-500" />
-      </div>
-      <p className="mt-3 font-mono text-2xl font-semibold tracking-tight text-slate-900 tabular-nums dark:text-slate-100">
-        {value}
-      </p>
-      <p className="mt-1.5 text-xs text-slate-600 dark:text-slate-400">{emptyMessage}</p>
-      <p className="mt-2 text-[11px] text-slate-400 dark:text-slate-500">{ctaLabel}</p>
+      {/* Row 3: Full-Width Recent Transactions Table */}
+      <TransactionsTable
+        rows={recentTransactions}
+        periodLabel={txRange.label}
+        selectedPeriod={txPreset}
+        onPeriodPresetChange={(next) => setTxPreset(next as DateRangePreset)}
+        currencySymbol={symbol}
+      />
     </div>
   );
 }

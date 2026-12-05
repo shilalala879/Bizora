@@ -78,7 +78,7 @@ export function normalizeClientIntelligenceError(
   return new IntelligenceClientError(info);
 }
 
-const CLIENT_CHAT_TIMEOUT_MS = 90_000;
+const CLIENT_CHAT_TIMEOUT_MS = 150_000;
 
 async function getBearerHeaders(): Promise<Record<string, string>> {
   const user = auth.currentUser;
@@ -364,6 +364,68 @@ export function saveIntelligenceConversations(
     window.localStorage.setItem(
       getStorageKey(uid, businessId),
       JSON.stringify(conversations.slice(0, 30))
+    );
+  } catch {
+    // Ignore localStorage quota failures gracefully
+  }
+}
+
+export interface IntelligenceSessionState {
+  activeConversationId: string | null;
+  period: IntelligencePeriod;
+  draftInput: string;
+}
+
+const VALID_PERIODS: ReadonlySet<string> = new Set([
+  'today',
+  'this_week',
+  'this_month',
+  'last_month',
+  'this_year',
+]);
+
+function getSessionStorageKey(uid: string, businessId: string): string {
+  return `bizora:intelligence:session:v1:${uid}:${businessId}`;
+}
+
+export function loadIntelligenceSessionState(
+  uid: string | null | undefined,
+  businessId: string | null | undefined
+): IntelligenceSessionState | null {
+  if (!uid || !businessId || typeof window === 'undefined') return null;
+  try {
+    const raw = window.localStorage.getItem(getSessionStorageKey(uid, businessId));
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<IntelligenceSessionState> | null;
+    if (!parsed || typeof parsed !== 'object') return null;
+    return {
+      activeConversationId:
+        typeof parsed.activeConversationId === 'string' ? parsed.activeConversationId : null,
+      period:
+        typeof parsed.period === 'string' && VALID_PERIODS.has(parsed.period)
+          ? (parsed.period as IntelligencePeriod)
+          : 'this_month',
+      draftInput: typeof parsed.draftInput === 'string' ? parsed.draftInput : '',
+    };
+  } catch {
+    return null;
+  }
+}
+
+export function saveIntelligenceSessionState(
+  uid: string | null | undefined,
+  businessId: string | null | undefined,
+  state: IntelligenceSessionState
+): void {
+  if (!uid || !businessId || typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(
+      getSessionStorageKey(uid, businessId),
+      JSON.stringify({
+        activeConversationId: state.activeConversationId,
+        period: state.period,
+        draftInput: state.draftInput.slice(0, 4000),
+      })
     );
   } catch {
     // Ignore localStorage quota failures gracefully

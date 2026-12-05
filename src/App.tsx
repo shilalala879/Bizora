@@ -9,7 +9,9 @@ import {InventoryProvider} from './contexts/InventoryContext';
 import {Phase3Provider} from './contexts/Phase3Context';
 import {Phase4Provider} from './contexts/Phase4Context';
 import {AppShell} from './components/AppShell';
+import {AuroraBackground} from './components/AuroraBackground';
 import {ErrorBoundary} from './components/ErrorBoundary';
+import {LandingPage} from './pages/LandingPage';
 import {AuthPage} from './pages/AuthPage';
 import {OnboardingPage} from './pages/OnboardingPage';
 import {DashboardPage} from './pages/DashboardPage';
@@ -37,9 +39,10 @@ import {IntelligencePage} from './pages/IntelligencePage';
 
 function FullPageSpinner() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-50 text-slate-600 dark:bg-slate-950 dark:text-slate-300">
-      <div className="flex items-center gap-2.5 text-sm font-medium">
-        <Loader2 className="h-5 w-5 animate-spin text-indigo-600 dark:text-indigo-400" />
+    <div className="relative isolate flex min-h-screen items-center justify-center text-[var(--text)]">
+      <AuroraBackground variant="auth" />
+      <div className="bizora-card flex items-center gap-2.5 px-4 py-3 text-sm font-medium">
+        <Loader2 className="h-5 w-5 animate-spin text-[var(--accent-ink)] dark:text-[var(--accent)]" />
         <span>Loading workspace…</span>
       </div>
     </div>
@@ -74,6 +77,7 @@ function WorkspaceRoute({children}: {children: ReactNode}) {
 function AppRoutes() {
   return (
     <Routes>
+      <Route path="/" element={<LandingPage />} />
       <Route
         path="/login"
         element={

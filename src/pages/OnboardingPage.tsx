@@ -22,6 +22,7 @@ import {
   getCurrencySymbol,
 } from '../lib/businessConfig';
 import {validateEmail, validateGSTIN, validatePhone} from '../lib/validation';
+import {BizoraLogo} from '../components/BizoraLogo';
 import type {BusinessType, EnabledModules, SetupMode} from '../types/database';
 
 export function OnboardingPage() {
@@ -159,14 +160,14 @@ export function OnboardingPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
-      <header className="flex items-center justify-between border-b border-slate-200 bg-white px-6 py-4 dark:border-slate-800 dark:bg-slate-900">
+    <div className="bizora-canvas min-h-screen text-[var(--text)]">
+      <header className="bizora-shell-chrome flex items-center justify-between border-b border-[var(--border)] px-6 py-4">
         <div className="flex items-center gap-4">
-          <span className="font-display text-lg font-bold tracking-tight">Bizora</span>
-          <span aria-hidden="true" className="text-slate-300 dark:text-slate-700">
+          <BizoraLogo tone="auto" size="md" />
+          <span aria-hidden="true" className="text-[var(--border-strong)]">
             /
           </span>
-          <span className="text-sm text-slate-600 dark:text-slate-400">
+          <span className="text-sm font-medium text-[var(--text-muted)]">
             {isAddingAnother || businesses.length > 0 ? 'Add new business' : 'Business onboarding'}
           </span>
         </div>
@@ -175,7 +176,7 @@ export function OnboardingPage() {
           {businesses.length > 0 && (
             <Link
               to="/dashboard"
-              className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+              className="bizora-btn-secondary inline-flex min-h-10 items-center gap-1.5 px-3.5 py-2 text-xs font-medium"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               <span>Back to dashboard</span>
@@ -184,7 +185,7 @@ export function OnboardingPage() {
           <button
             type="button"
             onClick={() => void signOut()}
-            className="min-h-10 rounded-lg px-3 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100"
+            className="min-h-10 rounded-lg px-3 py-2 text-xs font-medium text-[var(--text-muted)] transition-colors hover:bg-[var(--surface)] hover:text-[var(--text)]"
           >
             Sign out
           </button>
@@ -195,10 +196,10 @@ export function OnboardingPage() {
         {!setupMode ? (
           <div className="space-y-8">
             <div className="max-w-2xl">
-              <h1 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+              <h1 className="font-display text-3xl font-bold tracking-tight text-[var(--text)]">
                 Set up your business workspace
               </h1>
-              <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+              <p className="mt-2 text-sm leading-relaxed text-[var(--text-muted)]">
                 Choose how you want to configure your business. Both paths save your preferences in
                 your business settings and can be adjusted anytime.
               </p>
@@ -211,19 +212,19 @@ export function OnboardingPage() {
                   setSetupMode('guided');
                   setGuidedStep(1);
                 }}
-                className="flex flex-col items-start rounded-2xl border border-slate-200 bg-white p-6 text-left transition-colors hover:border-indigo-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-indigo-400"
+                className="bizora-card bizora-card-hover flex flex-col items-start p-6 text-left"
               >
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-400">
+                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#0B3B2E] text-[var(--accent)]">
                   <Compass className="h-5 w-5" />
                 </div>
-                <h2 className="mt-5 text-lg font-semibold text-slate-900 dark:text-slate-100">
+                <h2 className="mt-5 font-display text-lg font-semibold text-[var(--text)]">
                   Guided setup
                 </h2>
-                <p className="mt-1.5 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+                <p className="mt-1.5 text-sm leading-relaxed text-[var(--text-muted)]">
                   Answer 5 quick questions about what you sell, your team, and tax registration.
                   Bizora configures your active modules automatically.
                 </p>
-                <span className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-indigo-600 dark:text-indigo-400">
+                <span className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--accent-ink)] dark:text-[var(--accent)]">
                   <span>Start guided setup</span>
                   <ArrowRight className="h-4 w-4" />
                 </span>
@@ -232,19 +233,19 @@ export function OnboardingPage() {
               <button
                 type="button"
                 onClick={() => setSetupMode('manual')}
-                className="flex flex-col items-start rounded-2xl border border-slate-200 bg-white p-6 text-left transition-colors hover:border-indigo-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-indigo-400"
+                className="bizora-card bizora-card-hover flex flex-col items-start p-6 text-left"
               >
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)] text-[var(--accent-ink)] dark:text-[var(--accent)]">
                   <Sliders className="h-5 w-5" />
                 </div>
-                <h2 className="mt-5 text-lg font-semibold text-slate-900 dark:text-slate-100">
+                <h2 className="mt-5 font-display text-lg font-semibold text-[var(--text)]">
                   Manual setup
                 </h2>
-                <p className="mt-1.5 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+                <p className="mt-1.5 text-sm leading-relaxed text-[var(--text-muted)]">
                   Enter your business profile details directly and hand-pick every module and
                   invoice default yourself.
                 </p>
-                <span className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-slate-800 dark:text-slate-200">
+                <span className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--accent-ink)] dark:text-[var(--accent)]">
                   <span>Configure manually</span>
                   <ArrowRight className="h-4 w-4" />
                 </span>
@@ -252,20 +253,20 @@ export function OnboardingPage() {
             </div>
           </div>
         ) : setupMode === 'guided' && guidedStep === 1 ? (
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 dark:border-slate-800 dark:bg-slate-900">
-            <div className="flex items-center justify-between gap-4 border-b border-slate-200 pb-5 dark:border-slate-800">
+          <div className="bizora-panel p-6 sm:p-8">
+            <div className="flex items-center justify-between gap-4 border-b border-[var(--border)] pb-5">
               <div>
-                <p className="text-xs font-medium text-indigo-600 dark:text-indigo-400">
+                <p className="text-xs font-semibold text-[var(--accent-ink)] dark:text-[var(--accent)]">
                   Guided setup · Step 1 of 2
                 </p>
-                <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+                <h1 className="mt-1 font-display text-2xl font-bold tracking-tight text-[var(--text)]">
                   Tell us how your business operates
                 </h1>
               </div>
               <button
                 type="button"
                 onClick={() => setSetupMode(null)}
-                className="min-h-10 rounded-lg border border-slate-200 px-3 py-2 text-xs font-medium text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+                className="bizora-btn-secondary min-h-10 px-3 py-2 text-xs font-medium"
               >
                 Change path
               </button>
@@ -275,7 +276,7 @@ export function OnboardingPage() {
               <div>
                 <label
                   htmlFor="guided-business-type"
-                  className="block text-sm font-medium text-slate-700 dark:text-slate-300"
+                  className="block text-sm font-medium text-[var(--text-soft)]"
                 >
                   What type of business is this?
                 </label>
@@ -283,7 +284,7 @@ export function OnboardingPage() {
                   id="guided-business-type"
                   value={businessType}
                   onChange={(e) => setBusinessType(e.target.value as BusinessType)}
-                  className="mt-2 min-h-11 w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-2 focus:outline-indigo-500/20 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                  className="bizora-input mt-2 min-h-11 w-full px-3.5 py-2 text-sm"
                 >
                   {BUSINESS_TYPES.map((type) => (
                     <option key={type} value={type}>
@@ -320,14 +321,14 @@ export function OnboardingPage() {
                 />
               </div>
 
-              <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950/60">
-                <p className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+              <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)] p-4">
+                <p className="text-xs font-semibold text-[var(--text-soft)]">
                   Modules that will be enabled in your settings
                 </p>
-                <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-xs text-slate-600 dark:text-slate-400">
+                <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-xs text-[var(--text-muted)]">
                   {MODULE_CATALOG.filter((m) => guidedModules[m.key]).map((m) => (
                     <span key={m.key} className="inline-flex items-center gap-1.5">
-                      <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+                      <Check className="h-3.5 w-3.5 text-[var(--positive)]" />
                       <span>{m.label}</span>
                     </span>
                   ))}
@@ -338,7 +339,7 @@ export function OnboardingPage() {
                 <button
                   type="button"
                   onClick={() => setGuidedStep(2)}
-                  className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-indigo-700"
+                  className="bizora-btn-primary inline-flex min-h-11 items-center gap-2 px-5 py-2.5 text-sm"
                 >
                   <span>Continue to business details</span>
                   <ArrowRight className="h-4 w-4" />
@@ -350,15 +351,15 @@ export function OnboardingPage() {
           <form
             onSubmit={handleSubmit}
             noValidate
-            className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 dark:border-slate-800 dark:bg-slate-900"
+            className="bizora-panel p-6 sm:p-8"
           >
-            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-5 dark:border-slate-800">
+            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--border)] pb-5">
               <div>
-                <p className="text-xs font-medium text-indigo-600 dark:text-indigo-400">
+                <p className="text-xs font-semibold text-[var(--accent-ink)] dark:text-[var(--accent)]">
                   {setupMode === 'guided' ? 'Guided setup · Step 2 of 2' : 'Manual setup'}
                 </p>
-                <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
-                  Business details & preferences
+                <h1 className="mt-1 font-display text-2xl font-bold tracking-tight text-[var(--text)]">
+                  Business details &amp; preferences
                 </h1>
               </div>
 
@@ -367,7 +368,7 @@ export function OnboardingPage() {
                   <button
                     type="button"
                     onClick={() => setGuidedStep(1)}
-                    className="min-h-10 rounded-lg border border-slate-200 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+                    className="bizora-btn-secondary min-h-10 px-3 py-2 text-xs font-medium"
                   >
                     Back to questions
                   </button>
@@ -375,7 +376,7 @@ export function OnboardingPage() {
                 <button
                   type="button"
                   onClick={() => setSetupMode(null)}
-                  className="min-h-10 rounded-lg border border-slate-200 px-3 py-2 text-xs font-medium text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+                  className="bizora-btn-secondary min-h-10 px-3 py-2 text-xs font-medium"
                 >
                   Change path
                 </button>
@@ -387,7 +388,7 @@ export function OnboardingPage() {
                 <div>
                   <label
                     htmlFor="biz-name"
-                    className="block text-sm font-medium text-slate-700 dark:text-slate-300"
+                    className="block text-sm font-medium text-[var(--text-soft)]"
                   >
                     Business name
                   </label>
@@ -400,10 +401,10 @@ export function OnboardingPage() {
                       setErrors((prev) => ({...prev, name: ''}));
                     }}
                     placeholder="Kaveri Traders"
-                    className="mt-1.5 min-h-11 w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-2 focus:outline-indigo-500/20 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                    className="bizora-input mt-1.5 min-h-11 w-full px-3.5 py-2 text-sm"
                   />
                   {errors.name && (
-                    <p className="mt-1 text-xs text-rose-600 dark:text-rose-400">
+                    <p className="mt-1 text-xs text-[var(--negative)]">
                       {errors.name}
                     </p>
                   )}
@@ -412,7 +413,7 @@ export function OnboardingPage() {
                 <div>
                   <label
                     htmlFor="biz-type"
-                    className="block text-sm font-medium text-slate-700 dark:text-slate-300"
+                    className="block text-sm font-medium text-[var(--text-soft)]"
                   >
                     Business type
                   </label>
@@ -420,7 +421,7 @@ export function OnboardingPage() {
                     id="biz-type"
                     value={businessType}
                     onChange={(e) => setBusinessType(e.target.value as BusinessType)}
-                    className="mt-1.5 min-h-11 w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-2 focus:outline-indigo-500/20 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                    className="bizora-input mt-1.5 min-h-11 w-full px-3.5 py-2 text-sm"
                   >
                     {BUSINESS_TYPES.map((type) => (
                       <option key={type} value={type}>
@@ -433,7 +434,7 @@ export function OnboardingPage() {
                 <div>
                   <label
                     htmlFor="biz-country"
-                    className="block text-sm font-medium text-slate-700 dark:text-slate-300"
+                    className="block text-sm font-medium text-[var(--text-soft)]"
                   >
                     Country
                   </label>
@@ -441,7 +442,7 @@ export function OnboardingPage() {
                     id="biz-country"
                     value={country}
                     onChange={(e) => setCountry(e.target.value)}
-                    className="mt-1.5 min-h-11 w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-2 focus:outline-indigo-500/20 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                    className="bizora-input mt-1.5 min-h-11 w-full px-3.5 py-2 text-sm"
                   >
                     {COUNTRIES.map((c) => (
                       <option key={c} value={c}>
@@ -454,7 +455,7 @@ export function OnboardingPage() {
                 <div>
                   <label
                     htmlFor="biz-currency"
-                    className="block text-sm font-medium text-slate-700 dark:text-slate-300"
+                    className="block text-sm font-medium text-[var(--text-soft)]"
                   >
                     Currency
                   </label>
@@ -462,7 +463,7 @@ export function OnboardingPage() {
                     id="biz-currency"
                     value={currency}
                     onChange={(e) => setCurrency(e.target.value)}
-                    className="mt-1.5 min-h-11 w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-2 focus:outline-indigo-500/20 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                    className="bizora-input mt-1.5 min-h-11 w-full px-3.5 py-2 text-sm"
                   >
                     {CURRENCIES.map((c) => (
                       <option key={c.code} value={c.code}>
@@ -475,7 +476,7 @@ export function OnboardingPage() {
                 <div>
                   <label
                     htmlFor="biz-phone"
-                    className="block text-sm font-medium text-slate-700 dark:text-slate-300"
+                    className="block text-sm font-medium text-[var(--text-soft)]"
                   >
                     Business phone
                   </label>
@@ -488,10 +489,10 @@ export function OnboardingPage() {
                       setErrors((prev) => ({...prev, phone: ''}));
                     }}
                     placeholder="+91 98765 43210"
-                    className="mt-1.5 min-h-11 w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-2 focus:outline-indigo-500/20 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                    className="bizora-input mt-1.5 min-h-11 w-full px-3.5 py-2 text-sm"
                   />
                   {errors.phone && (
-                    <p className="mt-1 text-xs text-rose-600 dark:text-rose-400">
+                    <p className="mt-1 text-xs text-[var(--negative)]">
                       {errors.phone}
                     </p>
                   )}
@@ -500,7 +501,7 @@ export function OnboardingPage() {
                 <div>
                   <label
                     htmlFor="biz-email"
-                    className="block text-sm font-medium text-slate-700 dark:text-slate-300"
+                    className="block text-sm font-medium text-[var(--text-soft)]"
                   >
                     Business email
                   </label>
@@ -513,10 +514,10 @@ export function OnboardingPage() {
                       setErrors((prev) => ({...prev, email: ''}));
                     }}
                     placeholder="billing@business.com"
-                    className="mt-1.5 min-h-11 w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-2 focus:outline-indigo-500/20 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                    className="bizora-input mt-1.5 min-h-11 w-full px-3.5 py-2 text-sm"
                   />
                   {errors.email && (
-                    <p className="mt-1 text-xs text-rose-600 dark:text-rose-400">
+                    <p className="mt-1 text-xs text-[var(--negative)]">
                       {errors.email}
                     </p>
                   )}
@@ -525,7 +526,7 @@ export function OnboardingPage() {
                 <div>
                   <label
                     htmlFor="biz-fy-month"
-                    className="block text-sm font-medium text-slate-700 dark:text-slate-300"
+                    className="block text-sm font-medium text-[var(--text-soft)]"
                   >
                     Financial year start month
                   </label>
@@ -533,7 +534,7 @@ export function OnboardingPage() {
                     id="biz-fy-month"
                     value={financialYearStartMonth}
                     onChange={(e) => setFinancialYearStartMonth(Number(e.target.value))}
-                    className="mt-1.5 min-h-11 w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-2 focus:outline-indigo-500/20 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                    className="bizora-input mt-1.5 min-h-11 w-full px-3.5 py-2 text-sm"
                   >
                     {MONTHS.map((m) => (
                       <option key={m.value} value={m.value}>
@@ -546,7 +547,7 @@ export function OnboardingPage() {
                 <div>
                   <label
                     htmlFor="biz-address"
-                    className="block text-sm font-medium text-slate-700 dark:text-slate-300"
+                    className="block text-sm font-medium text-[var(--text-soft)]"
                   >
                     Business address
                   </label>
@@ -556,22 +557,22 @@ export function OnboardingPage() {
                     value={address}
                     onChange={(e) => setAddress(e.target.value)}
                     placeholder="Street, City, State, Postal Code"
-                    className="mt-1.5 min-h-11 w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-2 focus:outline-indigo-500/20 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                    className="bizora-input mt-1.5 min-h-11 w-full px-3.5 py-2 text-sm"
                   />
                 </div>
               </div>
 
               {/* GST Configuration */}
-              <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950/60">
+              <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)] p-4">
                 <div className="flex items-center justify-between gap-4">
                   <div>
                     <label
                       htmlFor="biz-gst-toggle"
-                      className="text-sm font-medium text-slate-900 dark:text-slate-100"
+                      className="text-sm font-medium text-[var(--text)]"
                     >
                       GST registered
                     </label>
-                    <p className="text-xs text-slate-500 dark:text-slate-400">
+                    <p className="text-xs text-[var(--text-muted)]">
                       Enable only if this business holds a valid GST registration.
                     </p>
                   </div>
@@ -589,7 +590,7 @@ export function OnboardingPage() {
                         setErrors((prev) => ({...prev, gstin: ''}));
                       }
                     }}
-                    className="h-5 w-5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-600"
+                    className="h-5 w-5 rounded border-[var(--border-strong)] accent-[var(--accent-ink)] dark:accent-[var(--accent)]"
                   />
                 </div>
 
@@ -597,7 +598,7 @@ export function OnboardingPage() {
                   <div className="mt-4">
                     <label
                       htmlFor="biz-gstin"
-                      className="block text-sm font-medium text-slate-700 dark:text-slate-300"
+                      className="block text-sm font-medium text-[var(--text-soft)]"
                     >
                       GSTIN (optional)
                     </label>
@@ -611,10 +612,10 @@ export function OnboardingPage() {
                         setErrors((prev) => ({...prev, gstin: ''}));
                       }}
                       placeholder="27AAPFU0939F1ZV"
-                      className="mt-1.5 min-h-11 w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2 font-mono text-sm uppercase text-slate-900 focus:border-indigo-500 focus:outline-2 focus:outline-indigo-500/20 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                      className="bizora-input mt-1.5 min-h-11 w-full px-3.5 py-2 font-mono text-sm uppercase"
                     />
                     {errors.gstin && (
-                      <p className="mt-1 text-xs text-rose-600 dark:text-rose-400">
+                      <p className="mt-1 text-xs text-[var(--negative)]">
                         {errors.gstin}
                       </p>
                     )}
@@ -627,17 +628,17 @@ export function OnboardingPage() {
                 <div className="space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-4">
                     <div>
-                      <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                      <h2 className="text-sm font-semibold text-[var(--text)]">
                         Module preferences
                       </h2>
-                      <p className="text-xs text-slate-500 dark:text-slate-400">
+                      <p className="text-xs text-[var(--text-muted)]">
                         Choose which modules appear in your navigation and dashboard.
                       </p>
                     </div>
                     <div className="flex items-center gap-3">
                       <label
                         htmlFor="manual-invoice-prefix"
-                        className="text-xs font-medium text-slate-600 dark:text-slate-400"
+                        className="text-xs font-medium text-[var(--text-soft)]"
                       >
                         Invoice prefix
                       </label>
@@ -647,7 +648,7 @@ export function OnboardingPage() {
                         maxLength={8}
                         value={defaultInvoicePrefix}
                         onChange={(e) => setDefaultInvoicePrefix(e.target.value.toUpperCase())}
-                        className="min-h-9 w-24 rounded-lg border border-slate-200 bg-white px-2.5 py-1 font-mono text-xs uppercase text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                        className="bizora-input min-h-9 w-24 px-2.5 py-1 font-mono text-xs uppercase"
                       />
                     </div>
                   </div>
@@ -660,21 +661,21 @@ export function OnboardingPage() {
                           key={mod.key}
                           className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3.5 transition-colors ${
                             checked
-                              ? 'border-indigo-500 bg-indigo-50/40 dark:border-indigo-500/60 dark:bg-indigo-950/20'
-                              : 'border-slate-200 bg-white hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-950/40 dark:hover:bg-slate-800/60'
+                              ? 'border-[var(--accent-border)] bg-[var(--accent-soft)]'
+                              : 'border-[var(--border)] bg-[var(--surface-subtle)] hover:border-[var(--border-strong)]'
                           }`}
                         >
                           <input
                             type="checkbox"
                             checked={checked}
                             onChange={() => toggleManualModule(mod.key)}
-                            className="mt-0.5 h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-600"
+                            className="mt-0.5 h-4 w-4 rounded border-[var(--border-strong)] accent-[var(--accent-ink)] dark:accent-[var(--accent)]"
                           />
                           <div>
-                            <p className="text-sm font-medium text-slate-900 dark:text-slate-100">
+                            <p className="text-sm font-medium text-[var(--text)]">
                               {mod.label}
                             </p>
-                            <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                            <p className="mt-0.5 text-xs text-[var(--text-muted)]">
                               {mod.description}
                             </p>
                           </div>
@@ -683,12 +684,12 @@ export function OnboardingPage() {
                     })}
                   </div>
 
-                  <label className="flex items-center gap-2.5 text-sm text-slate-700 dark:text-slate-300">
+                  <label className="flex items-center gap-2.5 text-sm text-[var(--text)]">
                     <input
                       type="checkbox"
                       checked={defaultTaxEnabled}
                       onChange={(e) => setDefaultTaxEnabled(e.target.checked)}
-                      className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-600"
+                      className="h-4 w-4 rounded border-[var(--border-strong)] accent-[var(--accent-ink)] dark:accent-[var(--accent)]"
                     />
                     <span>Enable default tax line items on new invoices</span>
                   </label>
@@ -699,7 +700,7 @@ export function OnboardingPage() {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-indigo-600 px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:opacity-60"
+                  className="bizora-btn-primary inline-flex min-h-11 items-center gap-2 px-6 py-2.5 text-sm disabled:opacity-60"
                 >
                   {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
                   <span>Create business workspace</span>
@@ -725,17 +726,17 @@ function YesNoQuestion({
   onChange: (next: boolean) => void;
 }) {
   return (
-    <div className="rounded-xl border border-slate-200 p-4 dark:border-slate-800">
-      <p className="text-sm font-medium text-slate-900 dark:text-slate-100">{label}</p>
-      <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{hint}</p>
+    <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)] p-4">
+      <p className="text-sm font-medium text-[var(--text)]">{label}</p>
+      <p className="mt-0.5 text-xs text-[var(--text-muted)]">{hint}</p>
       <div className="mt-3 flex gap-2">
         <button
           type="button"
           onClick={() => onChange(true)}
-          className={`min-h-9 flex-1 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
+          className={`min-h-9 flex-1 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors ${
             value
-              ? 'border-indigo-600 bg-indigo-600 text-white'
-              : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-300 dark:hover:bg-slate-800'
+              ? 'border-[var(--accent-ink)] bg-[var(--accent-ink)] text-[var(--accent)] dark:border-[var(--accent)] dark:bg-[var(--accent)] dark:text-[var(--accent-ink)]'
+              : 'bizora-btn-secondary'
           }`}
         >
           Yes
@@ -743,10 +744,10 @@ function YesNoQuestion({
         <button
           type="button"
           onClick={() => onChange(false)}
-          className={`min-h-9 flex-1 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
+          className={`min-h-9 flex-1 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors ${
             !value
-              ? 'border-indigo-600 bg-indigo-600 text-white'
-              : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-300 dark:hover:bg-slate-800'
+              ? 'border-[var(--accent-ink)] bg-[var(--accent-ink)] text-[var(--accent)] dark:border-[var(--accent)] dark:bg-[var(--accent)] dark:text-[var(--accent-ink)]'
+              : 'bizora-btn-secondary'
           }`}
         >
           No

@@ -97,11 +97,11 @@ export function PurchaseDetailPage() {
 
   if (!purchase || !selectedBusiness) {
     return (
-      <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center dark:border-slate-800 dark:bg-slate-900">
-        <p className="text-sm font-medium text-slate-700 dark:text-slate-300">Purchase not found.</p>
+      <div className="bizora-panel p-8 text-center">
+        <p className="text-sm font-medium text-[var(--text-soft)]">Purchase not found.</p>
         <Link
           to="/purchases"
-          className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-indigo-600 hover:underline dark:text-indigo-400"
+          className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-[#0B3B2E] hover:underline dark:text-[var(--accent)]"
         >
           <ArrowLeft className="h-4 w-4" />
           Back to Purchases
@@ -299,15 +299,15 @@ export function PurchaseDetailPage() {
           <button
             type="button"
             onClick={() => navigate('/purchases')}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300"
+            className="bizora-btn-secondary inline-flex h-10 w-10 items-center justify-center"
           >
             <ArrowLeft className="h-4 w-4" />
           </button>
           <div>
-            <h1 className="text-xl font-bold text-slate-900 dark:text-slate-100">
+            <h1 className="text-xl font-bold text-[var(--text)]">
               {purchase.purchase_number ?? 'Draft Purchase'}
             </h1>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-[var(--text-muted)]">
               {purchase.supplier_name} · {purchase.purchase_date}
               {purchase.supplier_invoice_no ? ` · Bill #${purchase.supplier_invoice_no}` : ''}
             </p>
@@ -318,7 +318,7 @@ export function PurchaseDetailPage() {
           {purchase.status === 'draft' && (
             <Link
               to={`/purchases/${purchase.id}/edit`}
-              className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+              className="bizora-btn-secondary inline-flex min-h-10 items-center gap-2 px-4 py-2 text-sm font-medium"
             >
               <Edit3 className="h-4 w-4" />
               Edit Draft
@@ -329,7 +329,7 @@ export function PurchaseDetailPage() {
             <button
               type="button"
               onClick={() => setOrderConfirmOpen(true)}
-              className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-2 text-sm font-medium text-indigo-700 hover:bg-indigo-100 dark:border-indigo-900/60 dark:bg-indigo-950/40 dark:text-indigo-300"
+              className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-[var(--accent-border)] bg-[var(--accent-soft)] px-4 py-2 text-sm font-medium text-[#0B3B2E] transition-opacity hover:opacity-90 dark:text-[var(--accent)]"
             >
               <ClipboardCheck className="h-4 w-4" />
               Place Order
@@ -340,7 +340,7 @@ export function PurchaseDetailPage() {
             <button
               type="button"
               onClick={openReceiveModal}
-              className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
+              className="bizora-btn-primary inline-flex min-h-10 items-center gap-2 px-4 py-2 text-sm"
             >
               <PackageCheck className="h-4 w-4" />
               Receive Stock
@@ -351,7 +351,7 @@ export function PurchaseDetailPage() {
             <button
               type="button"
               onClick={() => setPayOpen(true)}
-              className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800 dark:bg-emerald-600 dark:hover:bg-emerald-700"
+              className="bizora-btn-primary inline-flex min-h-10 items-center gap-2 px-4 py-2 text-sm"
             >
               <CreditCard className="h-4 w-4" />
               Record Payment
@@ -362,7 +362,7 @@ export function PurchaseDetailPage() {
             <button
               type="button"
               onClick={openReturnModal}
-              className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+              className="bizora-btn-secondary inline-flex min-h-10 items-center gap-2 px-4 py-2 text-sm font-medium"
             >
               <RotateCcw className="h-4 w-4" />
               Purchase Return
@@ -376,7 +376,7 @@ export function PurchaseDetailPage() {
                 setCancelReason('');
                 setCancelOpen(true);
               }}
-              className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-2 text-sm font-medium text-rose-700 hover:bg-rose-100 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-300"
+              className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-rose-500/35 bg-rose-500/15 px-4 py-2 text-sm font-medium text-[var(--negative)] transition-colors hover:bg-rose-500/25"
             >
               <Ban className="h-4 w-4" />
               Cancel PO
@@ -386,17 +386,17 @@ export function PurchaseDetailPage() {
       </div>
 
       {/* Purchase Summary Document Card */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
-        <div className="flex flex-col justify-between gap-4 border-b border-slate-200 pb-5 sm:flex-row dark:border-slate-800">
+      <div className="bizora-panel p-6">
+        <div className="flex flex-col justify-between gap-4 border-b border-[var(--border)] pb-5 sm:flex-row">
           <div className="space-y-1">
-            <p className="text-xs font-medium uppercase tracking-wide text-slate-400">Supplier</p>
+            <p className="text-xs font-medium uppercase tracking-wide text-[var(--text-faint)]">Supplier</p>
             <Link
               to={`/suppliers/${purchase.supplier_id}`}
-              className="text-base font-bold text-slate-900 hover:text-indigo-600 dark:text-slate-100 dark:hover:text-indigo-400"
+              className="text-base font-bold text-[var(--text)] hover:text-[#0B3B2E] hover:underline dark:hover:text-[var(--accent)]"
             >
               {purchase.supplier_name}
             </Link>
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[var(--text-muted)]">
               <span>State: {getStateLabel(purchase.supplier_state_code)}</span>
               {purchase.supplier_gstin && (
                 <span className="font-mono">GSTIN: {purchase.supplier_gstin}</span>
@@ -409,32 +409,32 @@ export function PurchaseDetailPage() {
 
           <div className="flex flex-wrap items-start gap-4 text-xs sm:text-right">
             <div>
-              <p className="text-slate-400">Order Status</p>
+              <p className="text-[var(--text-faint)]">Order Status</p>
               <span
-                className={`mt-1 inline-flex rounded-md px-2 py-0.5 text-[11px] font-semibold uppercase ${
+                className={`mt-1 inline-flex rounded-md border px-2 py-0.5 text-[11px] font-semibold uppercase ${
                   purchase.status === 'received'
-                    ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300'
+                    ? 'border-[var(--accent-border)] bg-[var(--accent-soft)] text-[#0B3B2E] dark:text-[var(--accent)]'
                     : purchase.status === 'partially_received'
-                      ? 'bg-sky-50 text-sky-700 dark:bg-sky-950/50 dark:text-sky-300'
+                      ? 'border-amber-500/35 bg-amber-500/15 text-amber-800 dark:text-[#FFD266]'
                       : purchase.status === 'ordered'
-                        ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/50 dark:text-indigo-300'
+                        ? 'border-teal-500/35 bg-teal-500/15 text-[#0F766E] dark:text-[#5EEAD4]'
                         : purchase.status === 'cancelled'
-                          ? 'bg-rose-50 text-rose-700 dark:bg-rose-950/50 dark:text-rose-300'
-                          : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'
+                          ? 'border-rose-500/35 bg-rose-500/15 text-[var(--negative)]'
+                          : 'border-[var(--border)] bg-[var(--surface-subtle)] text-[var(--text-muted)]'
                 }`}
               >
                 {purchase.status.replace('_', ' ')}
               </span>
             </div>
             <div>
-              <p className="text-slate-400">Payment</p>
+              <p className="text-[var(--text-faint)]">Payment</p>
               <span
-                className={`mt-1 inline-flex rounded-md px-2 py-0.5 text-[11px] font-semibold uppercase ${
+                className={`mt-1 inline-flex rounded-md border px-2 py-0.5 text-[11px] font-semibold uppercase ${
                   purchase.payment_status === 'paid'
-                    ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300'
+                    ? 'border-[var(--accent-border)] bg-[var(--accent-soft)] text-[#0B3B2E] dark:text-[var(--accent)]'
                     : purchase.payment_status === 'partial'
-                      ? 'bg-amber-50 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300'
-                      : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'
+                      ? 'border-amber-500/35 bg-amber-500/15 text-amber-800 dark:text-[#FFD266]'
+                      : 'border-[var(--border)] bg-[var(--surface-subtle)] text-[var(--text-muted)]'
                 }`}
               >
                 {purchase.payment_status}
@@ -444,16 +444,16 @@ export function PurchaseDetailPage() {
         </div>
 
         {purchase.gst_applied && purchase.tax_mode === 'unknown_state' && (
-          <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50/70 px-3.5 py-2.5 text-xs text-amber-800 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-300">
+          <div className="mt-4 rounded-xl border border-amber-500/35 bg-amber-500/10 px-3.5 py-2.5 text-xs text-amber-800 dark:text-[#FFD266]">
             Business or supplier state code is not set. Total GST is tracked without CGST/SGST vs
             IGST split.
           </div>
         )}
 
         {/* Line Items Table */}
-        <div className="mt-5 overflow-x-auto">
+        <div className="bizora-thin-scroll mt-5 overflow-x-auto">
           <table className="w-full min-w-[740px] text-left text-xs">
-            <thead className="border-b border-slate-200 bg-slate-50/70 uppercase text-slate-500 dark:border-slate-800 dark:bg-slate-950/60">
+            <thead className="border-b border-[var(--border)] bg-[var(--surface-subtle)] uppercase text-[var(--text-muted)]">
               <tr>
                 <th className="px-3 py-2.5">Item</th>
                 <th className="px-3 py-2.5 text-right">Ordered</th>
@@ -465,45 +465,45 @@ export function PurchaseDetailPage() {
                 <th className="px-3 py-2.5 text-right">Line Total</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+            <tbody className="divide-y divide-[var(--divider-row)]">
               {items.map((item) => (
                 <tr key={item.id}>
                   <td className="px-3 py-3">
                     <Link
                       to={`/products/${item.product_id}`}
-                      className="font-medium text-slate-900 hover:text-indigo-600 dark:text-slate-100 dark:hover:text-indigo-400"
+                      className="font-medium text-[var(--text)] hover:text-[#0B3B2E] hover:underline dark:hover:text-[var(--accent)]"
                     >
                       {item.description}
                     </Link>
                     {(item.batch_no || item.expiry_date) && (
-                      <p className="mt-0.5 font-mono text-[11px] text-slate-400">
+                      <p className="mt-0.5 font-mono text-[11px] text-[var(--text-faint)]">
                         {item.batch_no ? `Batch: ${item.batch_no}` : ''}
                         {item.batch_no && item.expiry_date ? ' · ' : ''}
                         {item.expiry_date ? `Exp: ${item.expiry_date}` : ''}
                       </p>
                     )}
                   </td>
-                  <td className="px-3 py-3 text-right font-mono tabular-nums text-slate-800 dark:text-slate-200">
+                  <td className="px-3 py-3 text-right font-mono tabular-nums text-[var(--text-soft)]">
                     {item.quantity} {item.unit}
                   </td>
-                  <td className="px-3 py-3 text-right font-mono tabular-nums text-emerald-700 dark:text-emerald-400">
+                  <td className="px-3 py-3 text-right font-mono tabular-nums text-[var(--positive)]">
                     {item.received_quantity} {item.unit}
                   </td>
-                  <td className="px-3 py-3 text-right font-mono tabular-nums text-amber-700 dark:text-amber-400">
+                  <td className="px-3 py-3 text-right font-mono tabular-nums text-amber-700 dark:text-[#FFD266]">
                     {item.returned_quantity} {item.unit}
                   </td>
-                  <td className="px-3 py-3 text-right font-mono tabular-nums text-slate-700 dark:text-slate-300">
+                  <td className="px-3 py-3 text-right font-mono tabular-nums text-[var(--text-soft)]">
                     {formatMoney(item.unit_cost, sym)}
                   </td>
-                  <td className="px-3 py-3 text-right font-mono tabular-nums text-slate-700 dark:text-slate-300">
+                  <td className="px-3 py-3 text-right font-mono tabular-nums text-[var(--text-soft)]">
                     {formatMoney(item.taxable_amount, sym)}
                   </td>
                   {purchase.gst_applied && (
-                    <td className="px-3 py-3 text-right font-mono tabular-nums text-slate-600 dark:text-slate-400">
+                    <td className="px-3 py-3 text-right font-mono tabular-nums text-[var(--text-muted)]">
                       {formatMoney(item.tax_amount, sym)} ({item.tax_rate}%)
                     </td>
                   )}
-                  <td className="px-3 py-3 text-right font-mono font-semibold tabular-nums text-slate-900 dark:text-slate-100">
+                  <td className="px-3 py-3 text-right font-mono font-semibold tabular-nums text-[var(--text)]">
                     {formatMoney(item.line_total, sym)}
                   </td>
                 </tr>
@@ -513,11 +513,11 @@ export function PurchaseDetailPage() {
         </div>
 
         {/* Totals Breakdown */}
-        <div className="mt-6 flex flex-col justify-between gap-6 border-t border-slate-200 pt-5 sm:flex-row dark:border-slate-800">
-          <div className="max-w-md text-xs text-slate-500 dark:text-slate-400">
+        <div className="mt-6 flex flex-col justify-between gap-6 border-t border-[var(--border)] pt-5 sm:flex-row">
+          <div className="max-w-md text-xs text-[var(--text-muted)]">
             {purchase.notes && (
               <div>
-                <p className="font-semibold text-slate-700 dark:text-slate-300">Notes</p>
+                <p className="font-semibold text-[var(--text-soft)]">Notes</p>
                 <p className="mt-1">{purchase.notes}</p>
               </div>
             )}
@@ -528,12 +528,12 @@ export function PurchaseDetailPage() {
           </div>
 
           <div className="w-full space-y-2 text-xs sm:w-80">
-            <div className="flex justify-between text-slate-600 dark:text-slate-400">
+            <div className="flex justify-between text-[var(--text-muted)]">
               <span>Subtotal (Excl. Tax)</span>
               <span className="font-mono tabular-nums">{formatMoney(purchase.subtotal, sym)}</span>
             </div>
             {purchase.discount_total > 0 && (
-              <div className="flex justify-between text-emerald-600 dark:text-emerald-400">
+              <div className="flex justify-between text-[var(--positive)]">
                 <span>Discounts</span>
                 <span className="font-mono tabular-nums">
                   -{formatMoney(purchase.discount_total, sym)}
@@ -542,13 +542,13 @@ export function PurchaseDetailPage() {
             )}
             {purchase.gst_applied && purchase.tax_mode === 'intra_state' && (
               <>
-                <div className="flex justify-between text-slate-600 dark:text-slate-400">
+                <div className="flex justify-between text-[var(--text-muted)]">
                   <span>CGST</span>
                   <span className="font-mono tabular-nums">
                     {formatMoney(purchase.cgst_total, sym)}
                   </span>
                 </div>
-                <div className="flex justify-between text-slate-600 dark:text-slate-400">
+                <div className="flex justify-between text-[var(--text-muted)]">
                   <span>SGST</span>
                   <span className="font-mono tabular-nums">
                     {formatMoney(purchase.sgst_total, sym)}
@@ -557,7 +557,7 @@ export function PurchaseDetailPage() {
               </>
             )}
             {purchase.gst_applied && purchase.tax_mode === 'inter_state' && (
-              <div className="flex justify-between text-slate-600 dark:text-slate-400">
+              <div className="flex justify-between text-[var(--text-muted)]">
                 <span>IGST</span>
                 <span className="font-mono tabular-nums">
                   {formatMoney(purchase.igst_total, sym)}
@@ -567,7 +567,7 @@ export function PurchaseDetailPage() {
             {purchase.gst_applied &&
               purchase.tax_mode === 'unknown_state' &&
               purchase.tax_total > 0 && (
-                <div className="flex justify-between text-slate-600 dark:text-slate-400">
+                <div className="flex justify-between text-[var(--text-muted)]">
                   <span>GST</span>
                   <span className="font-mono tabular-nums">
                     {formatMoney(purchase.tax_total, sym)}
@@ -575,26 +575,26 @@ export function PurchaseDetailPage() {
                 </div>
               )}
 
-            <div className="flex justify-between border-t border-slate-200 pt-2 text-sm font-bold text-slate-900 dark:border-slate-800 dark:text-slate-100">
+            <div className="flex justify-between border-t border-[var(--border)] pt-2 text-sm font-bold text-[var(--text)]">
               <span>Grand Total</span>
               <span className="font-mono tabular-nums">{formatMoney(purchase.grand_total, sym)}</span>
             </div>
 
             {purchase.credited_refund_total > 0 && (
-              <div className="flex justify-between text-amber-700 dark:text-amber-400">
+              <div className="flex justify-between text-amber-700 dark:text-[#FFD266]">
                 <span>Purchase Returns Credit</span>
                 <span className="font-mono tabular-nums">
                   -{formatMoney(purchase.credited_refund_total, sym)}
                 </span>
               </div>
             )}
-            <div className="flex justify-between text-slate-600 dark:text-slate-400">
+            <div className="flex justify-between text-[var(--text-muted)]">
               <span>Paid to Supplier</span>
               <span className="font-mono tabular-nums">
                 {formatMoney(purchase.amount_paid, sym)}
               </span>
             </div>
-            <div className="flex justify-between border-t border-slate-100 pt-2 font-semibold text-slate-900 dark:border-slate-800 dark:text-slate-100">
+            <div className="flex justify-between border-t border-[var(--border)] pt-2 font-semibold text-[var(--text)]">
               <span>Balance Payable</span>
               <span className="font-mono tabular-nums">{formatMoney(remaining, sym)}</span>
             </div>
@@ -604,22 +604,22 @@ export function PurchaseDetailPage() {
 
       {/* Ledger Sections */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
-          <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+        <div className="bizora-panel p-5">
+          <h2 className="text-sm font-semibold text-[var(--text)]">
             Supplier Payments & Refunds
           </h2>
           {purchasePayments.length === 0 ? (
-            <p className="mt-3 text-xs text-slate-500">No payments recorded for this purchase.</p>
+            <p className="mt-3 text-xs text-[var(--text-muted)]">No payments recorded for this purchase.</p>
           ) : (
-            <ul className="mt-3 divide-y divide-slate-100 text-xs dark:divide-slate-800">
+            <ul className="mt-3 divide-y divide-[var(--divider-row)] text-xs">
               {purchasePayments.map((p) => (
                 <li key={p.id} className="flex items-center justify-between py-2.5">
                   <div>
-                    <p className="font-medium text-slate-800 dark:text-slate-200">
+                    <p className="font-medium text-[var(--text)]">
                       {p.is_refund ? 'Supplier Refund' : 'Payment'} ·{' '}
                       <span className="uppercase">{p.method}</span>
                     </p>
-                    <p className="text-slate-400">
+                    <p className="text-[var(--text-faint)]">
                       {p.payment_date}
                       {p.reference_no ? ` · Ref: ${p.reference_no}` : ''}
                     </p>
@@ -627,8 +627,8 @@ export function PurchaseDetailPage() {
                   <span
                     className={`font-mono font-semibold tabular-nums ${
                       p.is_refund
-                        ? 'text-emerald-600 dark:text-emerald-400'
-                        : 'text-slate-800 dark:text-slate-200'
+                        ? 'text-[var(--positive)]'
+                        : 'text-[var(--text)]'
                     }`}
                   >
                     {p.is_refund ? '+' : '-'}
@@ -640,12 +640,12 @@ export function PurchaseDetailPage() {
           )}
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
-          <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+        <div className="bizora-panel p-5">
+          <h2 className="text-sm font-semibold text-[var(--text)]">
             Returns & Stock Receipts
           </h2>
           {returnsForPurchase.length === 0 && purchaseMovements.length === 0 ? (
-            <p className="mt-3 text-xs text-slate-500">
+            <p className="mt-3 text-xs text-[var(--text-muted)]">
               No stock receipts or purchase returns recorded yet.
             </p>
           ) : (
@@ -653,17 +653,17 @@ export function PurchaseDetailPage() {
               {returnsForPurchase.map((r) => (
                 <div
                   key={r.id}
-                  className="flex items-center justify-between rounded-xl border border-amber-200 bg-amber-50/60 px-3 py-2 dark:border-amber-900/50 dark:bg-amber-950/30"
+                  className="flex items-center justify-between rounded-xl border border-amber-500/35 bg-amber-500/10 px-3 py-2"
                 >
                   <div>
-                    <p className="font-mono font-semibold text-amber-900 dark:text-amber-300">
+                    <p className="font-mono font-semibold text-amber-800 dark:text-[#FFD266]">
                       {r.return_number}
                     </p>
-                    <p className="text-amber-800/80 dark:text-amber-400">
+                    <p className="text-amber-700 dark:text-[#FFD266]/85">
                       {r.return_date} · {r.reason}
                     </p>
                   </div>
-                  <span className="font-mono font-semibold text-amber-900 dark:text-amber-200">
+                  <span className="font-mono font-semibold text-amber-800 dark:text-[#FFD266]">
                     {formatMoney(r.refund_total, sym)}
                   </span>
                 </div>
@@ -673,19 +673,19 @@ export function PurchaseDetailPage() {
                 return (
                   <div
                     key={m.id}
-                    className="flex items-center justify-between border-b border-slate-100 py-2 last:border-0 dark:border-slate-800"
+                    className="flex items-center justify-between border-b border-[var(--divider-row)] py-2 last:border-0"
                   >
                     <div>
-                      <p className="font-medium text-slate-800 dark:text-slate-200">
+                      <p className="font-medium text-[var(--text)]">
                         {p?.name ?? 'Product'} ({m.movement_type})
                       </p>
-                      <p className="text-slate-400">{m.reason}</p>
+                      <p className="text-[var(--text-faint)]">{m.reason}</p>
                     </div>
                     <span
                       className={`font-mono font-semibold tabular-nums ${
                         m.quantity_change < 0
-                          ? 'text-rose-600 dark:text-rose-400'
-                          : 'text-emerald-600 dark:text-emerald-400'
+                          ? 'text-[var(--negative)]'
+                          : 'text-[var(--positive)]'
                       }`}
                     >
                       {m.quantity_change > 0 ? `+${m.quantity_change}` : m.quantity_change}
@@ -699,16 +699,16 @@ export function PurchaseDetailPage() {
       </div>
 
       {/* Audit Log */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
-        <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">Audit Trail</h2>
+      <div className="bizora-panel p-5">
+        <h2 className="text-sm font-semibold text-[var(--text)]">Audit Trail</h2>
         {purchaseAudits.length === 0 ? (
-          <p className="mt-2 text-xs text-slate-500">Draft created — no state transitions yet.</p>
+          <p className="mt-2 text-xs text-[var(--text-muted)]">Draft created — no state transitions yet.</p>
         ) : (
-          <ul className="mt-3 divide-y divide-slate-100 text-xs dark:divide-slate-800">
+          <ul className="mt-3 divide-y divide-[var(--divider-row)] text-xs">
             {purchaseAudits.map((a) => (
               <li key={a.id} className="flex flex-col justify-between gap-1 py-2 sm:flex-row">
-                <span className="font-medium text-slate-800 dark:text-slate-200">{a.summary}</span>
-                <span className="font-mono text-slate-400">
+                <span className="font-medium text-[var(--text)]">{a.summary}</span>
+                <span className="font-mono text-[var(--text-faint)]">
                   {new Date(a.created_at).toLocaleString()}
                 </span>
               </li>
@@ -754,16 +754,16 @@ export function PurchaseDetailPage() {
           className="fixed inset-0 z-50 flex items-center justify-center p-4"
         >
           <div
-            className="fixed inset-0 bg-slate-950/50 backdrop-blur-[2px]"
+            className="bizora-modal-backdrop fixed inset-0"
             onClick={() => !busy && setReceiveOpen(false)}
           />
-          <div className="relative z-10 max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-xl dark:border-slate-800 dark:bg-slate-900">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-4 dark:border-slate-800">
+          <div className="bizora-modal bizora-thin-scroll relative z-10 max-h-[90vh] w-full max-w-2xl overflow-y-auto p-6">
+            <div className="flex items-center justify-between border-b border-[var(--border)] pb-4">
               <div>
-                <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">
+                <h2 className="text-lg font-semibold text-[var(--text)]">
                   Receive Stock ({purchase.purchase_number ?? 'PO'})
                 </h2>
-                <p className="mt-0.5 text-xs text-slate-500">
+                <p className="mt-0.5 text-xs text-[var(--text-muted)]">
                   Partial or full receipt updates product stock and Weighted Average Cost.
                 </p>
               </div>
@@ -771,7 +771,7 @@ export function PurchaseDetailPage() {
                 type="button"
                 onClick={() => setReceiveOpen(false)}
                 disabled={busy}
-                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
+                className="rounded-lg p-1.5 text-[var(--text-muted)] transition-colors hover:bg-[var(--surface-subtle)] hover:text-[var(--text)]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -779,7 +779,7 @@ export function PurchaseDetailPage() {
 
             <form onSubmit={handleSubmitReceive} className="mt-4 space-y-4">
               <div>
-                <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
+                <label className="mb-1 block text-xs font-medium text-[var(--text-soft)]">
                   Supplier Invoice / Delivery Challan #
                 </label>
                 <input
@@ -788,7 +788,7 @@ export function PurchaseDetailPage() {
                   onChange={(e) => setReceiveSupplierInvoiceNo(e.target.value)}
                   maxLength={64}
                   placeholder="Optional supplier bill #"
-                  className="min-h-10 w-full rounded-xl border border-slate-200 px-3 py-2 font-mono text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                  className="bizora-input min-h-10 w-full px-3 py-2 font-mono text-sm"
                 />
               </div>
 
@@ -799,18 +799,18 @@ export function PurchaseDetailPage() {
                   return (
                     <div
                       key={item.id}
-                      className="grid grid-cols-1 gap-3 rounded-xl border border-slate-200 p-3 sm:grid-cols-12 dark:border-slate-800"
+                      className="grid grid-cols-1 gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)] p-3 sm:grid-cols-12"
                     >
                       <div className="sm:col-span-4">
-                        <p className="text-xs font-semibold text-slate-900 dark:text-slate-100">
+                        <p className="text-xs font-semibold text-[var(--text)]">
                           {item.description}
                         </p>
-                        <p className="text-[11px] text-slate-500">
+                        <p className="text-[11px] text-[var(--text-muted)]">
                           Remaining: {maxRem} {item.unit}
                         </p>
                       </div>
                       <div className="sm:col-span-3">
-                        <label className="mb-1 block text-[10px] text-slate-500">
+                        <label className="mb-1 block text-[10px] text-[var(--text-muted)]">
                           Receive Now
                         </label>
                         <input
@@ -825,11 +825,11 @@ export function PurchaseDetailPage() {
                               [item.id]: e.target.value,
                             }))
                           }
-                          className="w-full rounded-lg border border-slate-200 px-2.5 py-1.5 font-mono text-xs tabular-nums dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                          className="bizora-input w-full rounded-lg px-2.5 py-1.5 font-mono text-xs tabular-nums"
                         />
                       </div>
                       <div className="sm:col-span-2">
-                        <label className="mb-1 block text-[10px] text-slate-500">Batch #</label>
+                        <label className="mb-1 block text-[10px] text-[var(--text-muted)]">Batch #</label>
                         <input
                           type="text"
                           value={receiveBatches[item.id] ?? ''}
@@ -841,11 +841,11 @@ export function PurchaseDetailPage() {
                           }
                           maxLength={64}
                           placeholder="Opt"
-                          className="w-full rounded-lg border border-slate-200 px-2 py-1.5 text-xs dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                          className="bizora-input w-full rounded-lg px-2 py-1.5 text-xs"
                         />
                       </div>
                       <div className="sm:col-span-3">
-                        <label className="mb-1 block text-[10px] text-slate-500">Expiry</label>
+                        <label className="mb-1 block text-[10px] text-[var(--text-muted)]">Expiry</label>
                         <input
                           type="date"
                           value={receiveExpiries[item.id] ?? ''}
@@ -855,7 +855,7 @@ export function PurchaseDetailPage() {
                               [item.id]: e.target.value,
                             }))
                           }
-                          className="w-full rounded-lg border border-slate-200 px-2 py-1.5 text-xs dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                          className="bizora-input w-full rounded-lg px-2 py-1.5 text-xs"
                         />
                       </div>
                     </div>
@@ -863,19 +863,19 @@ export function PurchaseDetailPage() {
                 })}
               </div>
 
-              <div className="flex justify-end gap-3 border-t border-slate-100 pt-4 dark:border-slate-800">
+              <div className="flex justify-end gap-3 border-t border-[var(--border)] pt-4">
                 <button
                   type="button"
                   onClick={() => setReceiveOpen(false)}
                   disabled={busy}
-                  className="min-h-10 rounded-xl border border-slate-200 px-4 py-2 text-sm font-medium dark:border-slate-700 dark:text-slate-200"
+                  className="bizora-btn-secondary min-h-10 px-4 py-2 text-sm font-medium"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={busy}
-                  className="min-h-10 rounded-xl bg-indigo-600 px-5 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-60"
+                  className="bizora-btn-primary min-h-10 px-5 py-2 text-sm"
                 >
                   {busy ? 'Receiving…' : 'Confirm Stock Receipt'}
                 </button>
@@ -893,19 +893,19 @@ export function PurchaseDetailPage() {
           className="fixed inset-0 z-50 flex items-center justify-center p-4"
         >
           <div
-            className="fixed inset-0 bg-slate-950/50 backdrop-blur-[2px]"
+            className="bizora-modal-backdrop fixed inset-0"
             onClick={() => !busy && setReturnOpen(false)}
           />
-          <div className="relative z-10 max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-xl dark:border-slate-800 dark:bg-slate-900">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-4 dark:border-slate-800">
-              <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">
+          <div className="bizora-modal bizora-thin-scroll relative z-10 max-h-[90vh] w-full max-w-2xl overflow-y-auto p-6">
+            <div className="flex items-center justify-between border-b border-[var(--border)] pb-4">
+              <h2 className="text-lg font-semibold text-[var(--text)]">
                 Purchase Return ({purchase.purchase_number})
               </h2>
               <button
                 type="button"
                 onClick={() => setReturnOpen(false)}
                 disabled={busy}
-                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
+                className="rounded-lg p-1.5 text-[var(--text-muted)] transition-colors hover:bg-[var(--surface-subtle)] hover:text-[var(--text)]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -919,18 +919,18 @@ export function PurchaseDetailPage() {
                   return (
                     <div
                       key={item.id}
-                      className="grid grid-cols-1 items-center gap-3 rounded-xl border border-slate-200 p-3 sm:grid-cols-12 dark:border-slate-800"
+                      className="grid grid-cols-1 items-center gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)] p-3 sm:grid-cols-12"
                     >
                       <div className="sm:col-span-5">
-                        <p className="text-xs font-semibold text-slate-900 dark:text-slate-100">
+                        <p className="text-xs font-semibold text-[var(--text)]">
                           {item.description}
                         </p>
-                        <p className="text-[11px] text-slate-500">
+                        <p className="text-[11px] text-[var(--text-muted)]">
                           Returnable (received): {maxRet} {item.unit}
                         </p>
                       </div>
                       <div className="sm:col-span-3">
-                        <label className="mb-1 block text-[10px] text-slate-500">Return Qty</label>
+                        <label className="mb-1 block text-[10px] text-[var(--text-muted)]">Return Qty</label>
                         <input
                           type="number"
                           step="0.001"
@@ -943,11 +943,11 @@ export function PurchaseDetailPage() {
                               [item.id]: e.target.value,
                             }))
                           }
-                          className="w-full rounded-lg border border-slate-200 px-2.5 py-1.5 font-mono text-xs tabular-nums dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                          className="bizora-input w-full rounded-lg px-2.5 py-1.5 font-mono text-xs tabular-nums"
                         />
                       </div>
                       <div className="sm:col-span-4">
-                        <label className="mb-1 block text-[10px] text-slate-500">
+                        <label className="mb-1 block text-[10px] text-[var(--text-muted)]">
                           Stock Impact
                         </label>
                         <select
@@ -958,7 +958,7 @@ export function PurchaseDetailPage() {
                               [item.id]: e.target.value as PurchaseRestockChoice,
                             }))
                           }
-                          className="w-full rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                          className="bizora-input w-full rounded-lg px-2.5 py-1.5 text-xs"
                         >
                           <option value="return_to_supplier">Deduct stock & ship back</option>
                           <option value="none">Credit only (no stock change)</option>
@@ -971,7 +971,7 @@ export function PurchaseDetailPage() {
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
+                  <label className="mb-1 block text-xs font-medium text-[var(--text-soft)]">
                     Return Date *
                   </label>
                   <input
@@ -979,17 +979,17 @@ export function PurchaseDetailPage() {
                     required
                     value={returnDate}
                     onChange={(e) => setReturnDate(e.target.value)}
-                    className="min-h-10 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                    className="bizora-input min-h-10 w-full px-3 py-2 text-sm"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
+                  <label className="mb-1 block text-xs font-medium text-[var(--text-soft)]">
                     Supplier Settlement *
                   </label>
                   <select
                     value={refundMethod}
                     onChange={(e) => setRefundMethod(e.target.value as PurchaseRefundMethod)}
-                    className="min-h-10 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                    className="bizora-input min-h-10 w-full px-3 py-2 text-sm"
                   >
                     <option value="supplier_credit">Supplier Credit / Reduce Payable</option>
                     {purchase.amount_paid > 0 && (
@@ -1006,7 +1006,7 @@ export function PurchaseDetailPage() {
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
+                <label className="mb-1 block text-xs font-medium text-[var(--text-soft)]">
                   Return Reason *
                 </label>
                 <input
@@ -1016,23 +1016,23 @@ export function PurchaseDetailPage() {
                   onChange={(e) => setReturnReason(e.target.value)}
                   maxLength={240}
                   placeholder="e.g., Defective batch or wrong SKU supplied"
-                  className="min-h-10 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                  className="bizora-input min-h-10 w-full px-3 py-2 text-sm"
                 />
               </div>
 
-              <div className="flex justify-end gap-3 border-t border-slate-100 pt-4 dark:border-slate-800">
+              <div className="flex justify-end gap-3 border-t border-[var(--border)] pt-4">
                 <button
                   type="button"
                   onClick={() => setReturnOpen(false)}
                   disabled={busy}
-                  className="min-h-10 rounded-xl border border-slate-200 px-4 py-2 text-sm font-medium dark:border-slate-700 dark:text-slate-200"
+                  className="bizora-btn-secondary min-h-10 px-4 py-2 text-sm font-medium"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={busy}
-                  className="min-h-10 rounded-xl bg-indigo-600 px-5 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-60"
+                  className="bizora-btn-primary min-h-10 px-5 py-2 text-sm"
                 >
                   {busy ? 'Processing…' : 'Confirm Return'}
                 </button>
@@ -1050,19 +1050,19 @@ export function PurchaseDetailPage() {
           className="fixed inset-0 z-50 flex items-center justify-center p-4"
         >
           <div
-            className="fixed inset-0 bg-slate-950/50 backdrop-blur-[2px]"
+            className="bizora-modal-backdrop fixed inset-0"
             onClick={() => !busy && setCancelOpen(false)}
           />
-          <div className="relative z-10 w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xl dark:border-slate-800 dark:bg-slate-900">
-            <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">
+          <div className="bizora-modal relative z-10 w-full max-w-md p-6">
+            <h2 className="text-lg font-semibold text-[var(--text)]">
               Cancel {purchase.purchase_number ?? 'Draft Purchase'}?
             </h2>
-            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+            <p className="mt-1 text-xs text-[var(--text-muted)]">
               No stock has been received yet, so cancelling safely closes this purchase order.
             </p>
             <form onSubmit={handleSubmitCancel} className="mt-4 space-y-4">
               <div>
-                <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
+                <label className="mb-1 block text-xs font-medium text-[var(--text-soft)]">
                   Cancellation Reason *
                 </label>
                 <input
@@ -1072,23 +1072,23 @@ export function PurchaseDetailPage() {
                   onChange={(e) => setCancelReason(e.target.value)}
                   maxLength={200}
                   placeholder="e.g., Supplier out of stock"
-                  className="min-h-10 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                  className="bizora-input min-h-10 w-full px-3 py-2 text-sm"
                 />
               </div>
 
-              <div className="flex justify-end gap-3 border-t border-slate-100 pt-4 dark:border-slate-800">
+              <div className="flex justify-end gap-3 border-t border-[var(--border)] pt-4">
                 <button
                   type="button"
                   onClick={() => setCancelOpen(false)}
                   disabled={busy}
-                  className="min-h-10 rounded-xl border border-slate-200 px-4 py-2 text-sm font-medium dark:border-slate-700 dark:text-slate-200"
+                  className="bizora-btn-secondary min-h-10 px-4 py-2 text-sm font-medium"
                 >
                   Keep Order
                 </button>
                 <button
                   type="submit"
                   disabled={busy}
-                  className="min-h-10 rounded-xl bg-rose-600 px-5 py-2 text-sm font-medium text-white hover:bg-rose-700 disabled:opacity-60"
+                  className="min-h-10 rounded-xl bg-rose-600 px-5 py-2 text-sm font-medium text-white transition-colors hover:bg-rose-700 disabled:opacity-60"
                 >
                   {busy ? 'Cancelling…' : 'Confirm Cancel'}
                 </button>

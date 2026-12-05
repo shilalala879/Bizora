@@ -52,23 +52,23 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
     }
 
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50 px-6 py-12 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
-        <div className="w-full max-w-lg rounded-2xl border border-rose-200 bg-white p-8 dark:border-rose-900/60 dark:bg-slate-900">
+      <div className="bizora-canvas flex min-h-screen items-center justify-center px-6 py-12 text-[var(--text)]">
+        <div className="bizora-panel-strong w-full max-w-lg border border-rose-500/35 p-8">
           <div className="flex items-start gap-3.5">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-rose-50 text-rose-600 dark:bg-rose-950/60 dark:text-rose-400">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-rose-500/30 bg-rose-500/15 text-rose-700 dark:text-[#FF5C7A]">
               <AlertTriangle className="h-5 w-5" />
             </div>
             <div className="min-w-0 flex-1">
-              <h1 className="text-lg font-bold text-slate-900 dark:text-slate-100">
+              <h1 className="text-lg font-bold text-[var(--text)]">
                 Something went wrong
               </h1>
-              <p className="mt-1.5 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+              <p className="mt-1.5 text-sm leading-relaxed text-[var(--text-muted)]">
                 {this.getFriendlyDescription()}
               </p>
               <button
                 type="button"
                 onClick={() => window.location.reload()}
-                className="mt-5 inline-flex min-h-10 items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-indigo-700"
+                className="bizora-btn-primary mt-5 inline-flex min-h-10 items-center gap-2 px-4 py-2 text-sm"
               >
                 <RefreshCw className="h-4 w-4" />
                 <span>Reload Bizora</span>

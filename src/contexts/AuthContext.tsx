@@ -7,9 +7,12 @@ import {
   type ReactNode,
 } from 'react';
 import {
+  createUserWithEmailAndPassword,
   onAuthStateChanged,
+  signInWithEmailAndPassword,
   signInWithPopup,
   signOut as firebaseSignOut,
+  updateProfile as firebaseUpdateProfile,
   type User,
 } from 'firebase/auth';
 import {
@@ -39,6 +42,12 @@ interface AuthContextValue {
   loading: boolean;
   isAuthReady: boolean;
   signInWithGoogle: () => Promise<{error: string | null}>;
+  signInWithEmail: (email: string, password: string) => Promise<{error: string | null}>;
+  signUpWithEmail: (
+    fullName: string,
+    email: string,
+    password: string
+  ) => Promise<{error: string | null}>;
   signOut: () => Promise<{error: string | null}>;
   updateProfile: (updates: {
     full_name?: string;
@@ -50,6 +59,31 @@ interface AuthContextValue {
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
+
+function formatFirebaseAuthError(err: unknown, fallback: string): string {
+  const code =
+    typeof err === 'object' && err !== null && 'code' in err
+      ? String((err as {code?: unknown}).code ?? '')
+      : '';
+  switch (code) {
+    case 'auth/operation-not-allowed':
+      return 'Email/password sign-in is not enabled for this project yet. Please continue with Google.';
+    case 'auth/invalid-credential':
+    case 'auth/wrong-password':
+    case 'auth/user-not-found':
+      return 'Invalid email or password. Please check your credentials and try again.';
+    case 'auth/email-already-in-use':
+      return 'An account with this email already exists. Try signing in instead.';
+    case 'auth/weak-password':
+      return 'Password must be at least 8 characters with uppercase, lowercase, and a number.';
+    case 'auth/too-many-requests':
+      return 'Too many attempts. Please wait a moment and try again.';
+    case 'auth/popup-closed-by-user':
+      return 'Google sign-in popup was closed before completing.';
+    default:
+      return err instanceof Error ? err.message : fallback;
+  }
+}
 
 function mapDocToProfile(data: Record<string, unknown>, uid: string): Profile {
   const themeRaw = data.theme_preference;
@@ -78,7 +112,7 @@ export function AuthProvider({children}: {children: ReactNode}) {
   const [isAuthReady, setIsAuthReady] = useState<boolean>(false);
 
   const loadOrCreateProfile = useCallback(
-    async (firebaseUser: User) => {
+    async (firebaseUser: User, overrideFullName?: string) => {
       const profilePath = `profiles/${firebaseUser.uid}`;
       const profileRef = doc(db, 'profiles', firebaseUser.uid);
 
@@ -108,7 +142,10 @@ export function AuthProvider({children}: {children: ReactNode}) {
         id: firebaseUser.uid,
         email: sanitizeOptionalString(firebaseUser.email, 254),
         full_name: clampString(
-          firebaseUser.displayName ?? firebaseUser.email?.split('@')[0] ?? 'Owner',
+          overrideFullName?.trim() ||
+            firebaseUser.displayName ||
+            firebaseUser.email?.split('@')[0] ||
+            'Owner',
           120
         ),
         phone: sanitizeOptionalString(firebaseUser.phoneNumber, 32),
@@ -166,11 +203,43 @@ export function AuthProvider({children}: {children: ReactNode}) {
       }
       return {error: null};
     } catch (err) {
-      const message =
-        err instanceof Error ? err.message : 'Google sign-in failed. Please try again.';
-      return {error: message};
+      return {error: formatFirebaseAuthError(err, 'Google sign-in failed. Please try again.')};
     }
   }, [loadOrCreateProfile]);
+
+  const signInWithEmail = useCallback(
+    async (email: string, password: string) => {
+      try {
+        const result = await signInWithEmailAndPassword(auth, email.trim(), password);
+        if (result.user) {
+          await loadOrCreateProfile(result.user);
+        }
+        return {error: null};
+      } catch (err) {
+        return {error: formatFirebaseAuthError(err, 'Could not sign in with email.')};
+      }
+    },
+    [loadOrCreateProfile]
+  );
+
+  const signUpWithEmail = useCallback(
+    async (fullName: string, email: string, password: string) => {
+      try {
+        const result = await createUserWithEmailAndPassword(auth, email.trim(), password);
+        if (result.user) {
+          const cleanName = clampString(fullName, 120);
+          if (cleanName) {
+            await firebaseUpdateProfile(result.user, {displayName: cleanName}).catch(() => undefined);
+          }
+          await loadOrCreateProfile(result.user, cleanName);
+        }
+        return {error: null};
+      } catch (err) {
+        return {error: formatFirebaseAuthError(err, 'Could not create your account.')};
+      }
+    },
+    [loadOrCreateProfile]
+  );
 
   const signOut = useCallback(async () => {
     try {
@@ -264,6 +333,8 @@ export function AuthProvider({children}: {children: ReactNode}) {
         loading,
         isAuthReady,
         signInWithGoogle,
+        signInWithEmail,
+        signUpWithEmail,
         signOut,
         updateProfile,
         refreshProfile,

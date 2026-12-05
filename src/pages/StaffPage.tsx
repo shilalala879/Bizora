@@ -427,12 +427,12 @@ export function StaffPage() {
 
   return (
     <div className="mx-auto max-w-7xl space-y-6">
-      <div className="flex flex-col gap-4 border-b border-slate-200 pb-5 sm:flex-row sm:items-end sm:justify-between dark:border-slate-800">
+      <div className="flex flex-col gap-4 border-b border-[var(--border)] pb-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+          <h1 className="text-2xl font-bold tracking-tight text-[var(--text)]">
             Staff, Attendance & Payroll
           </h1>
-          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+          <p className="mt-1 text-sm text-[var(--text-muted)]">
             Manage your team, daily attendance, and monthly salary disbursements synced to Expenses.
           </p>
         </div>
@@ -440,7 +440,7 @@ export function StaffPage() {
         <button
           type="button"
           onClick={openCreateEmployee}
-          className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
+          className="bizora-btn-primary inline-flex min-h-10 items-center gap-2 px-4 py-2 text-xs"
         >
           <Plus className="h-4 w-4" />
           <span>Add Staff Member</span>
@@ -451,7 +451,7 @@ export function StaffPage() {
       <div
         role="tablist"
         aria-label="Staff & Payroll views"
-        className="inline-flex flex-wrap gap-1 rounded-xl border border-slate-200 bg-white p-1 dark:border-slate-800 dark:bg-slate-900"
+        className="bizora-card inline-flex flex-wrap gap-1 p-1"
       >
         {(
           [
@@ -471,8 +471,8 @@ export function StaffPage() {
               onClick={() => setActiveTab(tab.id)}
               className={`inline-flex min-h-9 items-center gap-2 rounded-lg px-3.5 py-1.5 text-xs font-medium transition-colors ${
                 active
-                  ? 'bg-indigo-600 text-white'
-                  : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
+                  ? 'bg-[var(--accent)] font-semibold text-[var(--accent-ink)]'
+                  : 'text-[var(--text-muted)] hover:bg-[var(--accent-soft)] hover:text-[var(--text)]'
               }`}
             >
               <Icon className="h-3.5 w-3.5" />
@@ -485,22 +485,22 @@ export function StaffPage() {
       {/* TAB 1: TEAM ROSTER */}
       {activeTab === 'roster' && (
         <div className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="bizora-panel flex flex-wrap items-center justify-between gap-3 p-4">
             <div className="flex flex-1 flex-wrap items-center gap-2.5">
               <div className="relative min-w-56 flex-1 sm:max-w-xs">
-                <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[var(--text-faint)]" />
                 <input
                   type="text"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Search name, code, role…"
-                  className="min-h-10 w-full rounded-lg border border-slate-200 bg-white pr-3 pl-9 text-xs dark:border-slate-700 dark:bg-slate-900"
+                  className="bizora-input min-h-10 w-full pr-3 pl-9 text-xs"
                 />
               </div>
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value as 'all' | EmployeeStatus)}
-                className="min-h-10 rounded-lg border border-slate-200 bg-white px-3 text-xs dark:border-slate-700 dark:bg-slate-900"
+                className="bizora-input min-h-10 px-3 text-xs"
               >
                 <option value="all">All statuses</option>
                 <option value="active">Active</option>
@@ -508,36 +508,36 @@ export function StaffPage() {
               </select>
             </div>
 
-            <label className="flex cursor-pointer items-center gap-2 text-xs font-medium text-slate-600 dark:text-slate-400">
+            <label className="flex cursor-pointer items-center gap-2 text-xs font-medium text-[var(--text-muted)]">
               <input
                 type="checkbox"
                 checked={showArchived}
                 onChange={(e) => setShowArchived(e.target.checked)}
-                className="h-4 w-4 rounded border-slate-300 text-indigo-600"
+                className="h-4 w-4 rounded border-[var(--border-strong)]"
               />
               <span>Show archived</span>
             </label>
           </div>
 
-          <section className="rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
+          <section className="bizora-panel overflow-hidden">
             {loading ? (
-              <div className="p-10 text-center text-sm text-slate-500">Loading staff…</div>
+              <div className="p-10 text-center text-sm text-[var(--text-muted)]">Loading staff…</div>
             ) : filteredEmployees.length === 0 ? (
-              <div className="flex flex-col items-center justify-center px-6 py-14 text-center">
-                <UserCheck className="h-8 w-8 text-slate-400" />
-                <p className="mt-3 text-sm font-semibold text-slate-900 dark:text-slate-100">
+              <div className="bizora-empty-state m-4 flex flex-col items-center justify-center px-6 py-14 text-center">
+                <UserCheck className="h-8 w-8 text-[var(--text-faint)]" />
+                <p className="mt-3 text-sm font-semibold text-[var(--text)]">
                   No staff members added yet
                 </p>
-                <p className="mt-1 max-w-md text-xs text-slate-500 dark:text-slate-400">
+                <p className="mt-1 max-w-md text-xs text-[var(--text-muted)]">
                   Add employees with monthly, daily, or hourly pay rates to mark attendance and run
                   payroll.
                 </p>
               </div>
             ) : (
-              <div className="overflow-x-auto">
+              <div className="bizora-thin-scroll overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead>
-                    <tr className="border-b border-slate-200 text-slate-500 dark:border-slate-800 dark:text-slate-400">
+                    <tr className="border-b border-[var(--border)] bg-[var(--surface-subtle)] text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
                       <th className="px-4 py-3 font-medium">Code</th>
                       <th className="px-4 py-3 font-medium">Name & Role</th>
                       <th className="px-4 py-3 font-medium">Contact</th>
@@ -546,29 +546,32 @@ export function StaffPage() {
                       <th className="px-4 py-3 text-right font-medium">Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                  <tbody className="divide-y divide-[var(--divider-row)]">
                     {filteredEmployees.map((emp) => {
                       const archived = emp.archived_at !== null;
                       return (
-                        <tr key={emp.id} className={archived ? 'opacity-60' : ''}>
-                          <td className="px-4 py-3 font-mono font-semibold text-slate-700 dark:text-slate-300">
+                        <tr
+                          key={emp.id}
+                          className={`transition-colors hover:bg-[var(--accent-soft)] ${archived ? 'opacity-60' : ''}`}
+                        >
+                          <td className="px-4 py-3 font-mono font-semibold text-[var(--text-soft)]">
                             {emp.employee_code}
                           </td>
                           <td className="px-4 py-3">
-                            <p className="font-medium text-slate-900 dark:text-slate-100">
+                            <p className="font-medium text-[var(--text)]">
                               {emp.full_name}
                             </p>
-                            <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                            <p className="text-[11px] text-[var(--text-muted)]">
                               {emp.role_title} · Joined {emp.join_date}
                             </p>
                           </td>
-                          <td className="px-4 py-3 text-slate-600 dark:text-slate-400">
+                          <td className="px-4 py-3 text-[var(--text-muted)]">
                             <p>{emp.phone || '—'}</p>
                             <p className="text-[11px]">{emp.email || ''}</p>
                           </td>
-                          <td className="px-4 py-3 font-mono tabular-nums text-slate-900 dark:text-slate-100">
+                          <td className="px-4 py-3 font-mono tabular-nums text-[var(--text)]">
                             {formatMoney(emp.base_pay_rate, symbol)}{' '}
-                            <span className="font-sans text-[11px] text-slate-500 capitalize">
+                            <span className="font-sans text-[11px] text-[var(--text-muted)] capitalize">
                               / {emp.pay_type === 'monthly' ? 'month' : emp.pay_type === 'daily' ? 'day' : 'hour'}
                             </span>
                           </td>
@@ -576,8 +579,8 @@ export function StaffPage() {
                             <span
                               className={`text-xs font-medium capitalize ${
                                 emp.status === 'active'
-                                  ? 'text-emerald-600 dark:text-emerald-400'
-                                  : 'text-slate-500'
+                                  ? 'text-[var(--positive)]'
+                                  : 'text-[var(--text-faint)]'
                               }`}
                             >
                               {archived ? 'Archived' : emp.status}
@@ -589,7 +592,7 @@ export function StaffPage() {
                                 type="button"
                                 onClick={() => openEditEmployee(emp)}
                                 aria-label="Edit staff member"
-                                className="inline-flex min-h-8 min-w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300"
+                                className="bizora-btn-secondary inline-flex min-h-8 min-w-8 items-center justify-center rounded-lg"
                               >
                                 <Edit2 className="h-3.5 w-3.5" />
                               </button>
@@ -597,12 +600,12 @@ export function StaffPage() {
                                 type="button"
                                 onClick={() => setArchiveTarget(emp)}
                                 aria-label={archived ? 'Restore staff member' : 'Archive staff member'}
-                                className="inline-flex min-h-8 min-w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300"
+                                className="bizora-btn-secondary inline-flex min-h-8 min-w-8 items-center justify-center rounded-lg"
                               >
                                 {archived ? (
-                                  <RotateCcw className="h-3.5 w-3.5 text-emerald-600" />
+                                  <RotateCcw className="h-3.5 w-3.5 text-[var(--positive)]" />
                                 ) : (
-                                  <Archive className="h-3.5 w-3.5 text-rose-600" />
+                                  <Archive className="h-3.5 w-3.5 text-[var(--negative)]" />
                                 )}
                               </button>
                             </div>
@@ -620,17 +623,17 @@ export function StaffPage() {
 
       {/* TAB 2: DAILY ATTENDANCE */}
       {activeTab === 'attendance' && (
-        <section className="space-y-4 rounded-xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4 dark:border-slate-800">
+        <section className="bizora-panel space-y-4 p-6">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] pb-4">
             <div className="flex items-center gap-3">
-              <label className="text-xs font-medium text-slate-600 dark:text-slate-400">
+              <label className="text-xs font-medium text-[var(--text-muted)]">
                 Work Date
               </label>
               <input
                 type="date"
                 value={workDate}
                 onChange={(e) => setWorkDate(e.target.value)}
-                className="min-h-10 rounded-lg border border-slate-200 bg-white px-3 font-mono text-xs dark:border-slate-700 dark:bg-slate-950"
+                className="bizora-input min-h-10 px-3 font-mono text-xs"
               />
             </div>
 
@@ -638,7 +641,7 @@ export function StaffPage() {
               type="button"
               disabled={markingAll || activeEmployees.length === 0}
               onClick={() => void handleMarkAllPresent()}
-              className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+              className="bizora-btn-secondary inline-flex min-h-9 items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium disabled:opacity-50"
             >
               {markingAll ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />}
               <span>Mark Unmarked Present</span>
@@ -646,11 +649,11 @@ export function StaffPage() {
           </div>
 
           {activeEmployees.length === 0 ? (
-            <p className="py-8 text-center text-xs text-slate-500">
+            <p className="py-8 text-center text-xs text-[var(--text-muted)]">
               No active staff members. Add employees in Team Roster first.
             </p>
           ) : (
-            <div className="divide-y divide-slate-100 dark:divide-slate-800">
+            <div className="divide-y divide-[var(--divider-row)]">
               {activeEmployees.map((emp) => {
                 const draft = attendanceDraft[emp.id] ?? {
                   status: 'present' as AttendanceStatus,
@@ -666,10 +669,10 @@ export function StaffPage() {
                     className="grid grid-cols-1 items-center gap-3 py-3.5 lg:grid-cols-12"
                   >
                     <div className="lg:col-span-3">
-                      <p className="text-sm font-medium text-slate-900 dark:text-slate-100">
+                      <p className="text-sm font-medium text-[var(--text)]">
                         {emp.full_name}
                       </p>
-                      <p className="text-[11px] text-slate-500">
+                      <p className="text-[11px] text-[var(--text-muted)]">
                         {emp.employee_code} · {emp.role_title} ({emp.pay_type})
                       </p>
                     </div>
@@ -695,7 +698,7 @@ export function StaffPage() {
                             },
                           }));
                         }}
-                        className="min-h-9 w-full rounded-lg border border-slate-200 bg-white px-2.5 text-xs dark:border-slate-700 dark:bg-slate-950"
+                        className="bizora-input min-h-9 w-full px-2.5 text-xs"
                       >
                         {ATTENDANCE_STATUSES.map((s) => (
                           <option key={s.value} value={s.value}>
@@ -719,7 +722,7 @@ export function StaffPage() {
                             [emp.id]: {...draft, hours: e.target.value},
                           }))
                         }
-                        className="min-h-9 w-full rounded-lg border border-slate-200 bg-white px-2.5 font-mono text-xs tabular-nums dark:border-slate-700 dark:bg-slate-950"
+                        className="bizora-input min-h-9 w-full px-2.5 font-mono text-xs tabular-nums"
                       />
                     </div>
 
@@ -735,13 +738,13 @@ export function StaffPage() {
                             [emp.id]: {...draft, notes: e.target.value},
                           }))
                         }
-                        className="min-h-9 w-full rounded-lg border border-slate-200 bg-white px-2.5 text-xs dark:border-slate-700 dark:bg-slate-950"
+                        className="bizora-input min-h-9 w-full px-2.5 text-xs"
                       />
                     </div>
 
                     <div className="flex items-center justify-end gap-2 lg:col-span-2">
                       {savedRec && (
-                        <span className="text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
+                        <span className="text-[11px] font-medium text-[var(--positive)]">
                           Saved
                         </span>
                       )}
@@ -749,7 +752,7 @@ export function StaffPage() {
                         type="button"
                         disabled={savingAttId === emp.id}
                         onClick={() => void handleSaveAttendance(emp)}
-                        className="min-h-9 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
+                        className="bizora-btn-primary min-h-9 px-3 py-1.5 text-xs disabled:opacity-60"
                       >
                         {savingAttId === emp.id ? 'Saving…' : 'Save'}
                       </button>
@@ -765,21 +768,21 @@ export function StaffPage() {
       {/* TAB 3: MONTHLY PAYROLL */}
       {activeTab === 'payroll' && (
         <div className="space-y-6">
-          <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+          <div className="bizora-panel flex flex-wrap items-center justify-between gap-4 p-5">
             <div className="flex flex-wrap items-center gap-4">
               <div>
-                <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400">
+                <label className="mb-1 block text-xs font-medium text-[var(--text-muted)]">
                   Pay Month
                 </label>
                 <input
                   type="month"
                   value={payMonth}
                   onChange={(e) => setPayMonth(e.target.value)}
-                  className="min-h-9 rounded-lg border border-slate-200 bg-white px-3 font-mono text-xs dark:border-slate-700 dark:bg-slate-950"
+                  className="bizora-input min-h-9 px-3 font-mono text-xs"
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400">
+                <label className="mb-1 block text-xs font-medium text-[var(--text-muted)]">
                   Standard Working Days
                 </label>
                 <input
@@ -788,14 +791,14 @@ export function StaffPage() {
                   max="31"
                   value={workingDays}
                   onChange={(e) => setWorkingDays(e.target.value)}
-                  className="min-h-9 w-24 rounded-lg border border-slate-200 bg-white px-3 font-mono text-xs tabular-nums dark:border-slate-700 dark:bg-slate-950"
+                  className="bizora-input min-h-9 w-24 px-3 font-mono text-xs tabular-nums"
                 />
               </div>
             </div>
 
-            <p className="max-w-md text-xs text-slate-500 dark:text-slate-400">
+            <p className="max-w-md text-xs text-[var(--text-muted)]">
               Paying a salary atomically marks the payroll run paid and posts a single{' '}
-              <strong className="font-medium text-slate-700 dark:text-slate-200">
+              <strong className="font-medium text-[var(--text-soft)]">
                 Salaries & Wages
               </strong>{' '}
               expense so Operating Expenses stay accurate without double counting.
@@ -803,14 +806,14 @@ export function StaffPage() {
           </div>
 
           {/* Active Employees Ready for Payroll */}
-          <section className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
-            <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+          <section className="bizora-panel p-5">
+            <h2 className="text-sm font-semibold text-[var(--text)]">
               Prepare payroll for {payMonth}
             </h2>
             {activeEmployees.length === 0 ? (
-              <p className="mt-3 text-xs text-slate-500">No active staff members.</p>
+              <p className="mt-3 text-xs text-[var(--text-muted)]">No active staff members.</p>
             ) : (
-              <div className="mt-3 divide-y divide-slate-100 dark:divide-slate-800">
+              <div className="mt-3 divide-y divide-[var(--divider-row)]">
                 {activeEmployees.map((emp) => {
                   const preview = computeSalaryPreview({
                     employee: emp,
@@ -829,13 +832,13 @@ export function StaffPage() {
                       className="flex flex-col gap-3 py-3 sm:flex-row sm:items-center sm:justify-between"
                     >
                       <div>
-                        <p className="text-sm font-medium text-slate-900 dark:text-slate-100">
+                        <p className="text-sm font-medium text-[var(--text)]">
                           {emp.full_name}{' '}
-                          <span className="font-mono text-xs text-slate-500">
+                          <span className="font-mono text-xs text-[var(--text-muted)]">
                             ({emp.employee_code})
                           </span>
                         </p>
-                        <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                        <p className="mt-0.5 text-xs text-[var(--text-muted)]">
                           {emp.pay_type} rate {formatMoney(emp.base_pay_rate, symbol)} · Present:{' '}
                           {preview.present_days} · Half: {preview.half_days} · Paid Leave:{' '}
                           {preview.paid_leave_days} · Absent/Unpaid:{' '}
@@ -846,22 +849,22 @@ export function StaffPage() {
 
                       <div className="flex items-center gap-3">
                         <div className="text-right">
-                          <p className="text-[11px] text-slate-500">Attendance Base</p>
-                          <p className="font-mono text-sm font-semibold tabular-nums text-slate-900 dark:text-slate-100">
+                          <p className="text-[11px] text-[var(--text-muted)]">Attendance Base</p>
+                          <p className="font-mono text-sm font-semibold tabular-nums text-[var(--text)]">
                             {formatMoney(preview.base_amount, symbol)}
                           </p>
                         </div>
 
                         {existingRun ? (
                           existingRun.status === 'paid' ? (
-                            <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+                            <span className="text-xs font-semibold text-[var(--positive)]">
                               Paid ({existingRun.paid_date})
                             </span>
                           ) : (
                             <button
                               type="button"
                               onClick={() => openGenerateDraft(emp, existingRun)}
-                              className="min-h-9 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                              className="bizora-btn-secondary min-h-9 px-3 py-1.5 text-xs font-medium"
                             >
                               Update Draft
                             </button>
@@ -870,7 +873,7 @@ export function StaffPage() {
                           <button
                             type="button"
                             onClick={() => openGenerateDraft(emp, null)}
-                            className="min-h-9 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700"
+                            className="bizora-btn-primary min-h-9 px-3 py-1.5 text-xs"
                           >
                             Draft Salary
                           </button>
@@ -884,21 +887,21 @@ export function StaffPage() {
           </section>
 
           {/* Salary Records Ledger */}
-          <section className="rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
-            <div className="border-b border-slate-200 px-5 py-4 dark:border-slate-800">
-              <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+          <section className="bizora-panel overflow-hidden">
+            <div className="border-b border-[var(--border)] px-5 py-4">
+              <h2 className="text-sm font-semibold text-[var(--text)]">
                 Salary records ({payMonth})
               </h2>
             </div>
             {monthSalaries.length === 0 ? (
-              <div className="p-8 text-center text-xs text-slate-500">
+              <div className="p-8 text-center text-xs text-[var(--text-muted)]">
                 No salary drafts or disbursements recorded for {payMonth} yet.
               </div>
             ) : (
-              <div className="overflow-x-auto">
+              <div className="bizora-thin-scroll overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead>
-                    <tr className="border-b border-slate-200 text-slate-500 dark:border-slate-800 dark:text-slate-400">
+                    <tr className="border-b border-[var(--border)] bg-[var(--surface-subtle)] text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
                       <th className="px-4 py-3 font-medium">Employee</th>
                       <th className="px-4 py-3 text-right font-medium">Base</th>
                       <th className="px-4 py-3 text-right font-medium">Bonus</th>
@@ -908,44 +911,44 @@ export function StaffPage() {
                       <th className="px-4 py-3 text-right font-medium">Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                  <tbody className="divide-y divide-[var(--divider-row)]">
                     {monthSalaries.map((sr) => (
-                      <tr key={sr.id}>
+                      <tr key={sr.id} className="transition-colors hover:bg-[var(--accent-soft)]">
                         <td className="px-4 py-3">
-                          <p className="font-medium text-slate-900 dark:text-slate-100">
+                          <p className="font-medium text-[var(--text)]">
                             {sr.employee_name}
                           </p>
-                          <p className="text-[11px] text-slate-500">
+                          <p className="text-[11px] text-[var(--text-muted)]">
                             {sr.pay_type} · {sr.present_days}P / {sr.half_days}H /{' '}
                             {sr.absent_days + sr.unpaid_leave_days}A
                           </p>
                         </td>
-                        <td className="px-4 py-3 text-right font-mono tabular-nums">
+                        <td className="px-4 py-3 text-right font-mono tabular-nums text-[var(--text-soft)]">
                           {formatMoney(sr.base_amount, symbol)}
                         </td>
-                        <td className="px-4 py-3 text-right font-mono tabular-nums text-emerald-600 dark:text-emerald-400">
+                        <td className="px-4 py-3 text-right font-mono tabular-nums text-[var(--positive)]">
                           {formatMoney(sr.bonus_amount, symbol)}
                         </td>
-                        <td className="px-4 py-3 text-right font-mono tabular-nums text-rose-600 dark:text-rose-400">
+                        <td className="px-4 py-3 text-right font-mono tabular-nums text-[var(--negative)]">
                           {formatMoney(sr.deductions_amount, symbol)}
                         </td>
-                        <td className="px-4 py-3 text-right font-mono font-semibold tabular-nums text-slate-900 dark:text-slate-100">
+                        <td className="px-4 py-3 text-right font-mono font-semibold tabular-nums text-[var(--text)]">
                           {formatMoney(sr.net_salary, symbol)}
                         </td>
                         <td className="px-4 py-3">
                           <span
                             className={`font-medium capitalize ${
                               sr.status === 'paid'
-                                ? 'text-emerald-600 dark:text-emerald-400'
+                                ? 'text-[var(--positive)]'
                                 : sr.status === 'cancelled'
-                                  ? 'text-slate-400 line-through'
-                                  : 'text-amber-600 dark:text-amber-400'
+                                  ? 'text-[var(--text-faint)] line-through'
+                                  : 'text-amber-700 dark:text-[#FFD266]'
                             }`}
                           >
                             {sr.status}
                           </span>
                           {sr.paid_date && (
-                            <p className="font-mono text-[11px] text-slate-500">{sr.paid_date}</p>
+                            <p className="font-mono text-[11px] text-[var(--text-muted)]">{sr.paid_date}</p>
                           )}
                         </td>
                         <td className="px-4 py-3 text-right">
@@ -960,14 +963,14 @@ export function StaffPage() {
                                   setPayRef('');
                                   setPayNotes(sr.notes ?? '');
                                 }}
-                                className="min-h-8 rounded-lg bg-emerald-600 px-3 py-1 text-xs font-semibold text-white hover:bg-emerald-700"
+                                className="bizora-btn-primary min-h-8 px-3 py-1 text-xs"
                               >
                                 Pay Salary
                               </button>
                               <button
                                 type="button"
                                 onClick={() => setCancelTarget(sr)}
-                                className="min-h-8 rounded-lg border border-slate-200 px-2.5 py-1 text-xs text-rose-600 hover:bg-rose-50 dark:border-slate-700 dark:text-rose-400"
+                                className="min-h-8 rounded-lg border border-rose-500/35 bg-rose-500/15 px-2.5 py-1 text-xs font-medium text-[var(--negative)] transition-colors hover:bg-rose-500/25"
                               >
                                 Cancel
                               </button>
@@ -975,12 +978,12 @@ export function StaffPage() {
                           ) : sr.status === 'paid' ? (
                             <Link
                               to="/expenses"
-                              className="text-xs font-medium text-indigo-600 hover:underline dark:text-indigo-400"
+                              className="text-xs font-medium text-[#0B3B2E] hover:underline dark:text-[var(--accent)]"
                             >
                               View Expense →
                             </Link>
                           ) : (
-                            <span className="text-xs text-slate-400">Locked</span>
+                            <span className="text-xs text-[var(--text-faint)]">Locked</span>
                           )}
                         </td>
                       </tr>
@@ -996,16 +999,16 @@ export function StaffPage() {
       {/* Add/Edit Employee Modal */}
       {empModalOpen && (
         <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <div className="fixed inset-0 bg-slate-950/50 backdrop-blur-[2px]" onClick={() => !savingEmp && setEmpModalOpen(false)} />
-          <div className="relative z-10 max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-xl dark:border-slate-800 dark:bg-slate-900">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-4 dark:border-slate-800">
-              <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">
+          <div className="bizora-modal-backdrop fixed inset-0" onClick={() => !savingEmp && setEmpModalOpen(false)} />
+          <div className="bizora-modal bizora-thin-scroll relative z-10 max-h-[92vh] w-full max-w-lg overflow-y-auto p-6">
+            <div className="flex items-center justify-between border-b border-[var(--border)] pb-4">
+              <h2 className="text-lg font-semibold text-[var(--text)]">
                 {editingEmployee ? 'Edit Staff Member' : 'Add Staff Member'}
               </h2>
               <button
                 type="button"
                 onClick={() => setEmpModalOpen(false)}
-                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
+                className="rounded-lg p-1.5 text-[var(--text-muted)] transition-colors hover:bg-[var(--accent-soft)] hover:text-[var(--text)]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -1013,14 +1016,14 @@ export function StaffPage() {
 
             <form onSubmit={handleSaveEmployee} className="mt-4 space-y-4">
               {empError && (
-                <div className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-700">
+                <div className="rounded-xl border border-rose-500/35 bg-rose-500/10 px-3.5 py-2.5 text-xs font-medium text-[var(--negative)]">
                   {empError}
                 </div>
               )}
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
+                  <label className="mb-1 block text-xs font-medium text-[var(--text-soft)]">
                     Employee Code *
                   </label>
                   <input
@@ -1029,11 +1032,11 @@ export function StaffPage() {
                     maxLength={40}
                     value={empCode}
                     onChange={(e) => setEmpCode(e.target.value)}
-                    className="min-h-10 w-full rounded-xl border border-slate-200 bg-white px-3 font-mono text-sm dark:border-slate-700 dark:bg-slate-950"
+                    className="bizora-input min-h-10 w-full px-3 font-mono text-sm"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
+                  <label className="mb-1 block text-xs font-medium text-[var(--text-soft)]">
                     Joining Date *
                   </label>
                   <input
@@ -1041,14 +1044,14 @@ export function StaffPage() {
                     required
                     value={joinDate}
                     onChange={(e) => setJoinDate(e.target.value)}
-                    className="min-h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm dark:border-slate-700 dark:bg-slate-950"
+                    className="bizora-input min-h-10 w-full px-3 text-sm"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
+                  <label className="mb-1 block text-xs font-medium text-[var(--text-soft)]">
                     Full Name *
                   </label>
                   <input
@@ -1057,11 +1060,11 @@ export function StaffPage() {
                     maxLength={120}
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
-                    className="min-h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm dark:border-slate-700 dark:bg-slate-950"
+                    className="bizora-input min-h-10 w-full px-3 text-sm"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
+                  <label className="mb-1 block text-xs font-medium text-[var(--text-soft)]">
                     Role / Title *
                   </label>
                   <input
@@ -1071,14 +1074,14 @@ export function StaffPage() {
                     value={roleTitle}
                     onChange={(e) => setRoleTitle(e.target.value)}
                     placeholder="e.g., Store Cashier"
-                    className="min-h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm dark:border-slate-700 dark:bg-slate-950"
+                    className="bizora-input min-h-10 w-full px-3 text-sm"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
+                  <label className="mb-1 block text-xs font-medium text-[var(--text-soft)]">
                     Phone
                   </label>
                   <input
@@ -1086,11 +1089,11 @@ export function StaffPage() {
                     maxLength={32}
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
-                    className="min-h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm dark:border-slate-700 dark:bg-slate-950"
+                    className="bizora-input min-h-10 w-full px-3 text-sm"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
+                  <label className="mb-1 block text-xs font-medium text-[var(--text-soft)]">
                     Email
                   </label>
                   <input
@@ -1098,20 +1101,20 @@ export function StaffPage() {
                     maxLength={254}
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="min-h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm dark:border-slate-700 dark:bg-slate-950"
+                    className="bizora-input min-h-10 w-full px-3 text-sm"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
+                  <label className="mb-1 block text-xs font-medium text-[var(--text-soft)]">
                     Pay Type *
                   </label>
                   <select
                     value={payType}
                     onChange={(e) => setPayType(e.target.value as PayType)}
-                    className="min-h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm dark:border-slate-700 dark:bg-slate-950"
+                    className="bizora-input min-h-10 w-full px-3 text-sm"
                   >
                     <option value="monthly">Monthly</option>
                     <option value="daily">Daily</option>
@@ -1119,7 +1122,7 @@ export function StaffPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
+                  <label className="mb-1 block text-xs font-medium text-[var(--text-soft)]">
                     Base Rate ({symbol}) *
                   </label>
                   <input
@@ -1129,17 +1132,17 @@ export function StaffPage() {
                     required
                     value={basePayRate}
                     onChange={(e) => setBasePayRate(e.target.value)}
-                    className="min-h-10 w-full rounded-xl border border-slate-200 bg-white px-3 font-mono text-sm tabular-nums dark:border-slate-700 dark:bg-slate-950"
+                    className="bizora-input min-h-10 w-full px-3 font-mono text-sm tabular-nums"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
+                  <label className="mb-1 block text-xs font-medium text-[var(--text-soft)]">
                     Status
                   </label>
                   <select
                     value={empStatus}
                     onChange={(e) => setEmpStatus(e.target.value as EmployeeStatus)}
-                    className="min-h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm dark:border-slate-700 dark:bg-slate-950"
+                    className="bizora-input min-h-10 w-full px-3 text-sm"
                   >
                     <option value="active">Active</option>
                     <option value="inactive">Inactive</option>
@@ -1149,13 +1152,13 @@ export function StaffPage() {
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
+                  <label className="mb-1 block text-xs font-medium text-[var(--text-soft)]">
                     Default Payout Method
                   </label>
                   <select
                     value={empPayMethod}
                     onChange={(e) => setEmpPayMethod(e.target.value as PaymentMethod)}
-                    className="min-h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm dark:border-slate-700 dark:bg-slate-950"
+                    className="bizora-input min-h-10 w-full px-3 text-sm"
                   >
                     {PAY_METHODS.map((m) => (
                       <option key={m.value} value={m.value}>
@@ -1165,7 +1168,7 @@ export function StaffPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
+                  <label className="mb-1 block text-xs font-medium text-[var(--text-soft)]">
                     UPI / Bank Note
                   </label>
                   <input
@@ -1174,23 +1177,23 @@ export function StaffPage() {
                     value={bankOrUpiNote}
                     onChange={(e) => setBankOrUpiNote(e.target.value)}
                     placeholder="Optional payout info"
-                    className="min-h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm dark:border-slate-700 dark:bg-slate-950"
+                    className="bizora-input min-h-10 w-full px-3 text-sm"
                   />
                 </div>
               </div>
 
-              <div className="flex items-center justify-end gap-3 border-t border-slate-100 pt-4 dark:border-slate-800">
+              <div className="flex items-center justify-end gap-3 border-t border-[var(--border)] pt-4">
                 <button
                   type="button"
                   onClick={() => setEmpModalOpen(false)}
-                  className="min-h-10 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                  className="bizora-btn-secondary min-h-10 px-4 py-2 text-sm font-medium"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={savingEmp}
-                  className="min-h-10 rounded-xl bg-indigo-600 px-5 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-60"
+                  className="bizora-btn-primary min-h-10 px-5 py-2 text-sm disabled:opacity-60"
                 >
                   {savingEmp ? 'Saving…' : 'Save Staff'}
                 </button>
@@ -1203,21 +1206,21 @@ export function StaffPage() {
       {/* Draft Salary Modal */}
       {draftModalOpen && draftEmployee && liveDraftPreview && (
         <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <div className="fixed inset-0 bg-slate-950/50 backdrop-blur-[2px]" onClick={() => !savingDraft && setDraftModalOpen(false)} />
-          <div className="relative z-10 w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xl dark:border-slate-800 dark:bg-slate-900">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-4 dark:border-slate-800">
+          <div className="bizora-modal-backdrop fixed inset-0" onClick={() => !savingDraft && setDraftModalOpen(false)} />
+          <div className="bizora-modal bizora-thin-scroll relative z-10 max-h-[92vh] w-full max-w-md overflow-y-auto p-6">
+            <div className="flex items-center justify-between border-b border-[var(--border)] pb-4">
               <div>
-                <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">
+                <h2 className="text-lg font-semibold text-[var(--text)]">
                   {editingSalary ? 'Update Salary Draft' : 'Create Salary Draft'}
                 </h2>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-[var(--text-muted)]">
                   {draftEmployee.full_name} · {payMonth}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setDraftModalOpen(false)}
-                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100"
+                className="rounded-lg p-1.5 text-[var(--text-muted)] transition-colors hover:bg-[var(--accent-soft)] hover:text-[var(--text)]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -1225,23 +1228,23 @@ export function StaffPage() {
 
             <form onSubmit={handleSaveSalaryDraft} className="mt-4 space-y-4">
               {draftError && (
-                <div className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-700">
+                <div className="rounded-xl border border-rose-500/35 bg-rose-500/10 px-3.5 py-2.5 text-xs font-medium text-[var(--negative)]">
                   {draftError}
                 </div>
               )}
 
-              <div className="space-y-1.5 rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-xs dark:border-slate-800 dark:bg-slate-950">
+              <div className="space-y-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)] p-3.5 text-xs">
                 <div className="flex justify-between">
-                  <span className="text-slate-500">Payable Days / Hours</span>
-                  <span className="font-mono font-medium">
+                  <span className="text-[var(--text-muted)]">Payable Days / Hours</span>
+                  <span className="font-mono font-medium text-[var(--text)]">
                     {draftEmployee.pay_type === 'hourly'
                       ? `${liveDraftPreview.hours_worked} hrs`
                       : `${liveDraftPreview.payable_days} / ${liveDraftPreview.working_days} days`}
                   </span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-500">Calculated Base Pay</span>
-                  <span className="font-mono font-semibold">
+                  <span className="text-[var(--text-muted)]">Calculated Base Pay</span>
+                  <span className="font-mono font-semibold text-[var(--text)]">
                     {formatMoney(liveDraftPreview.base_amount, symbol)}
                   </span>
                 </div>
@@ -1249,7 +1252,7 @@ export function StaffPage() {
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
+                  <label className="mb-1 block text-xs font-medium text-[var(--text-soft)]">
                     Bonus ({symbol})
                   </label>
                   <input
@@ -1258,11 +1261,11 @@ export function StaffPage() {
                     min="0"
                     value={bonusAmount}
                     onChange={(e) => setBonusAmount(e.target.value)}
-                    className="min-h-10 w-full rounded-xl border border-slate-200 bg-white px-3 font-mono text-sm tabular-nums dark:border-slate-700 dark:bg-slate-950"
+                    className="bizora-input min-h-10 w-full px-3 font-mono text-sm tabular-nums"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
+                  <label className="mb-1 block text-xs font-medium text-[var(--text-soft)]">
                     Deductions ({symbol})
                   </label>
                   <input
@@ -1271,26 +1274,26 @@ export function StaffPage() {
                     min="0"
                     value={deductionsAmount}
                     onChange={(e) => setDeductionsAmount(e.target.value)}
-                    className="min-h-10 w-full rounded-xl border border-slate-200 bg-white px-3 font-mono text-sm tabular-nums dark:border-slate-700 dark:bg-slate-950"
+                    className="bizora-input min-h-10 w-full px-3 font-mono text-sm tabular-nums"
                   />
                 </div>
               </div>
 
-              <div className="flex items-center justify-between rounded-xl border border-indigo-200 bg-indigo-50/50 px-3.5 py-2.5 text-sm font-semibold dark:border-indigo-900/50 dark:bg-indigo-950/30">
-                <span>Net Salary</span>
-                <span className="font-mono tabular-nums text-indigo-700 dark:text-indigo-300">
+              <div className="flex items-center justify-between rounded-xl border border-[var(--accent-border)] bg-[var(--accent-soft)] px-3.5 py-2.5 text-sm font-semibold">
+                <span className="text-[var(--text)]">Net Salary</span>
+                <span className="font-mono tabular-nums text-[#0B3B2E] dark:text-[var(--accent)]">
                   {formatMoney(liveDraftPreview.net_salary, symbol)}
                 </span>
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
+                <label className="mb-1 block text-xs font-medium text-[var(--text-soft)]">
                   Payment Method
                 </label>
                 <select
                   value={salaryMethod}
                   onChange={(e) => setSalaryMethod(e.target.value as PaymentMethod)}
-                  className="min-h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm dark:border-slate-700 dark:bg-slate-950"
+                  className="bizora-input min-h-10 w-full px-3 text-sm"
                 >
                   {PAY_METHODS.map((m) => (
                     <option key={m.value} value={m.value}>
@@ -1301,7 +1304,7 @@ export function StaffPage() {
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
+                <label className="mb-1 block text-xs font-medium text-[var(--text-soft)]">
                   Notes
                 </label>
                 <input
@@ -1309,22 +1312,22 @@ export function StaffPage() {
                   maxLength={300}
                   value={salaryNotes}
                   onChange={(e) => setSalaryNotes(e.target.value)}
-                  className="min-h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm dark:border-slate-700 dark:bg-slate-950"
+                  className="bizora-input min-h-10 w-full px-3 text-sm"
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-3 border-t border-slate-100 pt-4 dark:border-slate-800">
+              <div className="flex items-center justify-end gap-3 border-t border-[var(--border)] pt-4">
                 <button
                   type="button"
                   onClick={() => setDraftModalOpen(false)}
-                  className="min-h-10 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                  className="bizora-btn-secondary min-h-10 px-4 py-2 text-sm font-medium"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={savingDraft}
-                  className="min-h-10 rounded-xl bg-indigo-600 px-5 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-60"
+                  className="bizora-btn-primary min-h-10 px-5 py-2 text-sm disabled:opacity-60"
                 >
                   {savingDraft ? 'Saving…' : 'Save Draft'}
                 </button>
@@ -1337,37 +1340,37 @@ export function StaffPage() {
       {/* Pay Salary Confirmation Modal */}
       {payTarget && (
         <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <div className="fixed inset-0 bg-slate-950/50 backdrop-blur-[2px]" onClick={() => !paying && setPayTarget(null)} />
-          <div className="relative z-10 w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xl dark:border-slate-800 dark:bg-slate-900">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-4 dark:border-slate-800">
+          <div className="bizora-modal-backdrop fixed inset-0" onClick={() => !paying && setPayTarget(null)} />
+          <div className="bizora-modal bizora-thin-scroll relative z-10 max-h-[92vh] w-full max-w-md overflow-y-auto p-6">
+            <div className="flex items-center justify-between border-b border-[var(--border)] pb-4">
               <div>
-                <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">
+                <h2 className="text-lg font-semibold text-[var(--text)]">
                   Pay Salary & Post Expense
                 </h2>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-[var(--text-muted)]">
                   {payTarget.employee_name} · {payTarget.pay_month}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setPayTarget(null)}
-                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100"
+                className="rounded-lg p-1.5 text-[var(--text-muted)] transition-colors hover:bg-[var(--accent-soft)] hover:text-[var(--text)]"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
             <form onSubmit={handlePaySalary} className="mt-4 space-y-4">
-              <div className="flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50/50 px-3.5 py-2.5 text-sm font-semibold dark:border-emerald-900/50 dark:bg-emerald-950/30">
-                <span>Disbursement Amount</span>
-                <span className="font-mono tabular-nums text-emerald-700 dark:text-emerald-300">
+              <div className="flex items-center justify-between rounded-xl border border-[var(--accent-border)] bg-[var(--accent-soft)] px-3.5 py-2.5 text-sm font-semibold">
+                <span className="text-[var(--text)]">Disbursement Amount</span>
+                <span className="font-mono tabular-nums text-[var(--positive)]">
                   {formatMoney(payTarget.net_salary, symbol)}
                 </span>
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
+                  <label className="mb-1 block text-xs font-medium text-[var(--text-soft)]">
                     Paid Date *
                   </label>
                   <input
@@ -1375,17 +1378,17 @@ export function StaffPage() {
                     required
                     value={paidDate}
                     onChange={(e) => setPaidDate(e.target.value)}
-                    className="min-h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm dark:border-slate-700 dark:bg-slate-950"
+                    className="bizora-input min-h-10 w-full px-3 text-sm"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
+                  <label className="mb-1 block text-xs font-medium text-[var(--text-soft)]">
                     Method *
                   </label>
                   <select
                     value={payMethod}
                     onChange={(e) => setPayMethod(e.target.value as PaymentMethod)}
-                    className="min-h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm dark:border-slate-700 dark:bg-slate-950"
+                    className="bizora-input min-h-10 w-full px-3 text-sm"
                   >
                     {PAY_METHODS.map((m) => (
                       <option key={m.value} value={m.value}>
@@ -1397,7 +1400,7 @@ export function StaffPage() {
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
+                <label className="mb-1 block text-xs font-medium text-[var(--text-soft)]">
                   UTR / Reference #
                 </label>
                 <input
@@ -1406,12 +1409,12 @@ export function StaffPage() {
                   value={payRef}
                   onChange={(e) => setPayRef(e.target.value)}
                   placeholder="Optional bank/UPI ref"
-                  className="min-h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm dark:border-slate-700 dark:bg-slate-950"
+                  className="bizora-input min-h-10 w-full px-3 text-sm"
                 />
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
+                <label className="mb-1 block text-xs font-medium text-[var(--text-soft)]">
                   Notes
                 </label>
                 <input
@@ -1419,22 +1422,22 @@ export function StaffPage() {
                   maxLength={300}
                   value={payNotes}
                   onChange={(e) => setPayNotes(e.target.value)}
-                  className="min-h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm dark:border-slate-700 dark:bg-slate-950"
+                  className="bizora-input min-h-10 w-full px-3 text-sm"
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-3 border-t border-slate-100 pt-4 dark:border-slate-800">
+              <div className="flex items-center justify-end gap-3 border-t border-[var(--border)] pt-4">
                 <button
                   type="button"
                   onClick={() => setPayTarget(null)}
-                  className="min-h-10 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                  className="bizora-btn-secondary min-h-10 px-4 py-2 text-sm font-medium"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={paying}
-                  className="min-h-10 rounded-xl bg-emerald-600 px-5 py-2 text-sm font-medium text-white hover:bg-emerald-700 disabled:opacity-60"
+                  className="bizora-btn-primary min-h-10 px-5 py-2 text-sm disabled:opacity-60"
                 >
                   {paying ? 'Processing…' : 'Confirm & Pay'}
                 </button>

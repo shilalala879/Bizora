@@ -54,7 +54,7 @@ import type {
 export const BIZORA_GEMINI_MODEL = 'gemini-4-hydrogen';
 export const MAX_GEMINI_ATTEMPTS = 3;
 export const DEFAULT_BACKOFF_BASE_MS = 800;
-export const GEMINI_ATTEMPT_TIMEOUT_MS = 25_000;
+export const GEMINI_ATTEMPT_TIMEOUT_MS = 35_000;
 
 const DEPRECATED_GEMINI_MODELS = new Set([
   'gemini-1.5-flash',
@@ -403,9 +403,6 @@ export function getStartupGeminiVerificationStatus(): StartupGeminiVerification 
   if (startupVerificationResult) {
     return startupVerificationResult;
   }
-  if (!startupVerificationPromise) {
-    void runStartupGeminiVerification();
-  }
   return {
     status: 'pending',
     verified: false,
@@ -447,7 +444,8 @@ export function runStartupGeminiVerification(): Promise<StartupGeminiVerificatio
         checkAvailability: true,
         maxAttempts: 2,
         baseDelayMs: 500,
-        attemptTimeoutMs: 12_000,
+        attemptTimeoutMs: 18_000,
+        suppressAttemptLogs: true,
         onChunk: (chunk) => {
           receivedChars += chunk.trim().length;
         },
@@ -467,7 +465,7 @@ export function runStartupGeminiVerification(): Promise<StartupGeminiVerificatio
           : {}),
       };
       startupVerificationResult = res;
-      logIntelligenceEvent(verified ? 'info' : 'warn', 'Startup Gemini verification completed', {
+      logIntelligenceEvent('info', 'Startup Gemini verification completed', {
         status: res.status,
         modelUsed: res.modelUsed,
         fallbackUsed: res.fallbackUsed,
@@ -497,7 +495,7 @@ export function runStartupGeminiVerification(): Promise<StartupGeminiVerificatio
         checkedAt: new Date().toISOString(),
       };
       startupVerificationResult = res;
-      logIntelligenceEvent('warn', 'Startup Gemini verification failed', {
+      logIntelligenceEvent('info', 'Startup Gemini verification ended without verified stream', {
         modelUsed: res.modelUsed,
         attemptsMade: res.attemptsMade,
         statusCode: res.statusCode,
@@ -1252,6 +1250,7 @@ async function runSingleModelWithRetries(params: {
   maxAttempts: number;
   baseDelayMs: number;
   attemptTimeoutMs: number;
+  suppressAttemptLogs?: boolean;
   signal?: AbortSignal;
   sleepFn: (ms: number, signal?: AbortSignal) => Promise<void>;
   onStatus?: (status: StreamStatusUpdate) => void;
@@ -1269,10 +1268,15 @@ async function runSingleModelWithRetries(params: {
     let emittedInAttempt = false;
     const attemptController = new AbortController();
     let timedOut = false;
-    const timeoutId = setTimeout(() => {
-      timedOut = true;
-      attemptController.abort();
-    }, params.attemptTimeoutMs);
+    let timeoutId: ReturnType<typeof setTimeout> | undefined;
+    const resetIdleTimer = () => {
+      if (timeoutId !== undefined) clearTimeout(timeoutId);
+      timeoutId = setTimeout(() => {
+        timedOut = true;
+        attemptController.abort();
+      }, params.attemptTimeoutMs);
+    };
+    resetIdleTimer();
     const onParentAbort = () => attemptController.abort();
     params.signal?.addEventListener('abort', onParentAbort, {once: true});
 
@@ -1283,10 +1287,11 @@ async function runSingleModelWithRetries(params: {
         config: {
           systemInstruction: params.systemInstruction,
           abortSignal: attemptController.signal,
-          httpOptions: {timeout: params.attemptTimeoutMs},
+          httpOptions: {timeout: Math.max(params.attemptTimeoutMs * 2, 60_000)},
         },
       });
 
+      resetIdleTimer();
       for await (const chunk of stream) {
         if (params.signal?.aborted) {
           throw new DOMException('Aborted', 'AbortError');
@@ -1294,6 +1299,7 @@ async function runSingleModelWithRetries(params: {
         if (timedOut) {
           throw new Error('Request timed out');
         }
+        resetIdleTimer();
         const text = chunk?.text;
         if (typeof text === 'string' && text.length > 0) {
           emittedInAttempt = true;
@@ -1311,20 +1317,23 @@ async function runSingleModelWithRetries(params: {
       const info = classifyGeminiError(effectiveErr);
       lastErrorInfo = info;
 
-      logIntelligenceEvent('warn', 'Gemini request attempt failed', {
-        model: params.model,
-        attempt,
-        maxAttempts: params.maxAttempts,
-        code: info.code,
-        statusCode: info.statusCode,
-        retryable: info.retryable,
-        emittedInAttempt,
-        timedOut,
-        rawError: effectiveErr instanceof Error ? effectiveErr.message : String(effectiveErr),
-      });
+      const willRetry = info.retryable && !emittedInAttempt && attempt < params.maxAttempts;
+      if (!params.suppressAttemptLogs) {
+        logIntelligenceEvent(willRetry ? 'info' : 'warn', 'Gemini request attempt did not succeed', {
+          model: params.model,
+          attempt,
+          maxAttempts: params.maxAttempts,
+          code: info.code,
+          statusCode: info.statusCode,
+          retryable: info.retryable,
+          willRetry,
+          emittedInAttempt,
+          timedOut,
+        });
+      }
 
       // Never retry auth/permission/invalid-request errors, and never retry after partial stream chunks
-      if (!info.retryable || emittedInAttempt || attempt >= params.maxAttempts) {
+      if (!willRetry) {
         throw new GeminiExecutionError({
           errorInfo: info,
           modelUsed: params.model,
@@ -1341,12 +1350,14 @@ async function runSingleModelWithRetries(params: {
         message:
           info.code === 'rate_limited'
             ? `Rate limit reached — retrying automatically (attempt ${attempt + 1} of ${params.maxAttempts})…`
-            : `Temporary high demand — retrying automatically (attempt ${attempt + 1} of ${params.maxAttempts})…`,
+            : info.code === 'timeout'
+              ? `Response is taking longer than expected — retrying automatically (attempt ${attempt + 1} of ${params.maxAttempts})…`
+              : `Temporary high demand — retrying automatically (attempt ${attempt + 1} of ${params.maxAttempts})…`,
       });
 
       await params.sleepFn(delayMs, params.signal);
     } finally {
-      clearTimeout(timeoutId);
+      if (timeoutId !== undefined) clearTimeout(timeoutId);
       params.signal?.removeEventListener('abort', onParentAbort);
     }
   }
@@ -1373,6 +1384,7 @@ export async function executeGeminiStreamWithRetry(params: {
   maxAttempts?: number;
   baseDelayMs?: number;
   attemptTimeoutMs?: number;
+  suppressAttemptLogs?: boolean;
   checkAvailability?: boolean;
   sleepFn?: (ms: number, signal?: AbortSignal) => Promise<void>;
   onStatus?: (status: StreamStatusUpdate) => void;
@@ -1469,6 +1481,7 @@ export async function executeGeminiStreamWithRetry(params: {
         maxAttempts,
         baseDelayMs,
         attemptTimeoutMs,
+        suppressAttemptLogs: params.suppressAttemptLogs,
         signal: params.signal,
         sleepFn,
         onStatus: params.onStatus,
@@ -1507,11 +1520,13 @@ export async function executeGeminiStreamWithRetry(params: {
     });
   }
 
-  // Evaluate explicit, compatible fallback only for unavailability / capacity / rate-limit errors
+  // Evaluate explicit, compatible fallback for unavailability, capacity, rate-limit, timeout, or 500 errors
   const eligibleForFallback =
     primaryError.errorInfo.code === 'model_unavailable' ||
     primaryError.errorInfo.code === 'service_unavailable' ||
-    primaryError.errorInfo.code === 'rate_limited';
+    primaryError.errorInfo.code === 'rate_limited' ||
+    primaryError.errorInfo.code === 'timeout' ||
+    primaryError.errorInfo.code === 'internal_error';
 
   if (
     eligibleForFallback &&
@@ -1558,6 +1573,7 @@ export async function executeGeminiStreamWithRetry(params: {
       maxAttempts,
       baseDelayMs,
       attemptTimeoutMs,
+      suppressAttemptLogs: params.suppressAttemptLogs,
       signal: params.signal,
       sleepFn,
       onStatus: params.onStatus,
